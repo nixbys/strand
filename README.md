@@ -8,6 +8,8 @@ Live demo: https://nixbys.github.io/strand/
 
 How to use Strand well (voice, colour, type, spacing, motion, privacy tools): `docs/DESIGN.md`. Using it with Laravel, React, Vue or Angular: `docs/FRAMEWORKS.md`. A blank page to start from: `templates/starter.html`.
 
+All documentation, by topic: [`docs/`](docs/README.md).
+
 ```html
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="dist/strand.core.min.css">
