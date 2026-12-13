@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Fixed: pressing Enter to pick a character in an input method (Japanese, Chinese, Korean keyboards) also added a tag, chose a combobox option, ran a command palette item or added a kanban card. These now wait until composition ends.
+- Demo: the video has a 3.6 KB poster frame, shown before any video data loads. The Player docs recommend one.
 
 ## 0.2.0 - 2026-12-13
 - Fixed: the messenger send button showed no icon (padding squeezed it to 0 px). `layout-check` now fails on any icon squeezed below 10 px.

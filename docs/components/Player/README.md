@@ -1,4 +1,4 @@
-Media player for video and audio. Add `data-st-player` to a wrapper holding a native `<video>` or `<audio>` (with optional `<track kind="captions">`); controls are generated.
+Media player for video and audio. Add `data-st-player` to a wrapper holding a native `<video>` or `<audio>` (with optional `<track kind="captions">`); controls are generated. Give a video `poster="..."` (a small WebP frame is a few KB) and `preload="metadata"`: the poster shows at once, before any video data loads, and phones that download nothing until play show it instead of a black box.
 
 - Scrubber with buffered range, hover time tooltip, chapter segments (`data-chapters='[[seconds,"Title"],...]'`), pointer drag and keyboard seeking. Time, volume with hover slider, mute.
 - Settings menu: subtitles, playback speed, quality (emits `st:quality`; wire to your streaming source), theater (toggles `data-theater` on the nearest `[data-st-theater-host]`), full screen, mini player (picture-in-picture).
