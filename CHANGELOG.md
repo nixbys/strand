@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: pressing Enter to pick a character in an input method (Japanese, Chinese, Korean keyboards) also added a tag, chose a combobox option, ran a command palette item or added a kanban card. These now wait until composition ends.
+
 ## 0.2.0 - 2026-12-13
 - Fixed: the messenger send button showed no icon (padding squeezed it to 0 px). `layout-check` now fails on any icon squeezed below 10 px.
 - Pointer targets are at least 24 x 24 px (WCAG 2.5.8): calendar events, inbox stars, reactions, sortable table headers, chart legend, comment actions, standalone links.

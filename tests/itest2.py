@@ -70,6 +70,10 @@ try:
     g.locator('.st-otp input').first.click(); g.keyboard.type('123456'); g.wait_for_url('**/feed.html',timeout=4000); ck('otp completes and continues',True)
     g=pg('signup.html'); g.fill('#pw','abc'); w=g.get_attribute('#sm','data-s'); g.fill('#pw','Abcdef12!xyz'); ck('password strength meter',w=='1' and g.get_attribute('#sm','data-s')=='4')
     g=pg('verify.html'); g.evaluate("navigator.clipboard&&0"); g.locator('.st-otp input').first.click(); g.evaluate("(()=>{const i=document.querySelector('.st-otp input');const d=new DataTransfer();d.setData('text','987654');i.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))})()"); ck('otp paste distributes',g.locator('.st-otp input').nth(5).input_value()=='4')
+    # input methods: Enter that picks a character (Japanese, Chinese, Korean keyboards) must not add a tag
+    g=pg('admin-settings.html'); g.click('#s3'); n0=g.locator('.st-tags .st-tag').count(); i=g.locator('.st-tags input').first; i.fill('日本')
+    i.evaluate("e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,keyCode:229,bubbles:true}))"); ck('IME Enter does not add a tag',g.locator('.st-tags .st-tag').count()==n0)
+    i.press('Enter'); ck('Enter adds a tag after composing',g.locator('.st-tags .st-tag').count()==n0+1)
     # content pages
     g=pg('search.html?q=task'); ck('search filters results','Tasks board' in g.inner_text('#rl'))
     g=pg('sitemap.html'); g.fill('#sf','video'); ck('sitemap filter',g.locator('#sg li:visible').count()==1)

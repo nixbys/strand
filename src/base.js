@@ -233,7 +233,7 @@
         else if (e.key === 'ArrowUp') { e.preventDefault(); if (!list) openList(); else setActive(Math.max(0, active - 1)); }
         else if (e.key === 'Home' && list) { e.preventDefault(); setActive(0); }
         else if (e.key === 'End' && list) { e.preventDefault(); setActive(shown.length - 1); }
-        else if (e.key === 'Enter') { if (list) { e.preventDefault(); choose(active); } else if (mode === 'select') { e.preventDefault(); openList(); } }
+        else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { if (list) { e.preventDefault(); choose(active); } else if (mode === 'select') { e.preventDefault(); openList(); } }
         else if (e.key === ' ' && mode === 'select') { e.preventDefault(); if (list) choose(active); else openList(); }
         else if (e.key === 'Escape' && list) { e.stopPropagation(); closeList(); }
         else if (e.key === 'Tab' && list) closeList();
@@ -374,7 +374,7 @@
       dlg.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown') { e.preventDefault(); mark(act + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); mark(act - 1); }
-        else if (e.key === 'Enter') { e.preventDefault(); var a = vis()[act]; if (a) a.click(); }
+        else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); var a = vis()[act]; if (a) a.click(); }
       });
       dlg.addEventListener('click', function (e) { var it = e.target.closest('.st-cmd-item'); if (it) { dlg.close(); cmdRun(it.getAttribute('data-action') || ''); } });
       dlg.addEventListener('close', function () { input.value = ''; filter(); });
