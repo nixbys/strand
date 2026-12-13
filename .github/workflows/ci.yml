@@ -44,6 +44,7 @@ jobs:
           python tests/layout-check.py demo
           python tests/align-check.py demo
           python tests/icon-align-check.py demo
+          python tests/box-check.py demo
       - name: Text spacing (WCAG 1.4.12)
         run: python tests/layout-check.py demo --widths 390,1280 --text-spacing
       - name: Accessibility, runtime errors and keyboard focus

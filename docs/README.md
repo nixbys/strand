@@ -28,6 +28,7 @@ Every check below runs in CI on each push. Each one takes a folder of HTML pages
 | `site-check.py` | Broken links, assets or anchors, duplicate ids, a missing title, not exactly one h1 |
 | `layout-check.py` | Content that spills, clips or overlaps from 320 to 1280 px; `--text-spacing` for WCAG 1.4.12, `--dir rtl` for right-to-left |
 | `align-check.py`, `icon-align-check.py` | Rows and icons out of line |
+| `box-check.py` | A child that paints over a rounded corner, a table column that is empty in every row (every tab opened) |
 | `a11y-check.py` | axe WCAG 2.2 AA violations, runtime errors, focus that cannot be seen |
 | `hardened-check.py` | Breakage in a hardened browser: fingerprinting resistance, fonts or storage blocked |
 | `cls-check.py` | Layout shift over 0.1 while a slow phone loads the page |

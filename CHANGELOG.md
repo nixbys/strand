@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: a table directly inside `.st-panel` painted square corners over the panel's rounded ones. The table's first and last edges now follow the panel's radius. `box-check` fails on any child that paints over a rounded corner.
 - Fixed: pressing Enter to pick a character in an input method (Japanese, Chinese, Korean keyboards) also added a tag, chose a combobox option, ran a command palette item or added a kanban card. These now wait until composition ends.
 - Demo: the video has a 3.6 KB poster frame, shown before any video data loads. The Player docs recommend one.
 - Framework guide, after testing in a real Laravel app and a new Angular project: Livewire needs a `livewire:navigated` handler, or icons and widgets stay blank after `wire:navigate`; with Tailwind CSS 4, import Strand into cascade layers so it does not replace Tailwind's tokens or block its utilities. The Angular setup works as documented.
