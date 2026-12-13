@@ -1,6 +1,6 @@
 # (file, title, group, icon, hotkey sequence or '')
 PAGES=[
-('index.html','Home','Site','home','g h'),('about.html','About','Site','info',''),('blog.html','Journal','Site','file','g j'),('article.html','Article','Site','file',''),
+('index.html','Home','Site','home','g h'),('about.html','About','Site','info',''),('principles.html','Principles','Site','layers',''),('blog.html','Journal','Site','file','g j'),('article.html','Article','Site','file',''),
 ('shop.html','Shop','Site','cart','g s'),('pricing.html','Pricing','Site','tag',''),('docs.html','Help center','Site','search','g d'),('changelog.html','Changelog','Site','clock',''),
 ('careers.html','Careers','Site','users',''),('events.html','Events','Site','calendar',''),('status.html','System status','Site','check-circle',''),('gallery.html','Gallery','Site','image',''),
 ('videos.html','Videos','Media','video','g v'),('watch.html','Watch page','Media','play',''),('contact.html','Contact','Site','mail','g c'),('legal.html','Privacy and terms','Site','lock',''),

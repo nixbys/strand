@@ -15,3 +15,6 @@ if(g('orbit-arrived'))sync();if(!g('orbit-arrived')){if(/feed\.html$/.test(locat
 
 /* Placeholder links in the demo explain themselves instead of jumping to the top. */
 document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href="#"]');if(a&&!a.hasAttribute('data-st-open')&&!a.hasAttribute('data-st-tab')){ev.preventDefault();if(window.Strand&&Strand.toast)Strand.toast({tone:'info',title:'Demo link',body:'This link has no page behind it in the demo.'})}});
+
+/* Right-to-left preview: flips the whole demo for this tab, so you can see Strand mirror. */
+(function(){var R=document.documentElement;function sync(){var on=R.dir==='rtl';[].forEach.call(document.querySelectorAll('[data-orbit-dir]'),function(b){if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(on))})}document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-orbit-dir]');if(!b)return;e.preventDefault();R.dir=R.dir==='rtl'?'ltr':'rtl';try{sessionStorage.setItem('orbit-dir',R.dir)}catch(x){}sync();if(window.Strand&&Strand.toast)Strand.toast({tone:'info',title:R.dir==='rtl'?'Right-to-left preview on':'Right-to-left preview off'})});sync()})();

@@ -9,7 +9,7 @@ def av(t,n=1,s=''): return f'<span class="st-avatar{(" st-avatar--"+s) if s else
 PEOPLE=[('Ada Okafor','AO',3),('Mika Kato','MK',2),('Dee Marlowe','DL',4),('Jordan Reyes','JR',5),('Sam Alvarez','SA',6),('Priya Nair','PN',1),('Leo Berg','LB',2)]
 def head(title,desc='Orbit - stay close to what matters.',cls='st-stage st-flush'):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{title} - Orbit</title><meta name="description" content="{desc}"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
-<script>try{{var t=localStorage.getItem('orbit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem('orbit-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);if(sessionStorage.getItem('orbit-dir')==='rtl')document.documentElement.dir='rtl'}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/strand.css"><link rel="stylesheet" href="assets/orbit.css"><script src="assets/strand.js"></script><script src="assets/orbit.js" defer></script></head><body class="{cls}"><a class="skip" href="#main">Skip to content</a>
 '''
 from catalog import PAGES
@@ -31,9 +31,9 @@ def sitehead(active):
 <div class="st-actions st-cluster" style="--gap:8px"><button class="st-btn st-btn--icon st-btn--ghost" data-st-theme-toggle aria-label="Toggle theme">{I('moon')}</button><a class="st-btn st-btn--ghost" href="login.html">Log in</a><a class="st-btn st-btn--primary st-btn--arrow" href="signup.html">Join Orbit {I('arrow-right')}</a></div>
 <button class="st-btn st-btn--icon st-btn--ghost st-menu-btn" data-st-menu-btn aria-expanded="false" aria-label="Menu">{I('menu')}</button></div></header>'''
 def sitefoot():
-    cols={'Product':[('feed.html','Social feed'),('chat.html','Messenger'),('pricing.html','Pricing'),('shop.html','Shop'),('videos.html','Videos')],'Resources':[('docs.html','Help center'),('changelog.html','Changelog'),('status.html','System status'),('gallery.html','Gallery')],'Company':[('about.html','About'),('careers.html','Careers'),('events.html','Events'),('blog.html','Journal'),('contact.html','Contact')],'More':[('legal.html','Privacy and terms'),('sitemap.html','Sitemap'),('admin.html','Admin demo'),('login.html','Log in')]}
+    cols={'Product':[('feed.html','Social feed'),('chat.html','Messenger'),('pricing.html','Pricing'),('shop.html','Shop'),('videos.html','Videos')],'Resources':[('docs.html','Help center'),('changelog.html','Changelog'),('status.html','System status'),('gallery.html','Gallery')],'Company':[('about.html','About'),('careers.html','Careers'),('events.html','Events'),('blog.html','Journal'),('contact.html','Contact')],'More':[('principles.html','Principles'),('legal.html','Privacy and terms'),('sitemap.html','Sitemap'),('admin.html','Admin demo'),('login.html','Log in')]}
     c=''.join(f'<div><h2>{k}</h2><ul>'+''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in v)+'</ul></div>' for k,v in cols.items())
-    return f'''<footer class="st-foot"><div class="st-container"><div class="st-foot-cols"><div class="st-stack" style="--gap:12px"><a class="st-brand" href="index.html" style="font-size:18px">{LOGO}Orbit</a><p class="st-muted" style="margin:0;max-width:34ch">A demo site built entirely with the Strand design pack. Every page, form and feed is a fictional example.</p></div>{c}</div><div class="st-foot-base"><span>&copy; 2026 Orbit (demo). No real accounts exist. <a href="settings.html#ap">Appearance</a></span><span><button class="st-btn st-btn--ghost st-btn--sm" data-st-open="#orbit-cmd" aria-keyshortcuts="Control+K">Search <span class="st-kbd">Ctrl K</span></button> <button class="st-btn st-btn--ghost st-btn--sm" data-demo="shortcuts">Shortcuts <span class="st-kbd">?</span></button></span></div></div></footer><div class="st-consent" id="consent" role="region" aria-label="Cookie preferences" hidden><p style="margin:0">Orbit (demo) would use cookies to remember your theme. Nothing is tracked.</p><div class="st-cluster"><button class="st-btn st-btn--sm" data-consent="no">Decline</button><button class="st-btn st-btn--sm st-btn--primary" data-consent="yes">Accept</button></div></div>'''
+    return f'''<footer class="st-foot"><div class="st-container"><div class="st-foot-cols"><div class="st-stack" style="--gap:12px"><a class="st-brand" href="index.html" style="font-size:18px">{LOGO}Orbit</a><p class="st-muted" style="margin:0;max-width:34ch">A demo site built entirely with the Strand design pack. Every page, form and feed is a fictional example.</p></div>{c}</div><div class="st-foot-base"><span>&copy; 2026 Orbit (demo). No real accounts exist. <a href="settings.html#ap">Appearance</a></span><span><button class="st-btn st-btn--ghost st-btn--sm" data-st-open="#orbit-cmd" aria-keyshortcuts="Control+K">Search <span class="st-kbd">Ctrl K</span></button> <button class="st-btn st-btn--ghost st-btn--sm" data-demo="shortcuts">Shortcuts <span class="st-kbd">?</span></button> <button type="button" class="st-btn st-btn--ghost st-btn--sm" data-orbit-dir aria-pressed="false">Right-to-left</button></span></div></div></footer><div class="st-consent" id="consent" role="region" aria-label="Cookie preferences" hidden><p style="margin:0">Orbit (demo) would use cookies to remember your theme. Nothing is tracked.</p><div class="st-cluster"><button class="st-btn st-btn--sm" data-consent="no">Decline</button><button class="st-btn st-btn--sm st-btn--primary" data-consent="yes">Accept</button></div></div>'''
 import re
 MODS={'feed':r'st-post|st-composer|st-stories|st-chatdock|st-presence','content':r'st-prose|st-toc|st-art-card|st-faq|st-quote|st-timeline|st-byline','commerce':r'st-product|st-qty|st-swatch|st-line|st-rating','workspace':r'st-workspace','kanban':r'st-kanban','calendar':r'Strand\.fullCal','messenger':r'Strand\.messenger','mail':r'Strand\.mail\(','forum':r'st-topic|st-reply','gantt':r'st-gantt','files':r'st-fgrid','charts':r'Strand\.(donut|gauge|funnel|hbar|heatmap)','adminkit':r'st-vote|st-editor|st-checklist|st-file|data-st-wtoggle|st-matrix|st-invoice|st-sla','player':r'data-st-player|st-watch|st-vcard','hotkeys':r'.','auth':r'st-otp|data-st-strength|data-st-reveal|st-auth','gallery':r'st-gallery|st-price','theme':r'.','motion':r'.'}
 ORDER=['feed','content','commerce','workspace','kanban','calendar','messenger','mail','forum','gantt','files','charts','adminkit','player','hotkeys','auth','gallery','theme','motion']
@@ -85,6 +85,14 @@ def _nojs(html):
         html=re.sub(rf'<(div|ul)\b([^>]*?)\bid=("?){i}\3([\s>][^>]*)?>(</\1>)',
                     lambda m:nojs_notice(what)+'<'+m.group(1)+m.group(2)+'id='+m.group(3)+i+m.group(3)+' data-st-js'+(m.group(4) or '')+'>'+m.group(5),html,count=1)
     return re.sub(r'(<div class="st-otp"[^>]*)>(</div>)',lambda m:OTP_FALLBACK+m.group(1)+' data-st-js>'+m.group(2),html)
+import hashlib
+def _fingerprint(html):
+    """assets/x.css -> assets/x.css?v=<hash of its content>: a changed file gets a new address, so no browser pairs a new page with an old cached file"""
+    def sub(m):
+        f=os.path.join(OUT,'assets',m.group(2))
+        if not os.path.isfile(f): return m.group(0)
+        return f'{m.group(1)}="assets/{m.group(2)}?v={hashlib.sha256(open(f,"rb").read()).hexdigest()[:10]}"'
+    return re.sub(r'(href|src)="assets/([^"?#]+\.(?:css|js))"',sub,html)
 def page(path,html):
     os.makedirs(OUT,exist_ok=True)
     body=re.sub(r'<head>.*?</head>','',html,flags=re.S)
@@ -94,5 +102,5 @@ def page(path,html):
     html=_levels(html).replace('<link rel="stylesheet" href="assets/strand.css">',css).replace('<script src="assets/strand.js"></script>',js)
     # scripts must not write style="" into HTML under a strict Content Security Policy; Strand applies data-st-style
     html=re.sub(r'<script>(.*?)</script[^>]*>',lambda m:'<script>'+re.sub(r'(?<![-\w.])style=','data-st-style=',m.group(1))+'</script>',html,flags=re.S|re.I)
-    html=_nojs(_icons(html))
+    html=_fingerprint(_nojs(_icons(html)))
     open(f'{OUT}/{path}','w').write(html)

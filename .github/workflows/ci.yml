@@ -45,6 +45,10 @@ jobs:
           python tests/align-check.py demo
           python tests/icon-align-check.py demo
           python tests/box-check.py demo
+      - name: Demo asset links carry a content fingerprint
+        run: "! grep -lE '(href|src)=\"assets/[^\"?]+\\.(css|js)\"' demo/*.html"
+      - name: Corners use radius tokens, so themes reach every corner
+        run: "! grep -nE 'radius:[^;}]*[^-+ ] ?[1-9][0-9]*px' src/*.css src/*/*.css"
       - name: Text spacing (WCAG 1.4.12)
         run: python tests/layout-check.py demo --widths 390,1280 --text-spacing
       - name: Accessibility, runtime errors and keyboard focus

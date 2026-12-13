@@ -53,3 +53,6 @@
 .st-tp-theme-sw { display: flex; gap: 4px; align-items: center; inline-size: 100%; block-size: 32px; padding: 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--line); box-sizing: border-box; }
 .st-tp-theme-sw i { inline-size: 16px; block-size: 16px; border-radius: 50%; box-shadow: 0 0 0 2px #ffffffcc; }
 .st-tp-theme-n { padding-inline: 2px; }
+[data-st-theme-scope] { background: var(--canvas); color: var(--ink); }
+.st-tp-personas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.st-tp-theme-note { padding-inline: 2px; font-weight: 400; font-size: 12px; line-height: 16px; color: var(--ink-muted); text-align: start; }

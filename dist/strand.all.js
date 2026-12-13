@@ -1272,7 +1272,10 @@
   var W = window, D = document, S = W.Strand = W.Strand || {};
   var KEY = 'st-theme', STYLE_ID = 'st-theme-style', sheet = null;
   var WHITE = '#ffffff', BLACK = '#0a0a0b', CANVAS = { light: '#ffffff', dark: '#09090b' };
-  var DEFAULTS = { accent: '#d92d1a', radius: 8, accent2: null, tint: { color: null, amount: 50 } };
+  var DEFAULTS = { accent: '#d92d1a', radius: 8, accent2: null, tint: { color: null, amount: 50 }, density: 'default', heading: 'sans', pill: true };
+  /* Control heights (default, small, large) per density, and the face and weight per heading style. */
+  var DENSITY = { compact: [32, 24, 40], default: [36, 28, 44], comfortable: [40, 32, 48] };
+  var HEADING = { sans: ['var(--font-sans)', 600], serif: ['var(--font-serif)', 400], system: ['ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif', 650], mono: ['var(--font-mono)', 600] };
   /* Curated starting points. Each runs through the same contrast-safe derivation as a custom theme. */
   var THEMES = [
     { id: 'ember', name: 'Ember', accent: '#d92d1a', accent2: '#e8590c', tint: null, radius: 8 },
@@ -1283,6 +1286,13 @@
     { id: 'sand', name: 'Sand', accent: '#b45309', accent2: '#65a30d', tint: '#d97706', amount: 45, radius: 12 },
     { id: 'rose', name: 'Rose', accent: '#be185d', accent2: '#7c3aed', tint: '#f43f5e', amount: 30, radius: 16 },
     { id: 'mono', name: 'Mono', accent: '#3f3f46', accent2: '#71717a', tint: null, radius: 2 }
+  ];
+  /* Personalities change more than colour: corners, density and the heading face, so the same markup reads as a different brand. */
+  var PERSONAS = [
+    { id: 'ledger', name: 'Ledger', note: 'Dense and square, for finance and admin', accent: '#0f766e', accent2: '#1e40af', tint: '#64748b', amount: 25, radius: 3, density: 'compact', heading: 'system', pill: false },
+    { id: 'gazette', name: 'Gazette', note: 'Serif headings and paper tones, for editorial', accent: '#9f1239', accent2: '#374151', tint: '#d6a756', amount: 30, radius: 0, density: 'comfortable', heading: 'serif', pill: false },
+    { id: 'civic', name: 'Civic', note: 'Plain, square and roomy, for public services', accent: '#1d4ed8', accent2: '#0f766e', tint: null, radius: 0, density: 'comfortable', heading: 'system', pill: false },
+    { id: 'studio', name: 'Studio', note: 'Soft and rounded, for creative products', accent: '#7c3aed', accent2: '#db2777', tint: '#a78bfa', amount: 30, radius: 16, density: 'default', heading: 'sans', pill: true }
   ];
   /* Original neutrals, and how far each moves toward the tint colour at 100%. Text is re-checked for contrast after mixing. */
   var NEUTRALS = {
@@ -1388,9 +1398,31 @@
     });
     return out;
   }
+  /* corners, density and heading face for a state, as custom properties */
+  function shape(st) {
+    var r = st.radius, dn = DENSITY[st.density], hd = HEADING[st.heading];
+    var o = { '--radius-xs': Math.round(r * .5) + 'px', '--radius-sm': Math.round(r * .75) + 'px', '--radius-md': r + 'px', '--radius-lg': Math.round(r * 1.5) + 'px', '--radius-xl': Math.round(r * 2) + 'px', '--radius-2xl': Math.round(r * 3) + 'px',
+      '--control-h': dn[0] + 'px', '--control-h-sm': dn[1] + 'px', '--control-h-lg': dn[2] + 'px', '--font-heading': hd[0], '--heading-weight': String(hd[1]) };
+    if (!st.pill) o['--radius-pill'] = Math.round(r * 1.5) + 'px';
+    return o;
+  }
+  /* Theme one element and what is inside it, leaving the rest of the page alone. t is a preset or personality id, or a theme object. */
+  function find(id) { return THEMES.concat(PERSONAS).filter(function (x) { return x.id === id; })[0]; }
+  function scope(el, t) {
+    var f = typeof t === 'string' ? find(t) : null, st = sanitize(f ? themeState(f) : t);
+    function paint() {
+      var dark = D.documentElement.getAttribute('data-theme') === 'dark' || (!D.documentElement.getAttribute('data-theme') && W.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      var o = derive(st)[dark ? 'dark' : 'light'], s = shape(st);
+      Object.keys(o).forEach(function (k) { if (k.indexOf('__') !== 0) el.style.setProperty(k, o[k]); });
+      Object.keys(s).forEach(function (k) { el.style.setProperty(k, s[k]); });
+    }
+    paint();
+    if (!el.__stScope && W.MutationObserver) { el.__stScope = 1; new MutationObserver(paint).observe(D.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
+    return st;
+  }
   function css(state) {
     var d = derive(state), r = state.radius, line = function (o) { return Object.keys(o).filter(function (k) { return k.indexOf('__') !== 0; }).map(function (k) { return k + ':' + o[k] + ';'; }).join(''); };
-    var rad = '--radius-xs:' + Math.round(r * .5) + 'px;--radius-sm:' + Math.round(r * .75) + 'px;--radius-md:' + r + 'px;--radius-lg:' + Math.round(r * 1.5) + 'px;--radius-xl:' + Math.round(r * 2) + 'px;';
+    var rad = line(shape(state));
     return ':root,[data-theme="light"]{' + line(d.light) + rad + '}[data-theme="dark"]{' + line(d.dark) + '}';
   }
 
@@ -1400,7 +1432,8 @@
   function sanitize(o) {
     o = o || state;
     var a = parse(String(o.accent || '')), a2 = o.accent2 ? parse(String(o.accent2)) : null, r = Number(o.radius), t = o.tint || {}, tc = t.color ? parse(String(t.color)) : null, am = Number(t.amount);
-    return { accent: a || DEFAULTS.accent, radius: isFinite(r) ? clamp(Math.round(r), 0, 24) : state.radius, accent2: a2 || null, tint: { color: tc || null, amount: isFinite(am) ? clamp(Math.round(am), 0, 100) : 50 } };
+    return { accent: a || DEFAULTS.accent, radius: isFinite(r) ? clamp(Math.round(r), 0, 24) : state.radius, accent2: a2 || null, tint: { color: tc || null, amount: isFinite(am) ? clamp(Math.round(am), 0, 100) : 50 },
+      density: DENSITY.hasOwnProperty(o.density) ? o.density : 'default', heading: HEADING.hasOwnProperty(o.heading) ? o.heading : 'sans', pill: o.pill !== false };
   }
   function apply(next, persist) {
     state = sanitize(next || state);
@@ -1419,9 +1452,9 @@
     return get();
   }
   function get() { var o = clone(state); o.tokens = derive(state); return o; }
-  function reset() { try { localStorage.removeItem(KEY); } catch (e) { } var el = D.getElementById(STYLE_ID); if (el) el.remove(); state = clone(DEFAULTS); D.dispatchEvent(new CustomEvent('st:accent', { detail: get() })); }
+  function reset() { try { localStorage.removeItem(KEY); } catch (e) { } var el = D.getElementById(STYLE_ID); if (el) el.remove(); if (sheet) sheet.replaceSync(''); state = clone(DEFAULTS); D.dispatchEvent(new CustomEvent('st:accent', { detail: get() })); }
   function exportTheme(kind) {
-    if (kind === 'json') return JSON.stringify({ strand: 2, accent: state.accent, accent2: state.accent2, tint: state.tint, radius: state.radius }, null, 2);
+    if (kind === 'json') return JSON.stringify({ strand: 3, accent: state.accent, accent2: state.accent2, tint: state.tint, radius: state.radius, density: state.density, heading: state.heading, pill: state.pill }, null, 2);
     return '/* Strand theme: accent ' + state.accent + (state.accent2 ? ', secondary ' + state.accent2 : '') + (state.tint.color ? ', tint ' + state.tint.color + ' ' + state.tint.amount + '%' : '') + ' */\n' + css(state).replace(/\}/g, '}\n').replace(/\{/g, ' {\n  ').replace(/;(?!\n)/g, ';\n  ').replace(/\n  \}/g, '\n}');
   }
   function importTheme(text) {
@@ -1429,7 +1462,7 @@
     if (!o || !parse(String(o.accent || ''))) return null;
     return apply(o);
   }
-  function themeState(t) { return { accent: t.accent, accent2: t.accent2, radius: t.radius, tint: { color: t.tint, amount: t.amount || 0 } }; }
+  function themeState(t) { return { accent: t.accent, accent2: t.accent2, radius: t.radius, tint: { color: t.tint, amount: t.amount || 0 }, density: t.density || 'default', heading: t.heading || 'sans', pill: t.pill !== false }; }
   function surprise() {
     var hue = Math.floor(Math.random() * 360), off = [30, 150, 180, 210][Math.floor(Math.random() * 4)], rr = [4, 8, 12, 16][Math.floor(Math.random() * 4)];
     var A = toHex(hsl2rgb([hue, 62 + Math.random() * 18, 40 + Math.random() * 8])), B = toHex(hsl2rgb([(hue + off) % 360, 58 + Math.random() * 20, 42 + Math.random() * 8]));
@@ -1487,6 +1520,13 @@
     var native = h('input', { type: 'color', class: 'st-tp-native', 'aria-label': 'Open colour wheel' });
     var radius = h('input', { type: 'range', min: 0, max: 24, id: id + '-r', 'aria-label': 'Corner radius' });
     var radiusOut = h('output', { for: id + '-r' });
+    var personaEl = h('div', { class: 'st-tp-themes st-tp-personas' });
+    function choice(key, label, opts) { var s = h('select', { class: 'st-select', id: id + '-' + key }); Object.keys(opts).forEach(function (k) { s.appendChild(h('option', { value: k, text: opts[k] })); });
+      s.addEventListener('change', function () { var n = clone(state); n[key] = s.value; apply(n); render(); say(label + ': ' + opts[s.value]); }); return s; }
+    var densityIn = choice('density', 'Density', { compact: 'Compact', default: 'Default', comfortable: 'Comfortable' });
+    var headingIn = choice('heading', 'Headings', { sans: 'Sans serif', serif: 'Serif', system: 'System', mono: 'Monospace' });
+    var pillIn = h('input', { type: 'checkbox', role: 'switch', id: id + '-pill' });
+    pillIn.addEventListener('change', function () { var n = clone(state); n.pill = pillIn.checked; apply(n); render(); });
     var fmt = h('dl', { class: 'st-tp-fmt' }), scaleEl = h('div', { class: 'st-tp-scale' }), harmEl = h('div', { class: 'st-tp-harm' }), conEl = h('table', { class: 'st-tp-con' }), palEl = h('div', { class: 'st-tp-pal' });
     var canvas = h('canvas', { class: 'st-tp-canvas', tabindex: 0, role: 'application', 'aria-label': 'Image. Use arrow keys to move the crosshair, Enter to pick a colour.' });
     var mag = h('canvas', { class: 'st-tp-mag', width: 90, height: 90, 'aria-hidden': 'true' });
@@ -1503,14 +1543,15 @@
     var tintNative = h('input', { type: 'color', class: 'st-tp-native', 'aria-label': 'Open tint colour wheel' });
     var tintAmt = h('input', { type: 'range', min: 0, max: 100, id: id + '-ta', 'aria-label': 'Tint strength' }), tintOut = h('output', { for: id + '-ta' });
     function renderThemes() {
-      themesEl.textContent = '';
-      THEMES.forEach(function (t) {
-        var cur = state.accent === t.accent && (state.accent2 || '') === (t.accent2 || '') && (state.tint.color || '') === (t.tint || '');
+      themesEl.textContent = ''; personaEl.textContent = '';
+      THEMES.concat(PERSONAS).forEach(function (t) {
+        var cur = state.accent === t.accent && (state.accent2 || '') === (t.accent2 || '') && (state.tint.color || '') === (t.tint || '') && state.radius === t.radius && state.density === (t.density || 'default') && state.heading === (t.heading || 'sans');
         var b = h('button', { type: 'button', class: 'st-tp-theme', 'aria-pressed': cur ? 'true' : 'false', 'aria-label': 'Apply the ' + t.name + ' theme' }, [
           h('span', { class: 'st-tp-theme-sw', 'aria-hidden': 'true', style: 'background:' + (t.tint ? mix('#ffffff', t.tint, .09) : '#ffffff') }, [h('i', { style: 'background:' + t.accent }), h('i', { style: 'background:' + t.accent2 })]),
           h('span', { class: 'st-tp-theme-n', text: t.name })]);
+        if (t.note) b.appendChild(h('span', { class: 'st-tp-theme-note', text: t.note }));
         b.addEventListener('click', function () { apply(themeState(t)); render(); say(t.name + ' theme applied'); });
-        themesEl.appendChild(b);
+        (t.note ? personaEl : themesEl).appendChild(b);
       });
     }
     function setSec(key, val) { var n = clone(state); if (key === 'accent2') n.accent2 = val; else if (key === 'tint') n.tint.color = val; else n.tint.amount = val; apply(n); render(); }
@@ -1529,6 +1570,7 @@
       var a = state.accent, f = formats(a), d = derive(state); renderThemes(); acc2In.value = state.accent2 || ''; acc2Native.value = state.accent2 || a; tintIn.value = state.tint.color || ''; tintNative.value = state.tint.color || '#808080'; tintAmt.value = state.tint.amount; tintOut.textContent = state.tint.color ? state.tint.amount + '%' : 'off';
       if (D.activeElement !== hexIn) hexIn.value = a;
       native.value = a; radius.value = state.radius; radiusOut.textContent = state.radius + 'px'; err.textContent = '';
+      densityIn.value = state.density; headingIn.value = state.heading; pillIn.checked = state.pill;
       fmt.textContent = ''; Object.keys(f).forEach(function (k) { var b = h('button', { type: 'button', class: 'st-tp-copy', 'aria-label': 'Copy ' + k + ' ' + f[k] , text: f[k] }); b.addEventListener('click', function () { copy(f[k]); }); fmt.appendChild(h('div', {}, [h('dt', { text: k }), h('dd', {}, [b])])); });
       scaleEl.textContent = ''; var sc = scale(a); STEPS.forEach(function (k) { var s = swatch(sc[k], k, set); s.appendChild(h('span', { text: String(k), style: 'color:' + onAccent(sc[k]) })); scaleEl.appendChild(s); });
       harmEl.textContent = ''; var hm = harmonies(a); Object.keys(hm).forEach(function (k) { var row = h('div', { class: 'st-tp-row' }, [h('span', { class: 'st-tp-lab', text: k })]); hm[k].forEach(function (c) { row.appendChild(swatch(c, k, set)); }); harmEl.appendChild(row); });
@@ -1594,6 +1636,7 @@
     root.classList.add('st-tp');
     root.textContent = '';
     [
+      sec('Personalities', [h('p', { class: 'st-tp-hint', text: 'Colour, corners, density and heading type together. The same page reads as a different brand.' }), personaEl]),
       sec('Preset themes', [themesEl, h('div', { class: 'st-tp-inputs' }, [btn('Surprise me', function () { surprise(); render(); say('Random theme applied'); }), btn('Neutral surfaces', function () { setSec('tint', null); }), btn('Cool', function () { var n = clone(state); n.tint = { color: '#3b82f6', amount: 30 }; apply(n); render(); }), btn('Warm', function () { var n = clone(state); n.tint = { color: '#f59e0b', amount: 30 }; apply(n); render(); })])]),
       sec('Accent colour', [h('div', { class: 'st-tp-inputs' }, [h('label', { for: id + '-hex', class: 'st-sr', text: 'Colour value' }), hexIn, native, eye]), err, presets, fmt]),
       sec('Secondary accent', [h('p', { class: 'st-tp-hint', text: 'Used for gradients and secondary highlights. Leave empty to derive one from the main accent.' }), h('div', { class: 'st-tp-inputs' }, [acc2In, acc2Native])]),
@@ -1601,7 +1644,9 @@
       sec('Shades and tints', [scaleEl]),
       sec('Harmonies', [harmEl]),
       sec('Pick from an image', [drop, h('div', { class: 'st-tp-inputs' }, [file, url]), imgWrap, h('p', { class: 'st-tp-hint', text: 'Images stay in your browser. Nothing is uploaded.' }), palEl]),
-      sec('Shape', [h('label', { for: id + '-r', text: 'Corner radius ' }), radius, radiusOut]),
+      sec('Shape', [h('label', { for: id + '-r', text: 'Corner radius ' }), radius, radiusOut,
+        h('label', { class: 'st-switch' }, [pillIn, h('span'), document.createTextNode(' Fully round pills and tags')])]),
+      sec('Density and type', [h('div', { class: 'st-tp-inputs' }, [h('label', { for: id + '-density', text: 'Density' }), densityIn, h('label', { for: id + '-heading', text: 'Headings' }), headingIn])]),
       sec('Contrast check', [conEl]),
       sec('Save and share', [io, h('div', { class: 'st-tp-inputs' }, [
         btn('Copy CSS', function () { copy(exportTheme('css')); }), btn('Copy JSON', function () { copy(exportTheme('json')); }),
@@ -1620,9 +1665,19 @@
     if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
     if (saved && parse(String(saved.accent || ''))) apply(saved, !!m);
   }
-  S.theme = { get: get, set: function (o) { return apply(o); }, reset: reset, parse: parse, formats: formats, scale: scale, harmonies: harmonies, contrast: contrast, derive: derive, extract: extract, export: exportTheme, import: importTheme, mount: mount, presets: PRESETS, themes: THEMES, surprise: surprise, applyTheme: function (id) { var t = THEMES.filter(function (x) { return x.id === id; })[0]; return t ? apply(themeState(t)) : null; } };
+  S.theme = { get: get, set: function (o) { return apply(o); }, personalities: PERSONAS, reset: reset, parse: parse, formats: formats, scale: scale, harmonies: harmonies, contrast: contrast, derive: derive, extract: extract, export: exportTheme, import: importTheme, mount: mount, presets: PRESETS, themes: THEMES, surprise: surprise, applyTheme: function (id) { var t = find(id); return t ? apply(themeState(t)) : null; }, scope: scope };
   boot();
-  var hook = function () { Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-panel]'), function (el) { if (!el.__tp) { el.__tp = 1; mount(el); } }); };
+  var hook = function () {
+    Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-panel]'), function (el) { if (!el.__tp) { el.__tp = 1; mount(el); } });
+    Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-scope]'), function (el) { scope(el, el.getAttribute('data-st-theme-scope')); });
+  };
+  /* data-st-apply-theme="id" applies a preset or personality to the whole site; an empty value resets to the default */
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-st-apply-theme]'); if (!b) return;
+    var id = b.getAttribute('data-st-apply-theme');
+    if (id) S.theme.applyTheme(id); else reset();
+    Array.prototype.forEach.call(D.querySelectorAll('[data-st-apply-theme]'), function (x) { x.setAttribute('aria-pressed', String(x === b && !!id)); });
+  });
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', hook); else hook();
 })();
 /* Strand motion: Strand.motion.{ring, stop, play, count, remove, stagger}. Declarative: [data-st-ring], [data-st-stagger]. */

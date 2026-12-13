@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Demo: stylesheet and script links carry a content fingerprint (`?v=`), so after an update no browser pairs a new page with an old cached file. GitHub Pages caches files for 10 minutes and its headers cannot be changed, so this is the only fix there.
+- Fixed: a button inside `st-input-wrap` (such as the password reveal) dropped by half its height while pressed, because the press effect replaced the transform that centred it; the release could then miss the button, so it did not toggle back. It is now placed with top and bottom offsets.
+- Fixed: `Strand.theme.reset()` left a theme applied in browsers that use constructed stylesheets.
+- New tokens have built-in fallbacks, so updating Strand's CSS without its `tokens.css` keeps controls at their normal size.
+- Themes reach everything: every corner uses the radius tokens (CI fails on a hard-coded one), and new tokens `--control-h`, `--control-h-sm`, `--control-h-lg`, `--font-heading` and `--heading-weight` set control height and heading type. The theme module sets them through `density`, `heading` and `pill`, and ships four personalities (Ledger, Gazette, Civic, Studio) that change colour, corners, density and headings together.
+- `Strand.theme.scope(el, theme)` and `data-st-theme-scope` theme one part of a page; `data-st-apply-theme` applies a theme to the whole site.
+- Demo: the home page shows the same markup in all four personalities; a Principles page lists the rules behind the kit with a way to check each; a footer switch previews the whole demo right-to-left.
 - The password reveal attribute is now `data-st-password="#input"`. `data-st-reveal` also meant "fade in on scroll", so reveal buttons picked up the scroll animation; `data-st-reveal="#input"` still works until 1.0, without the animation.
 - Fixed: a form error appeared below anything else in the field (such as the password strength meter) instead of directly under the input.
 - Links inside `st-muted` text keep the normal link colour, so "Create an account" and "Forgot password?" match.

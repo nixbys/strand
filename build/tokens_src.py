@@ -54,6 +54,7 @@ T={
 "type":{"fonts":[],
  "families":{"sans":"\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
              "serif":"\"Instrument Serif\", \"Instrument Serif Fallback\", ui-serif, Georgia, serif",
+             "heading":"var(--font-sans)",
              "mono":"\"JetBrains Mono\", \"JetBrains Mono Fallback\", ui-monospace, SFMono-Regular, Menlo, monospace"},
  "groups":[
   {"name":"Display","family":"sans","styles":[
@@ -76,6 +77,7 @@ T={
    {"name":"code","fontSize":"13px","lineHeight":"20px","fontWeight":400,"sample":"composer require strand/project","usage":"Code blocks, inline code, kbd, numeric tables."}]}]},
 "spacing":{"tokens":[{"name":n,"value":v,"usage":u} for n,v,u in space]},
 "radius":{"tokens":[{"name":n,"value":v,"usage":u} for n,v,u in radius]},
+"control":{"note":"Density. A theme sets compact (32/24/40px) or comfortable (40/32/48px).","tokens":[{"name":"control-h","value":"36px","usage":"Buttons, inputs and selects."},{"name":"control-h-sm","value":"28px","usage":"Small buttons and icon buttons."},{"name":"control-h-lg","value":"44px","usage":"Large buttons."}]},
 "shadow":{"note":"Shadows are soft and low. Dark theme leans on `line` and `surface-raised` rather than blur.","tokens":shadows},
 }
 json.dump(T,open(f'{ROOT}/tokens.json','w'),indent=1)

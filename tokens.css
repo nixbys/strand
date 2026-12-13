@@ -103,14 +103,19 @@
   --radius-pill: 9999px; /* Marketing CTAs, avatars, switches, badge pills. */
   --font-sans: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --font-heading: var(--font-sans); /* Headings and display text. A theme can set a serif or system face. */
+  --heading-weight: 600; /* Weight of headings and display text. */
+  --control-h: 36px; /* Height of buttons, inputs and selects. Themes set 32px (compact) or 40px (comfortable). */
+  --control-h-sm: 28px; /* Small buttons and icon buttons. */
+  --control-h-lg: 44px; /* Large buttons. */
   --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --text-display-xl: 600 72px/72px var(--font-sans); /* Marketing hero headline only. One per page. */
-  --text-display-lg: 600 56px/58px var(--font-sans); /* Section hero headlines. */
+  --text-display-xl: var(--heading-weight) 72px/72px var(--font-heading); /* Marketing hero headline only. One per page. */
+  --text-display-lg: var(--heading-weight) 56px/58px var(--font-heading); /* Section hero headlines. */
   --text-display-serif: italic 400 48px/50px var(--font-serif); /* One italic word or phrase inside a display headline; never a full sentence. */
-  --text-h1: 600 36px/40px var(--font-sans); /* Page title in product UI. */
-  --text-h2: 600 28px/34px var(--font-sans); /* Section title. */
-  --text-h3: 600 20px/28px var(--font-sans); /* Card and modal title. */
-  --text-h4: 600 16px/24px var(--font-sans); /* Sub-section and list-group title. */
+  --text-h1: var(--heading-weight) 36px/40px var(--font-heading); /* Page title in product UI. */
+  --text-h2: var(--heading-weight) 28px/34px var(--font-heading); /* Section title. */
+  --text-h3: var(--heading-weight) 20px/28px var(--font-heading); /* Card and modal title. */
+  --text-h4: var(--heading-weight) 16px/24px var(--font-heading); /* Sub-section and list-group title. */
   --text-body-lg: 400 18px/28px var(--font-sans); /* Marketing lead paragraph. */
   --text-body-md: 400 16px/24px var(--font-sans); /* Marketing and long-form body. */
   --text-body: 400 14px/20px var(--font-sans); /* Default product UI text, table cells, inputs. */

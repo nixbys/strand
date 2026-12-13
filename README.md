@@ -23,11 +23,13 @@ Wrap your page in `class="st-stage"`. Every module requires core.
 
 Custom bundle: `node tools/strand-build.mjs --list` shows sizes; `node tools/strand-build.mjs core kanban theme` builds one file.
 
+CSS and JavaScript together, measured 2026-12-13 (`node tools/check-size.mjs` checks the budgets in CI):
+
 | Bundle | min | gzip |
 |---|---|---|
-| core | 89 KB | 23 KB |
-| everything | 182 KB | 44 KB |
-| theme module | 19 KB | 8 KB |
+| core | 108 KB | 27 KB |
+| everything | 246 KB | 62 KB |
+| theme module | 31 KB | 11 KB |
 
 ## Theme picker
 
