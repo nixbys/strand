@@ -142,7 +142,7 @@ Some visitors run Tor Browser, Firefox with "resist fingerprinting", Brave shiel
 **Rules for sites built with Strand**
 
 1. Detect capabilities, not tools. Check whether the feature you need works (for example, read back a canvas pixel you drew) rather than guessing the browser or extension.
-2. Degrade one feature, never the page. If something is missing, explain that feature and offer another way; keep the rest of the site usable.
+2. Degrade one feature, never the page. If something is missing, explain that feature and offer another way; keep the rest of the site usable. Strand's "can't load" notice does this for widgets (see `docs/components/Feedback/README.md`).
 3. Do not block visitors for their privacy settings: no ad-blocker walls, bait elements, fingerprinting scripts, third-party "detector" services or IP blocklists for Tor. Legal gates (age or region rules a site must follow) are the exception, and they say plainly why.
 4. Make no third-party requests. Fonts, icons and scripts are self-hosted, so blockers have nothing to break.
 

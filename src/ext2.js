@@ -206,12 +206,13 @@
   }
   function init(root) {
     root = root || D;
-    $$('.st-kanban', root).forEach(kanban);
+    $$('.st-kanban', root).forEach(function (k) { S.guard(k, 'Board', function () { kanban(k); }); });
     $$('.st-checklist', root).forEach(function (cl) { if (cl.__c) return; cl.__c = 1; var all = $$('input[type=checkbox]', cl); if (all.length) { var n = all.filter(function (i) { return i.checked; }).length, bar = $('[data-st-progress]', cl.parentNode); if (bar) { bar.style.width = n / all.length * 100 + '%'; var lab = $('[data-st-progress-label]', cl.parentNode); if (lab) lab.textContent = n + ' of ' + all.length + ' done'; } } });
     $$('.st-file', root).forEach(function (f) { f.tabIndex = 0; });
     try { var k = JSON.parse(localStorage.getItem('st-widgets') || '{}'); Object.keys(k).forEach(function (id) { var el = D.querySelector('[data-w="' + id + '"]'), cb = D.querySelector('[data-st-wtoggle="' + id + '"]'); if (el) el.hidden = !k[id]; if (cb) cb.checked = k[id]; }); } catch (x) { }
   }
-  S.kanban = kanban; S.fullCal = fullCal; S.messenger = messenger; S.mail = mail; S.donut = donut; S.gauge = gauge; S.funnel = funnel; S.hbar = hbar; S.heatmap = heatmap; S.initExt2 = init;
+  function g(what, fn) { return function (el) { var a = arguments; return S.guard(el, what, function () { return fn.apply(null, a); }); }; }
+  S.kanban = g('Board', kanban); S.fullCal = g('Calendar', fullCal); S.messenger = g('Messages', messenger); S.mail = g('Mail', mail); S.donut = g('Chart', donut); S.gauge = g('Chart', gauge); S.funnel = g('Chart', funnel); S.hbar = g('Chart', hbar); S.heatmap = g('Chart', heatmap); S.initExt2 = init;
   var b2 = S.init; S.init = function (r) { b2(r); init(r); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
 })();

@@ -5,6 +5,7 @@ Fails (exit 1) on:
   runtime  console errors or uncaught exceptions in Firefox with resistFingerprinting (as Tor Browser uses),
            page fonts blocked and all site storage blocked
   motion   the Reduce motion switch does not apply when storage is blocked
+  notice   a failing widget does not show the "can't load" notice (what, why, what to do)
   canvas   "theme from image" shows colours that are not in the image (canvas data randomised or blanked
            by the browser must give a clear message instead), or shows the message in a normal browser
 Reports only (does not fail): pages that need JavaScript to show icons or content (see the no-JS issue).
@@ -65,6 +66,14 @@ async def main():
                 await pg.locator('label:has([data-st-motion-toggle])').first.click(); await pg.wait_for_timeout(100)
                 if await pg.evaluate("document.documentElement.getAttribute('data-st-motion')") != 'reduce':
                     fails.append(('motion', 'settings.html', 'switch did not set data-st-motion'))
+            # a widget that fails says what, why and what to do, in its own place; the page keeps working
+            n = await pg.evaluate("""() => { const t = () => { const a = document.createElement('div'); document.body.appendChild(a);
+                Strand.guard(a, 'Chart', () => { throw new Error('test'); }); const n = a.querySelector('.st-unavailable'); return n ? [n.getAttribute('role'), n.innerText] : null; };
+                const plain = t(); document.dispatchEvent(new Event('securitypolicyviolation')); return [plain, t()]; }""")
+            ok = bool(n[0]) and n[0][0] == 'status' and 'Chart can’t load here' in n[0][1] and 'Reload' in n[0][1]
+            print('notice  ', 'shown' if ok else n)
+            if not ok: fails.append(('notice', 'settings.html', f'unavailable notice missing or incomplete {n}'))
+            if not (n[1] and 'Content Security Policy' in n[1][1]): fails.append(('notice', 'settings.html', f'CSP reason not named {n[1]}'))
             r = await from_image(pg, base, img)
             print('canvas   firefox hardened:', r)
             if r not in ('ok', 'protected'): fails.append(('canvas', 'firefox hardened', r))

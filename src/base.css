@@ -41,6 +41,11 @@ body { margin: 0; }
 :root[data-st-motion="reduce"] *, :root[data-st-motion="reduce"] *::before, :root[data-st-motion="reduce"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 :root[data-st-motion="reduce"]::view-transition-group(*), :root[data-st-motion="reduce"]::view-transition-old(*), :root[data-st-motion="reduce"]::view-transition-new(*) { animation: none !important; }
 
+/* ---------- Unavailable notice: a widget that could not load says what, why and what to do ---------- */
+.st-unavailable { display: grid; justify-items: start; gap: 6px; padding: 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink-muted); font: 400 14px/20px var(--font-sans); }
+.st-unavailable strong { color: var(--ink); font-weight: 600; }
+.st-unavailable p { margin: 0; }
+
 /* ---------- Button ---------- */
 .st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 500 13px/16px var(--font-sans); cursor: pointer; box-shadow: var(--shadow-xs); text-decoration: none; white-space: nowrap; transition: background var(--st-fast), border-color var(--st-fast), opacity var(--st-fast), transform var(--st-fast); }
 .st-btn:hover { background: var(--surface-sunken); }

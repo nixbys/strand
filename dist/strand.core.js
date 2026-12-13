@@ -103,6 +103,27 @@
     if (root.nodeType === 1 && root.hasAttribute('data-st-style')) styleOne(root);
     if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll('[data-st-style]'), styleOne);
   }
+  // When a widget cannot load, say so in its place: what, why (only a reason that was actually detected) and what to do.
+  // The rest of the page keeps working. Strand.guard(el, what, fn) runs fn and shows the notice if it throws.
+  var cspSeen = false;
+  D.addEventListener('securitypolicyviolation', function () { cspSeen = true; });
+  function why() {
+    if (cspSeen) return ['This site’s security settings (Content Security Policy) blocked something it needs.', 'The rest of the page still works. If you run this site, see the policy notes in the Strand docs.'];
+    if (W.navigator && navigator.onLine === false) return ['You appear to be offline.', 'Reconnect, then reload the page.'];
+    return ['Something stopped it from loading.', 'Reload the page. If it keeps happening, contact the site owner.'];
+  }
+  function unavailable(el, what) {
+    if (!el || el.__stNa) return; el.__stNa = 1;
+    var r = why(), n = D.createElement('div'), t = D.createElement('strong'), p1 = D.createElement('p'), p2 = D.createElement('p'), b = D.createElement('button');
+    n.className = 'st-unavailable'; n.setAttribute('role', 'status');
+    t.textContent = (what || 'This part of the page') + ' can’t load here';
+    p1.textContent = 'Why: ' + r[0]; p2.textContent = r[1];
+    b.type = 'button'; b.className = 'st-btn st-btn--sm'; b.textContent = 'Reload'; b.addEventListener('click', function () { location.reload(); });
+    n.appendChild(t); n.appendChild(p1); n.appendChild(p2); n.appendChild(b);
+    el.textContent = ''; el.appendChild(n);
+  }
+  function guard(el, what, fn) { try { return fn(); } catch (e) { unavailable(el, what); if (W.console) console.error(e); } }
+  function guarded(what, fn) { return function (el) { var a = arguments, t = this; return guard(el, what, function () { return fn.apply(t, a); }); }; }
   function icons(root) {
     $$('i[data-icon]', root).forEach(function (el) {
       var t = D.createElement('div');
@@ -502,7 +523,9 @@
 
   function init(root) {
     root = root || D;
-    styles(root); icons(root); initCombos(root); initCals(root); initTables(root); initCmd(root);
+    styles(root); icons(root); initCombos(root);
+    try { initCals(root); } catch (e) { $$('[data-st-cal]', root).forEach(function (c) { if (!c.children.length) unavailable(c, 'Calendar'); }); if (W.console) console.error(e); }
+    initTables(root); initCmd(root);
     $$('input.st-slider', root).forEach(fillSlider);
   }
 
@@ -554,7 +577,7 @@
   function watchStyles() { if (W.MutationObserver && !D.__stStyles) { D.__stStyles = true; new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) styles(n); }); }); }).observe(D.documentElement, { childList: true, subtree: true }); } }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); watchStyles(); }); else { init(); watchStyles(); }
 
-  W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: line, bar: bar, radar: radar, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
+  W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();
 
 /* ===== Strand v2 behaviours ===== */
