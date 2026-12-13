@@ -1,10 +1,10 @@
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
-from paths import BUILD
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'build'))
+from paths import DEMO_SRC
 import sys,json
-sys.path.insert(0,BUILD)
-DATA=open(f'{BUILD}/v3/data.js').read()
+sys.path.insert(0,DEMO_SRC)
+DATA=open(f'{DEMO_SRC}/data/data.js').read()
 import json
-D=json.load(open(f'{BUILD}/v3/data.json'))
+D=json.load(open(f'{DEMO_SRC}/data/data.json'))
 I=lambda n,c='':f'<i data-icon="{n}"{(" class=%s"%chr(34)+c+chr(34)) if c else ""}></i>'
 def av(t,n=1,s='sm'): return f'<span class="st-avatar st-avatar--{s}" style="background:var(--hue-{n});color:var(--canvas)" aria-hidden="true">{t}</span>'
 PRI={'high':'High','med':'Medium','low':'Low'}

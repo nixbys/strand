@@ -1,6 +1,6 @@
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
-from paths import BUILD, COMPONENTS
-import sys,json,shutil; sys.path.insert(0,f'{BUILD}/v3')
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', 'build'))
+from paths import BUILD, DEMO_SRC, COMPONENTS
+import sys,json,shutil; sys.path.insert(0,f'{DEMO_SRC}/data')
 from common import *
 from catalog import PAGES
 from blocks import js, D

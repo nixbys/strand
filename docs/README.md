@@ -18,7 +18,7 @@ Each folder has a README with markup, options and accessibility notes.
 - [Alignment rules](ALIGNMENT.md)
 - [Motion map](MOTION.md)
 
-Every check below runs in CI on each push. Each one takes a folder of HTML pages (`demo`), except the first three, which test the demo's behaviour directly.
+Every check below runs in CI on each push. Each one takes a folder of HTML pages (`orbit/site`), except the first three, which test the demo's behaviour directly.
 
 | Check | What fails it |
 |---|---|

@@ -1,5 +1,5 @@
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
-from paths import COMPONENTS, DEMO_SRC, ROOT
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', 'build'))
+from paths import DEMO_SRC, ROOT
 import json,os,re,shutil
 from common import OUT
 os.makedirs(OUT+'/assets',exist_ok=True)
@@ -8,9 +8,8 @@ shutil.copy(ROOT+'/brand/strand-mark.svg',OUT+'/assets/strand-mark.svg')
 # one source of truth: the published tokens.css, comments stripped
 open(OUT+'/assets/tokens.css','w').write(re.sub(r'\s*/\*.*?\*/','',open(ROOT+'/tokens.css').read(),flags=re.S))
 shutil.copytree(ROOT+'/fonts',OUT+'/fonts',dirs_exist_ok=True)
-shutil.copy(ROOT+'/templates/favicon.svg',OUT+'/favicon.svg')
+shutil.copy(DEMO_SRC+'/favicon.svg',OUT+'/favicon.svg')
 json.dump({'name':'Orbit, a Strand demo','short_name':'Orbit','start_url':'index.html','display':'standalone','background_color':'#ffffff','theme_color':'#ffffff','icons':[{'src':'favicon.svg','sizes':'any','type':'image/svg+xml'}]},open(OUT+'/manifest.webmanifest','w'),indent=2); open(OUT+'/manifest.webmanifest','a').write('\n')
-css=open(COMPONENTS+"/bundle.css").read()
 # fonts: self-hosted in fonts/ (copied to demo/fonts above); no third-party requests
 import glob
 for f in glob.glob(OUT+'/assets/strand.*'): os.remove(f)

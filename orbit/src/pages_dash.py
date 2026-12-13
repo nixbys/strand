@@ -1,6 +1,6 @@
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
-from paths import BUILD
-import sys; sys.path.insert(0,f'{BUILD}/v3')
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', 'build'))
+from paths import BUILD, DEMO_SRC
+import sys; sys.path.insert(0,f'{DEMO_SRC}/data')
 from pages_suite import *
 def kpi(l,v,p,d,dd,s): return f'<div class="st-kpi" data-w="k-{l.split()[0].lower()}"><span class="st-kpi-label">{l}</span><b data-st-count-to="{v}" data-prefix="{p}">0</b><span class="st-delta st-delta--{d}">{dd} vs last week</span><div data-st-spark="{s}"></div></div>'
 def tile(id,title,body,span=6): return f'<section class="st-panel" data-w="{id}" style="--span:{span}"><div class="st-panel-head"><h2>{title}</h2></div><div class="st-panel-body">{body}</div></section>'

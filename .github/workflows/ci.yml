@@ -24,7 +24,7 @@ jobs:
           pip install playwright==1.66.0
           playwright install --with-deps chromium firefox webkit
       - name: No third-party font or CDN requests
-        run: "! git grep -nIE 'fonts\\.(googleapis|gstatic)\\.com' -- src dist demo docs/components"
+        run: "! git grep -nIE 'fonts\\.(googleapis|gstatic)\\.com' -- src dist orbit/site docs/components"
       - name: Size budget
         run: node tools/check-size.mjs
       - name: Built files match src/
@@ -38,37 +38,39 @@ jobs:
       - name: Theme module (3 engines)
         run: python tests/ttheme.py
       - name: Site structure (links, anchors, titles, headings)
-        run: python tests/site-check.py demo
+        run: python tests/site-check.py orbit/site
       - name: Layout and alignment (320 to 1280 px)
         run: |
-          python tests/layout-check.py demo
-          python tests/align-check.py demo
-          python tests/icon-align-check.py demo
-          python tests/box-check.py demo
+          python tests/layout-check.py orbit/site
+          python tests/align-check.py orbit/site
+          python tests/icon-align-check.py orbit/site
+          python tests/box-check.py orbit/site
       - name: Demo asset links carry a content fingerprint
-        run: "! grep -lE '(href|src)=\"assets/[^\"?]+\\.(css|js)\"' demo/*.html"
+        run: "! grep -lE '(href|src)=\"assets/[^\"?]+\\.(css|js)\"' orbit/site/*.html"
+      - name: The pack does not depend on the demo
+        run: "! git grep -nIi 'orbit' -- src dist templates tokens.css tokens.json docs/components tools"
       - name: Corners use radius tokens, so themes reach every corner
         run: "! grep -nE 'radius:[^;}]*[^-+ ] ?[1-9][0-9]*px' src/*.css src/*/*.css"
       - name: Text spacing (WCAG 1.4.12)
-        run: python tests/layout-check.py demo --widths 390,1280 --text-spacing
+        run: python tests/layout-check.py orbit/site --widths 390,1280 --text-spacing
       - name: Accessibility, runtime errors and keyboard focus
-        run: python tests/a11y-check.py demo
+        run: python tests/a11y-check.py orbit/site
       - name: Hardened browsers (fingerprinting resistance, fonts and storage blocked)
-        run: python tests/hardened-check.py demo
+        run: python tests/hardened-check.py orbit/site
       - name: Layout shift on a slow phone (CLS under 0.1)
-        run: python tests/cls-check.py demo
+        run: python tests/cls-check.py orbit/site
       - name: Display preferences (contrast themes, more contrast, reduced transparency, print)
-        run: python tests/modes-check.py demo
+        run: python tests/modes-check.py orbit/site
       - name: Strict Content Security Policy
-        run: python tests/csp-check.py demo
+        run: python tests/csp-check.py orbit/site
       - name: Scrolling (nothing over the sticky bars, menus follow their button, no long tasks)
-        run: python tests/scroll-check.py demo
+        run: python tests/scroll-check.py orbit/site
       - name: Right-to-left (mirrored layout, icons and arrow keys)
         run: |
-          python tests/rtl-check.py demo
-          python tests/layout-check.py demo --widths 390,820,1280 --dir rtl
+          python tests/rtl-check.py orbit/site
+          python tests/layout-check.py orbit/site --widths 390,820,1280 --dir rtl
       - name: Slow networks and devices (Core Web Vitals on a mid-range phone over slow 4G)
-        run: python tests/perf-check.py demo
+        run: python tests/perf-check.py orbit/site
       - name: Motion
         run: |
           python tests/motion-check.py

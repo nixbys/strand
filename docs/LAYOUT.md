@@ -1,6 +1,6 @@
 # Layout consistency rules
 
-These came from real bugs found in the Orbit demo. Each one is enforced by `tests/layout-check.py`.
+These came from real bugs found in the demo site. Each one is enforced by `tests/layout-check.py`.
 
 1. **No content spills out of its box.** Flex and grid children need `min-width: 0` (the stylesheet sets it for `st-stack`, `st-cluster`, panels, and the theme/donut layouts). A fixed-size child (an SVG ring, a chart) gets an explicit width on its wrapper, not a percentage of an auto-sized parent.
 2. **Overlays attach to a sized box.** Anything absolutely positioned (donut centre label, badges, chat bubbles) lives inside a wrapper that has `position: relative` and a defined width and height. The donut centre label was off-centre because its wrapper had no explicit size.

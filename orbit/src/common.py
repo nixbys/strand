@@ -1,7 +1,6 @@
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', 'build'))
 from paths import BUILD, DIST, OUT
 import sys,os
-sys.path.insert(0,BUILD)
 from art import art
 LOGO='<svg class="st-ico st-ico--24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-28 12 12)"/></svg>'
 I=lambda n,c='':f'<i data-icon="{n}"{(" class=%s"%chr(34)+c+chr(34)) if c else ""}></i>'
@@ -49,9 +48,8 @@ def _levels(html):
 # Icons are drawn at build time, so pages show them with JavaScript off (Tor Browser "Safest", NoScript).
 # The SVG matches Strand.icon() exactly; <i data-icon> inside scripts stays for the runtime to replace.
 def _icon_map():
-    src=os.path.join(BUILD,'..','src')
-    base=open(os.path.join(src,'base.js')).read(); extra=open(os.path.join(src,'icons_extra.js')).read()
-    block=base[base.index('var ICONS = {'):base.index('\n  };',base.index('var ICONS = {'))]+'\n'+extra
+    base=open(os.path.join(DIST,'strand.core.js')).read()
+    block=base[base.index('var ICONS = {'):base.index('\n  };',base.index('var ICONS = {'))]
     icons=dict(re.findall(r"^\s*'?([\w-]+)'?:\s*'([^']*)',?\s*$",block,flags=re.M))
     flip=set(re.findall(r"'([\w-]+)': 1",re.search(r'var FLIP = \{([^}]*)\}',base).group(1)))
     return icons,flip

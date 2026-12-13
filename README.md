@@ -6,7 +6,7 @@ One design pack for any brand, framework or product. Tokens, a small core and 19
 
 Plain HTML, CSS and JavaScript: no build step, no dependencies, no third-party requests, fonts served from your own site. WCAG 2.2 AA and right-to-left ready, checked on every change, and readable with JavaScript off.
 
-The `demo/` folder is **Orbit**, a 46-page demo site: a social app, an admin suite, a shop, a help centre, a journal and a video site, all from the same parts.
+**Orbit**, in `orbit/`, is a 46-page demo site built with Strand: a social app, an admin suite, a shop, a help centre, a journal and a video site, all from the same parts. It is a separate product that uses only what any site would (`dist/`, `tokens.css`, `fonts/`), and the pack never depends on it.
 
 Live demo: https://nixbys.github.io/strand/ · Principles: https://nixbys.github.io/strand/principles.html
 
@@ -47,7 +47,7 @@ Tier 1: iOS/Safari 15.4+, Chrome/Edge/Samsung 100+, Firefox 102+. Popover API is
 
 ## Develop
 
-CSS and JS sources are in `src/`. `build/rebuild_all.sh` rebuilds everything from them: `build/mod/split.py` splits them into core + modules in `dist/`, esbuild minifies, and `build/demo/` regenerates the Orbit demo in `demo/`. All paths come from `build/paths.py`.
+CSS and JS sources are in `src/`. `build/rebuild_all.sh` rebuilds everything from them: `build/mod/split.py` splits them into core + modules in `dist/`, esbuild minifies, and `orbit/src/` regenerates the Orbit demo in `orbit/site/`. All paths come from `build/paths.py`.
 
 ```bash
 npm ci --prefix build/mod                      # esbuild
@@ -55,7 +55,7 @@ pip install playwright && playwright install chromium firefox webkit
 bash build/rebuild_all.sh
 node tools/check-size.mjs
 python3 tests/itest.py                         # one of the checks; all of them are listed in docs/README.md
-python3 tests/layout-check.py demo
+python3 tests/layout-check.py orbit/site
 ```
 
 CI runs every check and fails if the committed `dist/` or `demo/` differ from a fresh build.
