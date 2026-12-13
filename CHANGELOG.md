@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- The password reveal attribute is now `data-st-password="#input"`. `data-st-reveal` also meant "fade in on scroll", so reveal buttons picked up the scroll animation; `data-st-reveal="#input"` still works until 1.0, without the animation.
+- Fixed: a form error appeared below anything else in the field (such as the password strength meter) instead of directly under the input.
+- Links inside `st-muted` text keep the normal link colour, so "Create an account" and "Forgot password?" match.
+- `st-auth-brand`: a brand link for the top of `st-auth-card`, shown only on phones, where the side panel is hidden.
+- Demo: "Keep me signed in" starts unticked; the reset page's email field has `autocomplete="email"`.
 - `st-input-wrap` can hold a button at the end of a field, such as the password reveal: the field keeps its full width and the text stops short of the button. The demo login and sign-up pages use it, so the password field now matches the email field's width.
 - Fixed: a table directly inside `.st-panel` painted square corners over the panel's rounded ones. The table's first and last edges now follow the panel's radius. `box-check` fails on any child that paints over a rounded corner.
 - Demo: four tables (CRM contacts, projects, task list, plan comparison) had an empty first column with no checkboxes under it; it is gone. `box-check` also fails on any column that is empty in every row.

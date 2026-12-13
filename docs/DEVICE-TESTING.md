@@ -18,6 +18,7 @@ Website: `index.html`, `pricing.html`, `article.html`, `signup.html`
 - Scroll down and back up. The header stays put and nothing slides under the browser's address bar or covers the header.
 - Rotate to landscape and back. Nothing is cut off at the sides (the notch) or bottom (the home indicator).
 - On `signup.html`, tap each field. The keyboard must not cover the field you are typing in. The keyboard type should fit the field (email keyboard for email).
+- On `login.html`, tap the password field with your password manager on. Its icon or suggestion bar must not cover the show-password button, and both must still work.
 - Pinch to zoom to about 200%. Text reflows or the page scrolls; nothing overlaps.
 
 Social app: `feed.html`, `chat.html`, `watch.html`

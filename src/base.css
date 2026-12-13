@@ -30,7 +30,7 @@ body { margin: 0; }
 .st-label-row { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; }
 .st-kicker { font: 500 11px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
 .st-h { margin: 0; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
-.st-muted { color: var(--ink-muted); }
+.st-muted { color: var(--ink-muted); } .st-muted a:not(.st-btn) { color: var(--ink); }
 .st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .st-ico { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .st-ico--20 { width: 20px; height: 20px; }

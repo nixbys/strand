@@ -489,7 +489,7 @@
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true');
-        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; box.appendChild(err); }
+        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
         err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; f.setAttribute('aria-describedby', err.id);
       } else { f.removeAttribute('aria-invalid'); if (err) err.remove(); }
     });

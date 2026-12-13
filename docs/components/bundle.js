@@ -532,7 +532,7 @@
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true');
-        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; box.appendChild(err); }
+        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
         err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; f.setAttribute('aria-describedby', err.id);
       } else { f.removeAttribute('aria-invalid'); if (err) err.remove(); }
     });
@@ -735,7 +735,7 @@
     root = root || D;
     $$('[data-st-spark]', root).forEach(function (e) { if (!e.__sp) { e.__sp = 1; spark(e); } });
     $$('.st-composer textarea', root).forEach(function (t) { var b = $('[data-st-post]', t.closest('.st-composer')); if (b && !t.__c) { t.__c = 1; b.disabled = !t.value.trim(); } });
-    var rv = $$('[data-st-reveal]:not(.is-in)', root);
+    var rv = $$('[data-st-reveal]:not([data-st-reveal^="#"]):not(.is-in)', root);
     if (rv.length) {
       if (!('IntersectionObserver' in W) || reduce()) rv.forEach(function (e) { e.classList.add('is-in'); });
       else { io = io || new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('is-in'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -8% 0px' }); rv.forEach(function (e) { if (!e.__io) { e.__io = 1; io.observe(e); } }); }
@@ -1139,7 +1139,7 @@
   function score(p) { var s = 0; if (p.length >= 8) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p) || p.length >= 14) s++; return p ? Math.max(1, s) : 0; }
   D.addEventListener('input', function (e) { var t = e.target; if (t.matches && t.matches('[data-st-strength]')) { var m = $(t.dataset.stStrength); if (m) { var s = score(t.value); m.dataset.s = s; var l = $('[data-st-strength-label]', m.parentNode); if (l) l.textContent = ['', 'Weak', 'Fair', 'Good', 'Strong'][s]; } } });
   D.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-st-reveal]'); if (r && r.dataset.stReveal) { var i = $(r.dataset.stReveal); if (i) { var show = i.type === 'password'; i.type = show ? 'text' : 'password'; r.setAttribute('aria-pressed', show); r.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); } return; }
+    var r = e.target.closest('[data-st-password], [data-st-reveal^="#"]'); if (r) { var i = $(r.dataset.stPassword || r.dataset.stReveal); if (i) { var show = i.type === 'password'; i.type = show ? 'text' : 'password'; r.setAttribute('aria-pressed', show); r.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); } return; }
     var g = e.target.closest('.st-gallery button'); if (g) { lightbox(g.closest('.st-gallery'), $$('button', g.closest('.st-gallery')).indexOf(g)); }
   });
   function lightbox(gal, idx) {
