@@ -1,0 +1,31 @@
+/* ---------- Display preferences: contrast themes, more contrast, less transparency, print ---------- */
+/* Windows contrast themes replace colours with system ones. State shown only by a fill (switch, progress,
+   selected tab) would vanish, so those use Highlight; floating layers get a border instead of a shadow.
+   Focus rings already work: they are a transparent outline, which contrast themes draw. */
+@media (forced-colors: active) {
+  .st-switch input { border-color: ButtonText !important; }
+  .st-switch input::after { forced-color-adjust: none !important; background: ButtonText !important; }
+  .st-switch input:checked { forced-color-adjust: none !important; background: Highlight !important; border-color: Highlight !important; }
+  .st-switch input:checked::after { background: HighlightText !important; }
+  .st-progress > span, .st-tabs [role="tab"][aria-selected="true"]::after, [aria-current="page"]::after { forced-color-adjust: none !important; background: Highlight !important; }
+  .st-badge, .st-dot, .st-bell-dot { border: 1px solid CanvasText !important; }
+  .st-menu, .st-modal, .st-cmd, .st-toast, [popover] { border: 1px solid CanvasText !important; }
+}
+/* More contrast: secondary text and borders step up to full strength */
+@media (prefers-contrast: more) {
+  :root, :root[data-theme] { --ink-muted: var(--ink); --ink-subtle: var(--ink); --line: var(--line-control); --line-strong: var(--line-control); }
+}
+/* Less transparency: solid bars instead of frosted glass */
+@media (prefers-reduced-transparency: reduce) {
+  .st-sitehead, .st-topbar { background: var(--canvas) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+/* Print: content only, black on white, link addresses shown */
+@media print {
+  :root, :root[data-theme] { color-scheme: light; --canvas: #fff; --canvas-subtle: #fff; --surface: #fff; --surface-sunken: #fff; --surface-raised: #fff; --ink: #000; --ink-muted: #333; --ink-subtle: #444; --line: #bbb; --line-strong: #999; }
+  .st-sitehead, .st-topbar, .st-bottomnav, .st-tabbar, .st-skip, .st-toasts, .st-cmd, .navicons, [data-st-print="hide"] { display: none !important; }
+  .st-has-bottomnav { padding-bottom: 0 !important; }
+  *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+  .st-card, .st-panel, figure, img, table, pre { break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: var(--ink-muted); word-break: break-all; }
+}

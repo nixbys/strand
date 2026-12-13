@@ -11,5 +11,5 @@ tail="  W.Strand = {"
 open('/tmp/stage.js','w').write(b)
 PY
 cat /tmp/stage.js ext.js ext2.js ext3.js theme/theme.js motion/motion.js > $P/bundle.js
-cat base.css ext.css ext2.css ext3.css theme/theme.css motion/motion.css | sed 's#url("\.\./fonts/#url("../../fonts/#' > $P/bundle.css
+cat base.css ext.css ext2.css ext3.css theme/theme.css motion/motion.css prefs.css | sed 's#url("\.\./fonts/#url("../../fonts/#' > $P/bundle.css
 node --check $P/bundle.js && echo built

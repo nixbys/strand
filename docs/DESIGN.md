@@ -146,4 +146,6 @@ Some visitors run Tor Browser, Firefox with "resist fingerprinting", Brave shiel
 3. Do not block visitors for their privacy settings: no ad-blocker walls, bait elements, fingerprinting scripts, third-party "detector" services or IP blocklists for Tor. Legal gates (age or region rules a site must follow) are the exception, and they say plainly why.
 4. Make no third-party requests. Fonts, icons and scripts are self-hosted, so blockers have nothing to break.
 
+Strand also follows the display preferences people set for comfort or need: Windows contrast themes (`forced-colors`), more contrast, reduced transparency, reduced motion and print. The rules are in `src/prefs.css` and `tests/modes-check.py` checks them.
+
 `tests/hardened-check.py` runs the demo in Firefox with fingerprinting resistance, page fonts blocked and storage blocked, and reports which pages need JavaScript.

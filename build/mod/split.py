@@ -17,7 +17,7 @@ patch_side='.st-side { overflow-y: auto; overscroll-behavior: contain; scrollbar
 e3=e3.split(patch_side)[0]
 parts,pre=cut(ext,['/* layout primitives */','/* motion */','/* responsive app shell','/* site header / footer */','/* feed */','/* content */','/* commerce */','/* forms and misc */','/* workspace'])
 ws,wtail=parts[8].split('.st-panel .st-tablewrap',1); wtail='.st-panel .st-tablewrap'+wtail
-core_css=base+pre+''.join(parts[:4])+parts[7]+wtail+patch_side+'\n'
+core_css=base+pre+''.join(parts[:4])+parts[7]+wtail+patch_side+'\n'+r('prefs.css')
 mods['feed']=dict(css=parts[4]); mods['content']=dict(css=parts[5]); mods['commerce']=dict(css=parts[6]); mods['workspace']=dict(css=ws)
 mk=['/* kanban */','/* full calendar */','/* messenger */','/* mail */','/* forum */','/* gantt */','/* file manager */','/* charts */','/* permissions, checklist, editor, invoice */']
 p2,pre2=cut(e2,mk); n2=['kanban','calendar','messenger','mail','forum','gantt','files','charts','adminkit']
