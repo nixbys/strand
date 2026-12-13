@@ -8,6 +8,8 @@
   function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(n) { return S.icon(n); }
+  // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
+  function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   var HUE = ['var(--hue-1)', 'var(--hue-2)', 'var(--hue-3)', 'var(--hue-4)', 'var(--hue-5)', 'var(--hue-6)'];
   var uid = 0;
 
@@ -52,8 +54,9 @@
     host.addEventListener('keydown', function (e) {
       var card = e.target.closest && e.target.closest('.st-kcard'); if (!card || !e.altKey || e.target !== card) return;
       var col = card.closest('.st-kcol'), cols = $$('.st-kcol', host), i = cols.indexOf(col), body = card.parentNode, kids = $$('.st-kcard', body), k = kids.indexOf(card), moved = false;
-      if (e.key === 'ArrowRight' && cols[i + 1]) { $('.st-kcol-body', cols[i + 1]).appendChild(card); moved = true; }
-      else if (e.key === 'ArrowLeft' && cols[i - 1]) { $('.st-kcol-body', cols[i - 1]).appendChild(card); moved = true; }
+      var dk = key(e);
+      if (dk === 'ArrowRight' && cols[i + 1]) { $('.st-kcol-body', cols[i + 1]).appendChild(card); moved = true; }
+      else if (dk === 'ArrowLeft' && cols[i - 1]) { $('.st-kcol-body', cols[i - 1]).appendChild(card); moved = true; }
       else if (e.key === 'ArrowUp' && k > 0) { body.insertBefore(card, kids[k - 1]); moved = true; }
       else if (e.key === 'ArrowDown' && kids[k + 1]) { body.insertBefore(kids[k + 1], card); moved = true; }
       if (moved) { e.preventDefault(); card.focus(); counts(host); var nc = card.closest('.st-kcol'); emit(host, 'st:move', { id: card.dataset.id, from: col.dataset.col, to: nc.dataset.col, index: $$('.st-kcard', nc).indexOf(card) }); var live = $('.st-sr[data-kl]', host.parentNode) || host.parentNode.appendChild(Object.assign(D.createElement('div'), { className: 'st-sr' })); live.setAttribute('data-kl', ''); live.setAttribute('aria-live', 'polite'); live.textContent = 'Moved to ' + (($('.st-kcol-head', nc) || {}).textContent || '').replace(/\d+$/, '').trim(); }

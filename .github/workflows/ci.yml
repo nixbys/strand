@@ -58,6 +58,10 @@ jobs:
         run: python tests/csp-check.py demo
       - name: Scrolling (nothing over the sticky bars, menus follow their button, no long tasks)
         run: python tests/scroll-check.py demo
+      - name: Right-to-left (mirrored layout, icons and arrow keys)
+        run: |
+          python tests/rtl-check.py demo
+          python tests/layout-check.py demo --widths 390,820,1280 --dir rtl
       - name: Slow networks and devices (Core Web Vitals on a mid-range phone over slow 4G)
         run: python tests/perf-check.py demo
       - name: Motion

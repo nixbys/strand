@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Layout consistency check for Strand pages.
-Usage: python layout-check.py <folder-of-html> [--widths 320,390,768,820,1000,1280] [--text-spacing]
+Usage: python layout-check.py <folder-of-html> [--widths 320,390,768,820,1000,1280] [--text-spacing] [--dir rtl]
 With --text-spacing, line height 1.5, paragraph spacing 2em, letter spacing .12em and word spacing
 .16em are forced first (WCAG 1.4.12): nothing may clip or overlap when users enlarge spacing.
+With --dir rtl, pages are checked right to left (as for Arabic or Hebrew).
 Fails (exit 1) when it finds:
   spill    a block whose content sticks out of its box (horizontal)
   clipped  text cut off by overflow:hidden without an ellipsis
@@ -15,6 +16,7 @@ import asyncio, subprocess, sys, time, glob, os, argparse
 from playwright.async_api import async_playwright
 ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('--widths', default='320,390,768,820,1000,1280'); ap.add_argument('--port', type=int, default=8791)
 ap.add_argument('--text-spacing', action='store_true', help='apply WCAG 1.4.12 text spacing before checking')
+ap.add_argument('--dir', choices=('ltr', 'rtl'), default='ltr')
 a = ap.parse_args()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '-d', a.folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 pages = sorted(os.path.basename(f) for f in glob.glob(os.path.join(a.folder, '*.html')))
@@ -46,7 +48,9 @@ async def main():
         for vw in map(int, a.widths.split(',')):
             c = await b.new_context(viewport={'width': vw, 'height': 900}); pg = await c.new_page()
             for page in pages:
-                await pg.goto(f'http://localhost:{a.port}/{page}'); await pg.wait_for_timeout(400)
+                await pg.goto(f'http://localhost:{a.port}/{page}')
+                if a.dir == 'rtl': await pg.evaluate("document.documentElement.dir = 'rtl'")
+                await pg.wait_for_timeout(400)
                 if a.text_spacing:
                     await pg.add_style_tag(content='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-block-end:2em!important}')
                     await pg.wait_for_timeout(150)
