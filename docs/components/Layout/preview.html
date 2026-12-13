@@ -1,0 +1,17 @@
+<!-- @dsCard group="Layout" height=640 subtitle="Container, fluid type, auto grids, container queries - resize the card" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Layout preview</title></head>
+<body class="st-stage">
+
+<div class="st-container st-section--tight st-stack" style="--gap:40px">
+ <div class="st-stack" style="--gap:12px"><span class="st-kicker">Fluid type - clamp()</span><h1 class="st-display">Interfaces that <em>flow</em></h1><p class="st-lead">Type, gutters and section spacing interpolate between phone and desktop with clamp(), so there are no jumps and no per-breakpoint overrides.</p></div>
+ <div class="st-stack" style="--gap:12px"><span class="st-kicker">Auto grid - st-auto</span>
+  <div class="st-auto" style="--min:200px"><div class="st-card" style="padding:16px"><b>Card 1</b><div class="st-muted">Wraps by available width, never by device.</div></div><div class="st-card" style="padding:16px"><b>Card 2</b><div class="st-muted">Wraps by available width, never by device.</div></div><div class="st-card" style="padding:16px"><b>Card 3</b><div class="st-muted">Wraps by available width, never by device.</div></div><div class="st-card" style="padding:16px"><b>Card 4</b><div class="st-muted">Wraps by available width, never by device.</div></div><div class="st-card" style="padding:16px"><b>Card 5</b><div class="st-muted">Wraps by available width, never by device.</div></div></div></div>
+ <div class="st-stack" style="--gap:12px"><span class="st-kicker">Container query</span>
+  <div class="st-cq" style="resize:horizontal;overflow:auto;max-width:100%;min-width:260px;border:1px dashed var(--line-control);padding:12px;border-radius:12px"><style>.cqd{display:grid;gap:12px;grid-template-columns:1fr}@container (min-width:520px){.cqd{grid-template-columns:120px 1fr}}</style>
+   <div class="cqd st-card" style="padding:12px"><div class="st-art" style="aspect-ratio:4/3;border-radius:8px"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="90" fill="var(--accent)"/><rect x="138" y="-2" width="64" height="23" rx="7" fill="var(--hue-5)" opacity="0.9"/><rect x="49" y="14" width="71" height="82" rx="8" fill="var(--hue-3)" opacity="0.8"/><rect x="111" y="40" width="66" height="41" rx="3" fill="var(--canvas)" opacity="0.8"/><rect x="123" y="39" width="73" height="23" rx="10" fill="var(--hue-6)" opacity="1"/></svg></div><div><b>Responds to its container</b><p class="st-muted" style="margin:4px 0 0">Drag the resize handle: below 520px the image stacks, above it sits beside the text.</p></div></div></div></div>
+ <div class="st-stack" style="--gap:12px"><span class="st-kicker">With aside - st-with-aside</span>
+  <div class="st-with-aside" style="--aside:220px"><div class="st-card" style="padding:16px;min-height:90px">Main column</div><div class="st-card" style="padding:16px;min-height:90px;background:var(--surface-sunken)">Aside (drops below at 960px)</div></div></div>
+</div>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

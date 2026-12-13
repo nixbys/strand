@@ -1,0 +1,17 @@
+<!-- @dsCard group="Data display" height=320 subtitle="Docs-style code with filename and copy button" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CodeBlock preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:20px;max-width:640px">
+ <div class="st-code"><div class="st-code-head"><span>terminal</span><button class="st-btn st-btn--sm st-btn--ghost" data-st-copy="#c1"><i data-icon="copy"></i>Copy</button></div><pre id="c1">composer require example/strand
+php artisan strand:install</pre></div>
+ <div class="st-code"><div class="st-code-head"><span>app/Project.php</span><button class="st-btn st-btn--sm st-btn--ghost" data-st-copy="#c2"><i data-icon="copy"></i>Copy</button></div><pre id="c2"><span class="t-k">public function</span> <span class="t-f">score</span>(<span class="t-k">array</span> $answers): <span class="t-k">int</span>
+{
+    <span class="t-c">// Weighted by layer, capped at 100.</span>
+    <span class="t-k">return</span> <span class="t-f">min</span>(<span class="t-n">100</span>, <span class="t-f">array_sum</span>($answers) * <span class="t-n">2</span>);
+}</pre></div>
+ <p class="st-muted" style="margin:0">Inline: run <code class="st-inline">php artisan strand:publish</code> any time.</p>
+</div>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

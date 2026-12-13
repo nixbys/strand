@@ -1,0 +1,220 @@
+/* Strand design tokens, generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #ffffff; /* Page background. Body text `ink` and `ink-muted` read on it. */
+  --canvas-subtle: #fafafa; /* App shell and alternating bands behind `surface` cards. `ink`, `ink-muted` read on it. */
+  --surface: #ffffff; /* Cards, tables, inputs, panels. `ink`, `ink-muted`, `ink-subtle` read on it. */
+  --surface-sunken: #f4f4f5; /* Wells, code blocks, segmented-control tracks, skeletons. `ink`, `ink-muted` read on it. */
+  --surface-raised: #ffffff; /* Menus, popovers, modals, toasts, command palette. Pair with `shadow-lg` and `line`. */
+  --inverse: #0a0a0b; /* Solid dark button, tooltips, inverse bands. Text on it is `ink-inverse`. */
+  --ink: #18181b; /* Primary text and icons on `canvas`, `canvas-subtle`, `surface`, `surface-sunken`, `surface-raised`. */
+  --ink-muted: #52525b; /* Secondary text on every surface token. */
+  --ink-subtle: #6b6b75; /* Placeholders, captions, disabled-looking meta on `canvas` and `surface`. */
+  --ink-inverse: #fafafa; /* Text on `inverse`. */
+  --line: #e4e4e7; /* Decorative hairlines: card edges, table rows, dividers. Not for control edges. */
+  --line-strong: #d4d4d8; /* Hover state of a hairline, separators between dense panels. Decorative. */
+  --line-control: #878791; /* Edges of inputs, checkboxes, switches, radios. 3:1 or better against `canvas`, `surface`, `surface-sunken`. */
+  --accent: #d92d1a; /* The one loud color. Primary buttons, active indicators, chart emphasis. Text on it is `on-accent`. */
+  --accent-hover: #b82010; /* Hover and pressed state of `accent` fills. */
+  --accent-soft: #fdecea; /* Tinted background for accent badges, selected rows, callouts. `accent-ink` and `ink` read on it. */
+  --accent-ink: #c4261a; /* Accent-colored text and links on `canvas`, `surface`, `accent-soft`. */
+  --on-accent: #ffffff; /* Text and icons on `accent` and `accent-hover`. */
+  --success: #166534; /* Success text and icons on `success-soft` and `surface`. Always paired with a word or check icon. */
+  --success-soft: #e6f6ec; /* Success background. */
+  --warning: #92400e; /* Warning text and icons on `warning-soft` and `surface`. Always paired with a word or triangle icon. */
+  --warning-soft: #fef3c7; /* Warning background. */
+  --danger: #b42318; /* Destructive text, errors, invalid borders on `danger-soft` and `surface`. Always paired with a word or icon. */
+  --danger-soft: #feeceb; /* Error background. */
+  --info: #1d4ed8; /* Informational text and icons on `info-soft` and `surface`. */
+  --info-soft: #e8efff; /* Info background. */
+  --focus: #1d4ed8; /* Keyboard focus ring: a 2px gap in `canvas`, then a solid 2px `focus` ring. Visible on every surface and on `accent`. */
+  --hue-1: #2563eb; /* Chart series 1, tag dot, collaborator cursor. Non-text, 3:1 on `canvas` and `surface`. */
+  --hue-2: #7c3aed; /* Chart series 2, tag dot, collaborator cursor. */
+  --hue-3: #0b7a52; /* Chart series 3, tag dot, collaborator cursor. */
+  --hue-4: #b45309; /* Chart series 4, tag dot, collaborator cursor. */
+  --hue-5: #db2777; /* Chart series 5, tag dot, collaborator cursor. */
+  --hue-6: #0b7a96; /* Chart series 6, tag dot, collaborator cursor. */
+  --scrim: #09090b73; /* Backdrop behind modals and flyouts. */
+  --shadow-xs: 0 1px 2px 0 #0000000d; /* Inputs, buttons, segmented thumb. */
+  --shadow-sm: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a; /* Cards on hover, sticky headers. */
+  --shadow-md: 0 6px 16px -4px #00000024, 0 2px 6px -2px #0000001a; /* Dropdown menus, popovers, tooltips. */
+  --shadow-lg: 0 20px 40px -12px #00000040, 0 8px 16px -8px #0000001f; /* Modals, flyouts, command palette, toasts. */
+  --glow-accent: 0 0 0 4px #d92d1a26; /* Halo on the focused primary marketing CTA and on selected layer cards. */
+}
+[data-theme="dark"] {
+  --canvas: #09090b;
+  --canvas-subtle: #101013;
+  --surface: #141417;
+  --surface-sunken: #0c0c0e;
+  --surface-raised: #1c1c21;
+  --inverse: #fafafa;
+  --ink: #f4f4f5;
+  --ink-muted: #a1a1aa;
+  --ink-subtle: #8d8d97;
+  --ink-inverse: #09090b;
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  --line-control: #71717a;
+  --accent: #ff5a4a;
+  --accent-hover: #ff7366;
+  --accent-soft: #2a1311;
+  --accent-ink: #ff7a6b;
+  --on-accent: #1a0402;
+  --success: #5ee09a;
+  --success-soft: #0f2a1b;
+  --warning: #fbbf24;
+  --warning-soft: #2b2008;
+  --danger: #ff8a80;
+  --danger-soft: #2d1412;
+  --info: #8fb0ff;
+  --info-soft: #14213f;
+  --focus: #8fb0ff;
+  --hue-1: #6ea0ff;
+  --hue-2: #a78bfa;
+  --hue-3: #34d399;
+  --hue-4: #fbbf24;
+  --hue-5: #f472b6;
+  --hue-6: #22d3ee;
+  --scrim: #000000b3;
+  --shadow-xs: 0 1px 2px 0 #00000066;
+  --shadow-sm: 0 1px 3px 0 #00000080;
+  --shadow-md: 0 6px 16px -4px #00000099;
+  --shadow-lg: 0 20px 40px -12px #000000cc;
+  --glow-accent: 0 0 0 4px #ff5a4a33;
+}
+:root {
+  --space-0-5: 2px; /* Icon-to-label nudges. */
+  --space-1: 4px; /* Tight gaps inside badges and kbd. */
+  --space-2: 8px; /* Gap between icon and label; control inner padding. */
+  --space-3: 12px; /* Control horizontal padding; stack gap in forms. */
+  --space-4: 16px; /* Card padding in dense UI; grid gutter. */
+  --space-5: 20px; /* Section gap inside a card. */
+  --space-6: 24px; /* Card padding in marketing; page gutter on mobile. */
+  --space-8: 32px; /* Gap between cards and between form groups. */
+  --space-10: 40px; /* Section padding inside a page. */
+  --space-12: 48px; /* Gap between page sections in product UI. */
+  --space-16: 64px; /* Gap between marketing sections. */
+  --space-24: 96px; /* Hero vertical padding. */
+  --radius-xs: 4px; /* Kbd, checkbox, table badges. */
+  --radius-sm: 6px; /* Small buttons, tags, menu items. */
+  --radius-md: 8px; /* Buttons, inputs, selects - the default control radius. */
+  --radius-lg: 12px; /* Cards, tables, popovers. */
+  --radius-xl: 16px; /* Modals, flyouts, marketing tiles. */
+  --radius-2xl: 24px; /* Hero panels and pricing cards. */
+  --radius-pill: 9999px; /* Marketing CTAs, avatars, switches, badge pills. */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display-xl: 600 72px/72px var(--font-sans); /* Marketing hero headline only. One per page. */
+  --text-display-lg: 600 56px/58px var(--font-sans); /* Section hero headlines. */
+  --text-display-serif: italic 400 48px/50px var(--font-serif); /* One italic word or phrase inside a display headline; never a full sentence. */
+  --text-h1: 600 36px/40px var(--font-sans); /* Page title in product UI. */
+  --text-h2: 600 28px/34px var(--font-sans); /* Section title. */
+  --text-h3: 600 20px/28px var(--font-sans); /* Card and modal title. */
+  --text-h4: 600 16px/24px var(--font-sans); /* Sub-section and list-group title. */
+  --text-body-lg: 400 18px/28px var(--font-sans); /* Marketing lead paragraph. */
+  --text-body-md: 400 16px/24px var(--font-sans); /* Marketing and long-form body. */
+  --text-body: 400 14px/20px var(--font-sans); /* Default product UI text, table cells, inputs. */
+  --text-label: 500 13px/16px var(--font-sans); /* Field labels, menu items, button text, tabs. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Help text, timestamps, table meta. */
+  --text-kicker: 500 11px/16px var(--font-mono); /* Uppercase eyebrow above headlines and card titles. Set uppercase in CSS. */
+  --text-code: 400 13px/20px var(--font-mono); /* Code blocks, inline code, kbd, numeric tables. */
+}
+.display-xl {
+  font-family: var(--font-sans);
+  font-size: 72px;
+  line-height: 72px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.display-lg {
+  font-family: var(--font-sans);
+  font-size: 56px;
+  line-height: 58px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.display-serif {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  line-height: 50px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-style: italic;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.h4 {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-md {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

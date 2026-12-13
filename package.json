@@ -1,0 +1,11 @@
+{
+  "name": "@nixbys/strand",
+  "version": "0.1.0",
+  "description": "Modular, framework-free UI kit with tokens, 18 opt-in modules and a contrast-safe theme picker",
+  "license": "MIT",
+  "files": ["dist", "fonts", "tokens.json", "tokens.css", "tools"],
+  "style": "dist/strand.all.min.css",
+  "main": "dist/strand.all.min.js",
+  "scripts": { "size": "node tools/check-size.mjs", "list": "node tools/strand-build.mjs --list" },
+  "keywords": ["ui", "design-system", "css", "components", "theme", "accessibility"]
+}

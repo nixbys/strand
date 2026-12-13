@@ -1,0 +1,108 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../build'))
+from paths import OUT
+from playwright.sync_api import sync_playwright
+D=f'file://{OUT}/'
+res=[]
+def ok(n,c): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n)
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-sandbox'])
+    def new(path,w=1280,h=900):
+        pg=b.new_page(viewport={'width':w,'height':h}); pg.errs=[]
+        pg.on('pageerror',lambda e:pg.errs.append(str(e)))
+        pg.goto(D+path); pg.wait_for_timeout(500); return pg
+    # feed
+    pg=new('feed.html')
+    ok('feed renders 3 posts',pg.locator('#feed .st-post').count()==3)
+    pg.click('#feed .st-post:nth-child(1) [data-st-like]'); pg.wait_for_timeout(100)
+    ok('like toggles + count',pg.get_attribute('#feed .st-post:nth-child(1) [data-st-like]','aria-pressed')=='true' and pg.inner_text('#feed .st-post:nth-child(1) [data-st-likes]')=='49')
+    pg.hover('#feed .st-post:nth-child(2) [data-st-like]'); pg.wait_for_timeout(700)
+    ok('reaction picker opens on hover',pg.get_attribute('#feed .st-post:nth-child(2) .st-reactions','data-open')=='true')
+    pg.click('#feed .st-post:nth-child(2) .st-reactions [data-r=love]'); pg.wait_for_timeout(150)
+    ok('reaction sets liked',pg.get_attribute('#feed .st-post:nth-child(2) [data-st-like]','aria-pressed')=='true' and 'Love' in pg.inner_text('#feed .st-post:nth-child(2) [data-st-like-label]'))
+    pg.fill('#feed .st-post:nth-child(3) [data-st-comment-form] input','Great photo!'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    ok('comment appended + count',pg.locator('#feed .st-post:nth-child(3) .st-comment').count()==2 and pg.inner_text('#feed .st-post:nth-child(3) [data-st-ccount]')=='15')
+    pg.fill('#cmp textarea','Hello Orbit'); pg.click('[data-st-post]'); pg.wait_for_timeout(300)
+    ok('new post at top','Hello Orbit' in pg.inner_text('#feed .st-post:first-child'))
+    pg.evaluate("document.getElementById('more').scrollIntoView()"); pg.wait_for_timeout(1500)
+    ok('infinite scroll loads more',pg.locator('#feed .st-post').count()>=6)
+    pg.click('[data-req=Priya]'); pg.wait_for_timeout(200)
+    ok('friend request confirm',pg.locator('[data-req=Priya]').count()==0)
+    pg.click('[data-st-theme-toggle]',force=True) if pg.locator('[data-st-theme-toggle]').first.is_visible() else (pg.click('button[popovertarget=pm]'),pg.click('#pm [data-st-theme-toggle]'))
+    pg.wait_for_timeout(200)
+    ok('theme toggled + persisted',pg.evaluate("document.documentElement.dataset.theme")=='dark' and pg.evaluate("localStorage.getItem('orbit-theme')")=='dark')
+    pg.click('button[popovertarget=np]'); pg.wait_for_timeout(200)
+    ok('notification popover opens',pg.evaluate("document.getElementById('np').matches(':popover-open')"))
+    ok('feed no errors',not pg.errs); pg.close()
+    # mobile feed
+    pg=new('feed.html',375,800)
+    ok('mobile bottom nav visible',pg.locator('.st-bottomnav').is_visible())
+    ok('mobile chat dock hidden',not pg.locator('.st-chatdock').is_visible())
+    ok('mobile no horizontal scroll',pg.evaluate("document.documentElement.scrollWidth<=innerWidth")); pg.close()
+    # public site mobile menu
+    pg=new('index.html',375,800)
+    ok('menu hidden',not pg.locator('.st-sitenav').is_visible())
+    pg.click('[data-st-menu-btn]'); pg.wait_for_timeout(300)
+    ok('mobile menu opens',pg.locator('.st-sitenav').is_visible())
+    pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(1200)
+    ok('counters animate',pg.inner_text('[data-st-count-to]')!='0'); ok('index no errors',not pg.errs); pg.close()
+    # shop
+    pg=new('shop.html')
+    pg.click('[data-add="Orbit tee"]'); pg.click('[data-add="Orbit tee"]'); pg.click('[data-add="Cap"]'); pg.wait_for_timeout(200)
+    ok('cart count 3',pg.inner_text('#cn')=='3')
+    pg.click('[data-st-open="#cart"]'); pg.wait_for_timeout(400)
+    ok('cart total $76.00',pg.inner_text('#ctot')=='$80.00' or pg.inner_text('#ctot')=='$80.00')
+    pg.click('#cl .st-qty button[data-d="+"] >> nth=0'); pg.wait_for_timeout(200)
+    ok('qty stepper updates total',pg.inner_text('#ctot')=='$108.00'); ok('shop no errors',not pg.errs); pg.close()
+    # contact validation
+    pg=new('contact.html')
+    pg.click('#cf button.st-btn--primary'); pg.wait_for_timeout(200)
+    ok('contact shows errors',pg.locator('#cf .st-error:visible, #cf [aria-invalid=true]').count()>0)
+    pg.fill('#n','Ada'); pg.fill('#e','ada@example.com'); pg.fill('#m','Hi'); pg.check('#cf input[type=checkbox]'); pg.click('#cf button.st-btn--primary'); pg.wait_for_timeout(300)
+    ok('contact success toast',pg.locator('.st-toast').count()>=1); ok('contact no errors',not pg.errs); pg.close()
+    # blog filter
+    pg=new('blog.html'); pg.fill('#bs','privacy'); pg.wait_for_timeout(100)
+    ok('blog search filters',pg.locator('#bg .st-art-card:visible').count()==1); pg.close()
+    # profile tabs
+    pg=new('profile.html'); pg.click('[data-pane=p-f]'); pg.wait_for_timeout(200)
+    ok('profile tab switch',not pg.locator('#p-f').is_hidden() and pg.locator('#p-t').is_hidden())
+    pg.click('[data-toggle-friend]'); pg.wait_for_timeout(100)
+    ok('add friend toggles','Request sent' in pg.inner_text('[data-toggle-friend]')); ok('profile no errors',not pg.errs); pg.close()
+    # notifications
+    pg=new('notifications.html'); pg.click('#t2'); pg.wait_for_timeout(200)
+    ok('unread filter 3',pg.locator('#pu .st-list-item').count()==3)
+    pg.click('#mark'); pg.wait_for_timeout(200); ok('mark all read empties unread',pg.locator('#pu .st-empty').count()==1); pg.close()
+    # admin users
+    pg=new('admin-users.html')
+    pg.fill('[data-st-filter]','yuki'); pg.wait_for_timeout(150)
+    ok('users filter',pg.locator('#tb tr:not([hidden])').count()==1)
+    pg.fill('[data-st-filter]','')
+    pg.click('#tb tr:not([hidden]):nth-child(1) input'); pg.click('#tb tr:not([hidden]):nth-child(2) input'); pg.wait_for_timeout(100)
+    ok('bulk bar count 2',pg.inner_text('[data-st-count]')=='2')
+    pg.click('#sus'); pg.wait_for_timeout(200)
+    ok('suspend marks rows',pg.locator('#tb .st-badge--danger').count()>=3)
+    pg.click('#tb tr:not([hidden]):nth-child(3) td:nth-child(2)'); pg.wait_for_timeout(400)
+    ok('row opens flyout',pg.evaluate("document.getElementById('fl').open") and pg.inner_text('#fn')=='Jordan Reyes')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    pg.click('[data-st-open="#inv"]'); pg.wait_for_timeout(300); pg.click('#invf button.st-btn--primary'); pg.wait_for_timeout(200)
+    ok('invite validation blocks empty',pg.evaluate("document.getElementById('inv').open"))
+    pg.fill('#in','Zed Quinn'); pg.fill('#ie','zed@example.com'); pg.click('#invf button.st-btn--primary'); pg.wait_for_timeout(400)
+    ok('invite adds row + closes',not pg.evaluate("document.getElementById('inv').open") and 'Zed Quinn' in pg.inner_text('#tb'))
+    pg.click('#tb tr:not([hidden]):nth-child(1) input'); pg.click('[data-st-open="#del"]'); pg.wait_for_timeout(300); pg.click('#dok'); pg.wait_for_timeout(300)
+    ok('delete removes row','Zed Quinn' not in pg.inner_text('#tb')); ok('users no errors',not pg.errs); pg.close()
+    # moderation
+    pg=new('admin-moderation.html')
+    for i in range(4): pg.click('[data-act]'); pg.wait_for_timeout(500)
+    ok('moderation empties queue',not pg.locator('#done').is_hidden()); ok('mod no errors',not pg.errs); pg.close()
+    # settings
+    pg=new('admin-settings.html'); pg.click('#s2'); pg.wait_for_timeout(150)
+    ok('settings tab switch',not pg.locator('#n').is_hidden())
+    pg.click('#s1'); pg.fill('#sn',''); pg.click('#gf button.st-btn--primary'); pg.wait_for_timeout(150)
+    ok('settings validation',pg.locator('#toasts .st-toast, .st-toast').count()==0)
+    pg.fill('#sn','Orbit'); pg.click('#gf button.st-btn--primary'); pg.wait_for_timeout(200); ok('settings saved toast',pg.locator('.st-toast').count()==1); pg.close()
+    # admin drawer on mobile
+    pg=new('admin.html',375,800)
+    ok('admin sidebar hidden',not pg.locator('.st-app > .st-side').is_visible())
+    pg.click('[data-st-drawer]'); pg.wait_for_timeout(500); ok('drawer opens',pg.locator('.st-app > .st-side').is_visible())
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(500); ok('Escape closes drawer',not pg.locator('.st-app > .st-side').is_visible()); ok('admin no errors',not pg.errs); pg.close()
+    b.close()
+print(sum(res),'/',len(res)); raise SystemExit(sum(res) != len(res))

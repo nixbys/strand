@@ -1,0 +1,47 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          npm ci --prefix build/mod
+          pip install playwright==1.66.0
+          playwright install --with-deps chromium firefox webkit
+      - name: No third-party font or CDN requests
+        run: "! git grep -nIE 'fonts\\.(googleapis|gstatic)\\.com' -- src dist demo docs/components"
+      - name: Size budget
+        run: node tools/check-size.mjs
+      - name: Built files match src/
+        run: |
+          bash build/rebuild_all.sh
+          git diff --exit-code
+      - name: Demo functional tests
+        run: |
+          python tests/itest.py
+          python tests/itest2.py
+      - name: Theme module (3 engines)
+        run: python tests/ttheme.py
+      - name: Layout and alignment
+        run: |
+          python tests/layout-check.py demo
+          python tests/align-check.py demo
+      - name: Motion
+        run: |
+          python tests/motion-check.py
+          python tests/motion-map-check.py

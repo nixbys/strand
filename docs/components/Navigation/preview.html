@@ -1,0 +1,40 @@
+<!-- @dsCard group="Navigation" height=620 subtitle="Navbar, sidebar (collapsible), breadcrumbs, pagination" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Navigation preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:28px">
+ <nav class="st-nav" aria-label="Primary" style="border:1px solid var(--line);border-radius:var(--radius-lg)">
+  <a class="st-brand" href="#"><i data-icon="graph" class="st-ico--20"></i>Strand</a>
+  <a class="st-navlink" href="#" aria-current="page">Dashboard</a><a class="st-navlink" href="#">Projects</a><a class="st-navlink" href="#">Docs</a><a class="st-navlink" href="#">Docs</a>
+  <span class="st-spacer"></span>
+  <button class="st-btn st-btn--ghost st-btn--icon" data-st-theme-toggle aria-label="Toggle theme" aria-pressed="false"><i data-icon="moon"></i></button>
+  <span class="st-avatar st-avatar--sm" style="--h:var(--hue-2)">NB</span>
+ </nav>
+ <div class="st-row" style="align-items:stretch;gap:24px">
+  <div class="st-side" style="border:1px solid var(--line);border-radius:var(--radius-lg);min-height:300px">
+   <button class="st-side-item" data-st-collapse aria-label="Collapse sidebar"><i data-icon="sidebar"></i><span class="st-side-label">Collapse</span></button>
+   <div class="st-side-group">Workspace</div>
+   <a class="st-side-item" href="#" aria-current="page"><i data-icon="home"></i><span class="st-side-label">Overview</span></a>
+   <a class="st-side-item" href="#"><i data-icon="shield"></i><span class="st-side-label">Projects</span><span class="st-badge st-badge--accent">3</span></a>
+   <a class="st-side-item" href="#"><i data-icon="layers"></i><span class="st-side-label">Layers</span></a>
+   <a class="st-side-item" href="#"><i data-icon="chart"></i><span class="st-side-label">Reports</span></a>
+   <div class="st-side-group">Account</div>
+   <a class="st-side-item" href="#"><i data-icon="sliders"></i><span class="st-side-label">Settings</span></a>
+  </div>
+  <div class="st-col" style="flex:1;min-width:240px;gap:20px">
+   <ol class="st-crumbs" aria-label="Breadcrumb"><li><a href="#">Projects</a></li><li aria-hidden="true"><i data-icon="chevron-right"></i></li><li><a href="#">2026</a></li><li aria-hidden="true"><i data-icon="chevron-right"></i></li><li aria-current="page">Homepage redesign</li></ol>
+   <div class="st-pager" id="pg" role="navigation" aria-label="Pagination"></div>
+   <div id="pgo" class="st-help" aria-live="polite"></div>
+  </div>
+ </div>
+</div>
+<script>
+var cur=3,total=8,pg=document.getElementById('pg');
+function draw(){var h='<button data-p="'+(cur-1)+'" aria-label="Previous"'+(cur===1?' disabled':'')+'>'+Strand.icon('chevron-left')+'</button>';for(var i=1;i<=total;i++){if(i===1||i===total||Math.abs(i-cur)<=1)h+='<button data-p="'+i+'"'+(i===cur?' aria-current="page"':'')+'>'+i+'</button>';else if(Math.abs(i-cur)===2)h+='<span style="padding:0 4px;color:var(--ink-muted)">...</span>';}
+h+='<button data-p="'+(cur+1)+'" aria-label="Next"'+(cur===total?' disabled':'')+'>'+Strand.icon('chevron-right')+'</button>';pg.innerHTML=h;document.getElementById('pgo').textContent='Page '+cur+' of '+total;}
+pg.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b&&!b.disabled){cur=+b.dataset.p;draw();}});draw();
+document.querySelectorAll('.st-side-item[href]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelectorAll('.st-side-item[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','page');});});
+</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

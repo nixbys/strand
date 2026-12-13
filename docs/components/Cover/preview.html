@@ -1,0 +1,50 @@
+<!-- @dsCard group="Brand" height=288 subtitle="Name, palette blocks and the web motif" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strand</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--canvas); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .slab { fill:var(--accent); rx:var(--radius-lg); }
+  .tint { fill:var(--line-strong); rx:var(--radius-lg); }
+  .deep { fill:var(--inverse); rx:var(--radius-lg); }
+  .sig { fill:var(--hue-1); rx:var(--radius-sm); }
+  .ring { fill:none; stroke:var(--canvas); stroke-width:1.5; }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-size:120px; line-height:.92; font-weight:600; letter-spacing:-.04em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      accent 160x280 bled off the top (identity red, the largest) - line-strong 128x168 (the tint) - inverse 160x232 bled off the right edge - hue-1 64x32 once (the cool signal) - about 30% of 960x288
+  arrangement one tall slab with satellites, bottoms on one line space-6 above the edge, space-4 gutters
+  pattern     the web: concentric rings at a 40px pitch and spokes in the ground color, cut out of the blocks and centered low between the slab and the tint (the system's only decoration, "web of hairlines")
+  scales      sides in space-4 multiples; gutters space-4; corners radius-lg, signal radius-sm; ring stroke 1.5 as the hairline
+-->
+<defs><clipPath id="c"><rect x="16" y="-16" width="160" height="280" rx="12"/><rect x="192" y="96" width="128" height="168" rx="12"/><rect x="336" y="32" width="160" height="232" rx="12"/></clipPath></defs>
+<rect class="slab" x="16" y="-16" width="160" height="280"/>
+<rect class="tint" x="192" y="96" width="128" height="168"/>
+<rect class="deep" x="336" y="32" width="160" height="232"/>
+<rect class="sig" x="192" y="48" width="64" height="32"/>
+<g clip-path="url(#c)">
+<circle class="ring" cx="176" cy="264" r="40"/><circle class="ring" cx="176" cy="264" r="80"/><circle class="ring" cx="176" cy="264" r="120"/><circle class="ring" cx="176" cy="264" r="160"/><circle class="ring" cx="176" cy="264" r="200"/><circle class="ring" cx="176" cy="264" r="240"/><circle class="ring" cx="176" cy="264" r="280"/>
+<path class="ring" d="M176 264 L-24 64 M176 264 L36 -16 M176 264 L136 -16 M176 264 L216 -16 M176 264 L316 -16 M176 264 L496 84"/>
+</g>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Strand</h1>
+<p class="tag">Quiet surfaces, one loud red.</p>
+</div>
+</div>
+</body>
+</html>

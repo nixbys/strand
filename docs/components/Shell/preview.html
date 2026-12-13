@@ -1,0 +1,21 @@
+<!-- @dsCard group="App shell" height=640 subtitle="Responsive app shell - sidebar becomes a drawer, bottom nav on phones" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shell preview</title></head>
+<body class="st-stage">
+
+<style>.shellbox{height:620px;overflow:auto;border:1px solid var(--line);border-radius:12px;resize:horizontal;max-width:100%;min-width:340px;contain:paint}.shellbox .st-app{min-height:620px}.shellbox .st-app>.st-side{height:620px;position:sticky}@container (max-width:900px){.shellbox .st-app{grid-template-columns:minmax(0,1fr)}}</style>
+<p class="st-muted" style="margin:0 0 8px">Open the full-page preview and resize the window below 900px to see the drawer and below 640px for the bottom bar.</p>
+<div class="st-app" data-drawer="closed" style="border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:560px">
+ <nav class="st-side" aria-label="Main"><a class="st-brand" href="#" style="padding:8px 10px 14px"><i data-icon="layers"></i> Strand</a>
+  <button class="st-side-item" aria-current="page"><i data-icon="home"></i><span class="st-side-label">Overview</span></button>
+  <button class="st-side-item"><i data-icon="chart"></i><span class="st-side-label">Reports</span><span class="st-badge st-badge--accent">3</span></button>
+  <button class="st-side-item"><i data-icon="users"></i><span class="st-side-label">People</span></button>
+  <div class="st-side-group">Workspace</div>
+  <button class="st-side-item"><i data-icon="settings"></i><span class="st-side-label">Settings</span></button></nav>
+ <div class="st-app-main">
+  <header class="st-topbar"><button class="st-btn st-btn--icon st-btn--ghost st-drawer-btn" data-st-drawer aria-label="Open navigation"><i data-icon="menu"></i></button><div class="st-input-wrap"><i data-icon="search"></i><input class="st-input" placeholder="Search" aria-label="Search"></div><span class="st-spacer"></span><button class="st-btn st-btn--icon st-btn--ghost" aria-label="Notifications"><i data-icon="bell"></i></button><span class="st-avatar st-avatar--sm" style="background:var(--hue-1);color:var(--canvas)">AO</span></header>
+  <main class="st-page"><div class="st-page-head"><div><h1 class="st-h1" style="font-size:1.75rem">Overview</h1><p class="st-muted" style="margin:4px 0 0">Everything at a glance</p></div><button class="st-btn st-btn--primary"><i data-icon="plus"></i>New</button></div>
+   <div class="st-kpis"><div class="st-kpi"><span class="st-kpi-label">Visitors</span><b>24,810</b><span class="st-delta st-delta--up">+12.4%</span></div><div class="st-kpi"><span class="st-kpi-label">Conversion</span><b>3.8%</b><span class="st-delta st-delta--down">-0.3%</span></div><div class="st-kpi"><span class="st-kpi-label">Revenue</span><b>$18.2k</b><span class="st-delta st-delta--up">+6.1%</span></div></div></main>
+ </div><div class="st-scrim"></div></div>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

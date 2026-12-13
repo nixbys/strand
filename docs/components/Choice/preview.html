@@ -1,0 +1,31 @@
+<!-- @dsCard group="Forms" height=420 subtitle="Checkbox, radio, switch, slider" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Choice preview</title></head>
+<body class="st-stage">
+
+<div class="st-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px">
+ <fieldset style="border:0;padding:0;margin:0" class="st-col"><legend class="st-kicker" style="padding:0 0 8px">Checkboxes</legend>
+  <label class="st-choice"><input type="checkbox" id="all"> Select all</label>
+  <label class="st-choice" style="margin-left:26px"><input type="checkbox" class="sub" checked> Dark mode support</label>
+  <label class="st-choice" style="margin-left:26px"><input type="checkbox" class="sub"> Reduced motion</label>
+  <label class="st-choice" style="margin-left:26px"><input type="checkbox" class="sub" disabled> Disabled option</label></fieldset>
+ <fieldset style="border:0;padding:0;margin:0" class="st-col"><legend class="st-kicker" style="padding:0 0 8px">Radio group</legend>
+  <label class="st-choice"><input type="radio" name="density" checked><span>Compact <small>Dense rows, 32px controls</small></span></label>
+  <label class="st-choice"><input type="radio" name="density"><span>Comfortable <small>Default, 36px controls</small></span></label>
+  <label class="st-choice"><input type="radio" name="density"><span>Spacious <small>Marketing, 44px controls</small></span></label></fieldset>
+ <div class="st-col" style="gap:14px"><div class="st-kicker">Switches</div>
+  <label class="st-switch"><input type="checkbox" role="switch" checked> Weekly summary email</label>
+  <label class="st-switch"><input type="checkbox" role="switch" id="dm"> Dark mode</label>
+  <label class="st-switch"><input type="checkbox" role="switch" disabled> Disabled</label></div>
+ <div class="st-col"><div class="st-label-row"><label class="st-label" for="sl">Alert threshold</label><b id="slo" style="font-family:var(--font-mono);font-size:13px">70</b></div>
+  <input type="range" class="st-slider" id="sl" min="0" max="100" value="70" data-out="#slo"><div class="st-help">Notify me when a score drops below this.</div></div>
+</div>
+<script>
+var all=document.getElementById('all'),subs=[].slice.call(document.querySelectorAll('.sub'));
+function sync(){var on=subs.filter(function(s){return s.checked&&!s.disabled}).length,tot=subs.filter(function(s){return !s.disabled}).length;all.checked=on===tot;all.indeterminate=on>0&&on<tot;}
+all.addEventListener('change',function(){subs.forEach(function(s){if(!s.disabled)s.checked=all.checked});sync();});subs.forEach(function(s){s.addEventListener('change',sync)});sync();
+document.getElementById('dm').addEventListener('change',function(){Strand.setTheme(this.checked?'dark':'light')});
+document.addEventListener('st:theme',function(e){document.getElementById('dm').checked=e.detail.theme==='dark'});
+</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

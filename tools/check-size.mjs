@@ -1,0 +1,9 @@
+// Fails if gzip size budgets are exceeded.
+import fs from 'node:fs'; import zlib from 'node:zlib';
+const budget = { 'strand.core.min.css': 12, 'strand.core.min.js': 16, 'strand.all.min.css': 30, 'strand.all.min.js': 40 }; // KB gzip
+let bad = 0;
+for (const [f, kb] of Object.entries(budget)) {
+  const n = zlib.gzipSync(fs.readFileSync(new URL('../dist/' + f, import.meta.url))).length / 1024;
+  console.log(f.padEnd(24), n.toFixed(1), '/', kb, 'KB'); if (n > kb) bad = 1;
+}
+process.exit(bad);

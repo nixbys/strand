@@ -1,0 +1,30 @@
+<!-- @dsCard group="Actions" height=380 subtitle="Press Cmd/Ctrl+K - searchable commands that drive the rest of the system" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CommandPalette preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="align-items:flex-start;gap:12px">
+ <button class="st-btn" data-st-open="#cmd" style="min-width:280px;justify-content:flex-start;color:var(--ink-muted)"><i data-icon="search"></i>Search or run a command<span class="st-kbd" style="margin-left:auto">Ctrl K</span></button>
+ <div class="st-help">Try: "dark", "toast", "new project". Arrow keys and Enter work.</div>
+ <div id="last" class="st-callout" style="min-width:280px"><i data-icon="info" class="st-ico--20"></i><div><b>Last command</b><span id="lc">None yet</span></div></div>
+</div>
+<dialog class="st-cmd" id="cmd" aria-label="Command palette">
+ <div class="st-cmd-head"><i data-icon="search" class="st-ico--20"></i><input class="st-cmd-input" placeholder="Type a command..." aria-label="Command"><span class="st-kbd">Esc</span></div>
+ <div class="st-cmd-list" role="listbox">
+  <div class="st-menu-label">Actions</div>
+  <button class="st-cmd-item" data-action="toast:success|New project started|We will email you when it is ready."><i data-icon="plus"></i>New project</button>
+  <button class="st-cmd-item" data-action="toast:info|Report exported|Saved as strand-report.pdf"><i data-icon="download"></i>Export report</button>
+  <button class="st-cmd-item" data-action="toast:warning|Heads up|Two components still lack documentation."><i data-icon="bell"></i>Show a warning toast</button>
+  <div class="st-menu-label">Appearance</div>
+  <button class="st-cmd-item" data-action="theme:dark"><i data-icon="moon"></i>Switch to dark theme</button>
+  <button class="st-cmd-item" data-action="theme:light"><i data-icon="sun"></i>Switch to light theme</button>
+  <div class="st-menu-label">Go to</div>
+  <button class="st-cmd-item" data-action="view:projects"><i data-icon="list"></i>Projects<span class="st-kbd">G A</span></button>
+  <button class="st-cmd-item" data-action="view:docs"><i data-icon="file"></i>Docs<span class="st-kbd">G P</span></button>
+ </div>
+ <div class="st-cmd-empty" hidden>No commands match.</div>
+ <div class="st-cmd-foot"><span>Up / Down to move</span><span>Enter to run</span><span>Esc to close</span></div>
+</dialog>
+<script>document.addEventListener('st:command',function(e){document.getElementById('lc').textContent=e.detail.action;});</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

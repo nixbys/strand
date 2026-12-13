@@ -1,0 +1,14 @@
+<!-- @dsCard group="Forms" height=860 subtitle="Stepper, field grid, tag input, dropzone, settings rows, empty state" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Forms preview</title></head>
+<body class="st-stage">
+
+<div class="st-container st-container--narrow st-section--tight st-stack" style="--gap:28px">
+<ol class="st-steps" aria-label="Progress"><li data-state="done">Account</li><li aria-current="step">Profile</li><li>Review</li></ol>
+<form class="st-stack" style="--gap:20px" data-st-validate novalidate><div class="st-fieldset"><div class="st-field"><label class="st-label" for="fn">First name</label><input id="fn" class="st-input" required></div><div class="st-field"><label class="st-label" for="ln2">Last name</label><input id="ln2" class="st-input" required></div><div class="st-field st-field--full"><label class="st-label" for="tg">Interests</label><div class="st-tags"><span class="st-tag">Design<button type="button" aria-label="Remove Design">&times;</button></span><input id="tg" placeholder="Type and press Enter"></div><div class="st-help">Press Enter or comma to add. Backspace removes the last.</div></div><div class="st-field st-field--full"><label class="st-label" for="bio">Bio</label><textarea id="bio" class="st-textarea" rows="3"></textarea></div></div>
+<div><label class="st-drop" tabindex="0"><i data-icon="upload"></i><b>Drop files here</b><span>or click to browse</span><input type="file" multiple></label><ul class="st-files"></ul></div>
+<div class="st-form-actions"><button type="button" class="st-btn">Back</button><button class="st-btn st-btn--primary st-btn--arrow">Continue <i data-icon="arrow-right"></i></button></div></form>
+<div class="st-panel"><div class="st-panel-head"><h3>Notifications</h3></div><div class="st-panel-body"><div class="st-setting"><div><b>Email digest</b><small>A weekly summary</small></div><label class="st-switch"><input type="checkbox" role="switch" checked aria-label="Email digest"><span></span></label></div><div class="st-setting"><div><b>Mentions</b><small>When someone tags you</small></div><label class="st-switch"><input type="checkbox" role="switch" aria-label="Mentions"><span></span></label></div></div></div>
+<div class="st-empty"><span class="st-tile-ico"><i data-icon="mail"></i></span><h3>Nothing here yet</h3><p style="margin:0">Messages you receive will show up here.</p><button class="st-btn st-btn--primary st-btn--sm">Compose</button></div></div>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

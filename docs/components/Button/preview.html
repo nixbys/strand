@@ -1,0 +1,33 @@
+<!-- @dsCard group="Actions" height=330 subtitle="Variants, sizes, states, segmented control" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Button preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:24px">
+ <div><div class="st-kicker st-label-row">Variants</div><div class="st-row">
+  <button class="st-btn st-btn--solid">Solid</button>
+  <button class="st-btn st-btn--primary">Primary</button>
+  <button class="st-btn">Outline</button>
+  <button class="st-btn st-btn--ghost">Ghost</button>
+  <button class="st-btn st-btn--danger"><i data-icon="trash"></i>Delete</button>
+ </div></div>
+ <div><div class="st-kicker st-label-row">Sizes and shapes</div><div class="st-row">
+  <button class="st-btn st-btn--sm">Small</button>
+  <button class="st-btn">Default</button>
+  <button class="st-btn st-btn--lg">Large</button>
+  <button class="st-btn st-btn--pill st-btn--primary">Get started <i data-icon="arrow-right"></i></button>
+  <button class="st-btn st-btn--pill">Read the docs</button>
+  <button class="st-btn st-btn--icon" aria-label="Settings" data-tip="Settings"><i data-icon="sliders"></i></button>
+ </div></div>
+ <div><div class="st-kicker st-label-row">States - click Save to see loading</div><div class="st-row">
+  <button class="st-btn st-btn--solid" id="save">Save changes</button>
+  <button class="st-btn" disabled>Disabled</button>
+  <button class="st-btn st-btn--primary" aria-busy="true">Running checks</button>
+  <div class="st-seg" data-st-seg><button aria-pressed="true">Week</button><button aria-pressed="false">Month</button><button aria-pressed="false">Quarter</button></div>
+ </div></div>
+</div>
+<script>
+document.getElementById('save').addEventListener('click',function(){var b=this;b.setAttribute('aria-busy','true');b.lastChild.textContent='Saving';setTimeout(function(){b.removeAttribute('aria-busy');b.lastChild.textContent='Save changes';Strand.toast({tone:'success',title:'Changes saved',text:'Your project settings are up to date.'});},1100);});
+</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

@@ -1,0 +1,22 @@
+<!-- @dsCard group="Actions" height=300 subtitle="Dropdown menu on the native popover API" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Menu preview</title></head>
+<body class="st-stage">
+
+<div class="st-row" style="gap:16px;align-items:flex-start">
+ <button class="st-btn" popovertarget="m1" aria-haspopup="menu" aria-expanded="false">Actions <i data-icon="chevron-down"></i></button>
+ <div id="m1" popover class="st-menu" role="menu">
+  <div class="st-menu-label">Project</div>
+  <button class="st-menu-item" role="menuitem" data-value="run"><i data-icon="shield"></i>Run checks<span class="st-kbd">R</span></button>
+  <button class="st-menu-item" role="menuitem" data-value="export"><i data-icon="download"></i>Export report<span class="st-kbd">E</span></button>
+  <button class="st-menu-item" role="menuitem" data-value="copy"><i data-icon="copy"></i>Copy link</button>
+  <div class="st-menu-sep"></div>
+  <button class="st-menu-item st-menu-item--danger" role="menuitem" data-value="delete"><i data-icon="trash"></i>Delete project</button>
+ </div>
+ <button class="st-btn st-btn--icon" popovertarget="m2" aria-label="More" aria-haspopup="menu"><i data-icon="more"></i></button>
+ <div id="m2" popover class="st-menu" role="menu" data-align="end"><button class="st-menu-item" role="menuitem" data-value="rename">Rename</button><button class="st-menu-item" role="menuitem" data-value="dup">Duplicate</button><button class="st-menu-item" role="menuitem" data-value="archive">Archive</button></div>
+</div>
+<p id="o" class="st-help" style="margin-top:12px" aria-live="polite">Open a menu, move with the arrow keys, press Enter.</p>
+<script>document.addEventListener('st:select',function(e){if(e.detail&&e.detail.value&&e.target.classList&&e.target.classList.contains('st-menu')){document.getElementById('o').textContent='Chose: '+e.detail.value;Strand.toast({tone:'info',title:'Menu action',text:e.detail.value});}});</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

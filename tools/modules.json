@@ -1,0 +1,26 @@
+{
+  "name": "strand",
+  "note": "Every module requires core. Concatenate core first, then any modules.",
+  "core": "Tokens-driven base: buttons, forms, menus, tabs, nav, overlays, tables, cards, basic charts, layout, motion, app shell, site header and footer, icons, toasts, command palette",
+  "modules": {
+    "feed": "Posts, composer, reactions, comments, stories, presence, chat dock",
+    "content": "Prose, byline, TOC, article cards, FAQ, quote, timeline",
+    "commerce": "Product card, rating, quantity, cart line, swatches",
+    "workspace": "Tool rail, canvas, property panel",
+    "kanban": "Drag-and-drop board with keyboard moves",
+    "calendar": "Month, week and agenda calendar (Strand.fullCal)",
+    "messenger": "Channels, DMs, threads, reactions (Strand.messenger)",
+    "mail": "Folders, list, reading pane (Strand.mail)",
+    "forum": "Topic list and replies (vote script ships in adminkit)",
+    "gantt": "Timeline bars with progress",
+    "files": "Grid and list file manager (selection script ships in adminkit)",
+    "charts": "Donut, gauge, funnel, heatmap, bars",
+    "adminkit": "Votes, file selection, rich-text editor, checklist, permission matrix, invoice, widget toggles",
+    "player": "Video and audio player, watch layout, video cards",
+    "hotkeys": "Shortcut registry, cheat sheet, declarative data-st-hotkey",
+    "auth": "OTP input, password strength and reveal, split auth layout",
+    "gallery": "Image gallery with lightbox, pricing cards",
+    "motion": "Intentional micro-interactions: bell ring until clicked, count bump, row removal, stagger, shake on invalid, press feedback, cross-page fade (Strand.motion). Respects prefers-reduced-motion",
+    "theme": "Accent colour picker: hex/RGB/HSL/name input, screen and image eyedropper, shades, harmonies, contrast-safe light and dark tokens, radius, save/share/import (Strand.theme)"
+  }
+}

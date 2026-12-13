@@ -1,0 +1,30 @@
+<!-- @dsCard group="Foundations" height=420 subtitle="Motion: bell ring until clicked, count bump, row removal, stagger, shake, press" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Motion preview</title></head>
+<body class="st-stage">
+<div class="st-container st-section--tight st-stack" style="--gap:20px">
+<div class="st-cluster" style="--gap:12px;align-items:center">
+<button id="mbell" class="st-btn st-btn--icon st-btn--ghost st-iconbadge" aria-label="Notifications, unread"><i data-icon="bell"></i><span class="st-dot" aria-hidden="true"></span></button>
+<button class="st-btn st-btn--sm" id="mring">Ring every 3s until clicked</button>
+<span class="st-muted" id="mstate" role="status">Idle</span>
+</div>
+<div class="st-cluster" style="--gap:12px;align-items:center">
+<a href="#" class="st-btn st-btn--icon st-btn--ghost st-iconbadge" aria-label="Messages"><i data-icon="message"></i><span class="st-badge" id="mcount">3</span></a>
+<button class="st-btn st-btn--sm" id="minc">Count +1</button><button class="st-btn st-btn--sm" id="mclr">Clear</button>
+</div>
+<div class="st-cluster" style="--gap:12px;align-items:flex-start">
+<div class="st-stack" style="--gap:8px;min-width:200px"><label class="st-label" for="mv">Shake on invalid</label><input id="mv" class="st-input" value="not an email"><button class="st-btn st-btn--sm" id="mbad">Validate</button></div>
+<div class="st-list-group" data-st-stagger id="mlist" style="min-width:220px"><div class="st-list-item">First item</div><div class="st-list-item">Second item</div><div class="st-list-item">Third item</div></div>
+<div class="st-stack" style="--gap:8px"><button class="st-btn st-btn--sm" id="mrep">Replay stagger</button><button class="st-btn st-btn--sm" id="mrow">Remove first item</button><button class="st-btn st-btn--sm" id="mhi">Highlight new</button></div>
+</div></div>
+<script>
+(function(){var M=Strand.motion,b=document.getElementById('mbell'),st=document.getElementById('mstate'),n=3,c=document.getElementById('mcount');
+document.getElementById('mring').onclick=function(){M.ring(b,{every:3000,first:400});st.textContent='Ringing until you click the bell'};
+document.addEventListener('st:ring-stop',function(){st.textContent='Stopped (clicked)'});
+document.getElementById('minc').onclick=function(){M.count(c,++n)};document.getElementById('mclr').onclick=function(){M.count(c,n=0)};
+document.getElementById('mbad').onclick=function(){var i=document.getElementById('mv');i.removeAttribute('aria-invalid');void i.offsetWidth;i.setAttribute('aria-invalid','true')};
+var L=document.getElementById('mlist');document.getElementById('mrep').onclick=function(){L.removeAttribute('data-st-stagger');void L.offsetWidth;L.setAttribute('data-st-stagger','');M.stagger(L.parentNode)};
+document.getElementById('mrow').onclick=function(){M.remove(L.firstElementChild)};
+document.getElementById('mhi').onclick=function(){var d=document.createElement('div');d.className='st-list-item';d.textContent='New item';L.insertBefore(d,L.firstChild);M.play(d,'hilite')};
+})();
+</script></body></html>

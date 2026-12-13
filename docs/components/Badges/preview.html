@@ -1,0 +1,20 @@
+<!-- @dsCard group="Feedback" height=330 subtitle="Badges, layer chips, avatars, presence, multiplayer cursors" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Badges preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:24px">
+ <div class="st-row"><span class="st-badge">Draft</span><span class="st-badge st-badge--accent">New</span><span class="st-badge st-badge--success">Passed</span><span class="st-badge st-badge--warning">Review</span><span class="st-badge st-badge--danger">Failed</span><span class="st-badge st-badge--info">Beta</span><span class="st-badge st-badge--dot" style="--h:var(--hue-3)">Design</span><span class="st-badge st-badge--dot" style="--h:var(--hue-2)">Research</span><span class="st-badge st-badge--dot" style="--h:var(--hue-4)">Infra</span></div>
+ <div class="st-row"><span class="st-chip" style="--h:var(--hue-1)">01</span><span class="st-chip" style="--h:var(--hue-3)">02</span><span class="st-chip" style="--h:var(--hue-4)">03</span><span class="st-chip" style="--h:var(--hue-5)">04</span></div>
+ <div class="st-row"><span class="st-avatar st-avatar--sm" style="--h:var(--hue-1)">AO</span><span class="st-avatar" style="--h:var(--hue-2)" data-presence>BL</span><span class="st-avatar st-avatar--lg" style="--h:var(--hue-5)">CR</span>
+  <span class="st-avatars" aria-label="Four collaborators"><span class="st-avatar" style="--h:var(--hue-1)">AO</span><span class="st-avatar" style="--h:var(--hue-3)">DM</span><span class="st-avatar" style="--h:var(--hue-4)">EB</span><span class="st-avatar" style="--h:var(--hue-6)">+2</span></span></div>
+ <div style="position:relative;height:96px;border:1px dashed var(--line-control);border-radius:var(--radius-lg);overflow:hidden" id="stage" aria-label="Collaborator cursors demo">
+  <div class="st-cursor" id="c1" style="--h:var(--hue-2);left:30px;top:20px"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><span>Bo</span></div>
+  <div class="st-cursor" id="c2" style="--h:var(--hue-5);left:200px;top:50px"><svg viewBox="0 0 16 16"><path d="M2 1l11 6-5 1.5L6 14z"/></svg><span>Cyrus</span></div>
+  <span class="st-help" style="position:absolute;right:12px;bottom:8px">Cursors drift like a live session</span></div>
+</div>
+<script>
+var st=document.getElementById('stage');function mv(){[['c1',0],['c2',1]].forEach(function(p){var el=document.getElementById(p[0]);el.style.transform='translate('+Math.round(Math.random()*(st.clientWidth-100))+'px,'+Math.round(Math.random()*40)+'px)';});}setInterval(mv,1800);mv();
+</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

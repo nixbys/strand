@@ -1,0 +1,16 @@
+<!-- @dsCard group="Forms" height=360 subtitle="Select and searchable combobox with keyboard support" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Select preview</title></head>
+<body class="st-stage">
+
+<div class="st-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+ <div class="st-field"><span class="st-label" id="l1">Layer</span>
+  <div data-st-combo="select" data-label="Layer" data-placeholder="Choose a layer" data-value="t2" data-options='[{"value":"t1","label":"Layer 1 - Tokens"},{"value":"t2","label":"Layer 2 - Components"},{"value":"t3","label":"Layer 3 - Patterns"},{"value":"t4","label":"Layer 4 - Pages"}]'></div></div>
+ <div class="st-field"><span class="st-label">Assign to</span>
+  <div data-st-combo="search" data-label="Assign to" data-placeholder="Search people" data-options='[{"value":"ada","label":"Ada Okafor","meta":"Security"},{"value":"bo","label":"Bo Lindqvist","meta":"Infra"},{"value":"cy","label":"Cyrus Rahimi","meta":"Privacy"},{"value":"dee","label":"Dee Marlowe","meta":"Design"},{"value":"eli","label":"Eliot Banerjee","meta":"Platform"},{"value":"fay","label":"Fay Nakamura","meta":"Support"}]'></div>
+  <div class="st-help">Type to filter, arrows to move, Enter to choose.</div></div>
+</div>
+<div id="out" class="st-help" style="margin-top:8px" aria-live="polite"></div>
+<script>document.addEventListener('st:change',function(e){if(e.detail&&e.detail.label)document.getElementById('out').textContent='Selected: '+e.detail.label;});</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

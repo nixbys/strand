@@ -1,0 +1,17 @@
+(function(){var c=document.getElementById('consent');try{if(c&&!localStorage.getItem('orbit-consent'))c.hidden=false}catch(e){}document.addEventListener('click',function(e){var b=e.target.closest('[data-consent]');if(b){try{localStorage.setItem('orbit-consent',b.dataset.consent)}catch(x){}document.getElementById('consent').hidden=true}})})();
+
+/* Bell: a new notification arrives once per session on the feed; the bell rings every 7s until it is opened. */
+(function(){var S=window.Strand;if(!S||!S.motion)return;var bells=[].slice.call(document.querySelectorAll('[data-st-ring-group="bell"]'));if(!bells.length)return;
+function g(k){try{return sessionStorage.getItem(k)}catch(e){return null}}function s(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
+function start(){bells.forEach(function(b){S.motion.ring(b,{every:7000,first:900})})}
+function arrive(){s('orbit-arrived','1');s('orbit-seen','');
+var nb=document.querySelector('.st-bottomnav a[href="notifications.html"] .st-badge');if(nb)S.motion.count(nb,(parseInt(nb.textContent,10)||0)+1);s('orbit-arrived','1');
+var gr=document.querySelector('#np .st-list-group');if(gr&&gr.firstElementChild){var n=gr.firstElementChild.cloneNode(true);var av=n.querySelector('.st-avatar');if(av)av.textContent='NH';n.querySelector('span').innerHTML='<b>Noor Haddad</b> replied to your comment';n.querySelector('small').textContent='Just now';gr.insertBefore(n,gr.firstChild);S.motion.play(n,'hilite')}
+start()}
+function sync(){var read=g('orbit-read'),ar=g('orbit-arrived');document.querySelectorAll('a[href="notifications.html"] .st-badge').forEach(function(b){if(read)b.hidden=true;else if(ar){b.textContent=String((parseInt(b.textContent,10)||0)+1)}});var d=document.querySelector('#bell .st-dot');if(d&&read)d.hidden=true;if(ar&&!read){var gr=document.querySelector('#np .st-list-group');if(gr&&gr.firstElementChild&&!gr.querySelector('[data-late]')){var n=gr.firstElementChild.cloneNode(true);n.setAttribute('data-late','1');var av=n.querySelector('.st-avatar');if(av)av.textContent='NH';n.querySelector('span').innerHTML='<b>Noor Haddad</b> replied to your comment';n.querySelector('small').textContent='Earlier';gr.insertBefore(n,gr.firstChild)}}}
+document.addEventListener('st:ring-stop',function(){s('orbit-seen','1')});
+if(/notifications\.html$/.test(location.pathname)){s('orbit-seen','1');return}
+if(g('orbit-arrived'))sync();if(!g('orbit-arrived')){if(/feed\.html$/.test(location.pathname))setTimeout(arrive,3500)}else if(!g('orbit-seen'))start()})();
+
+/* Placeholder links in the demo explain themselves instead of jumping to the top. */
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href="#"]');if(a&&!a.hasAttribute('data-st-open')&&!a.hasAttribute('data-st-tab')){ev.preventDefault();if(window.Strand&&Strand.toast)Strand.toast({tone:'info',title:'Demo link',body:'This link has no page behind it in the demo.'})}});

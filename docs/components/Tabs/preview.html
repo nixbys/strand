@@ -1,0 +1,27 @@
+<!-- @dsCard group="Navigation" height=300 subtitle="Underline and pill tabs, arrow-key navigation" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tabs preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:28px">
+ <div class="st-tabs" data-st-tabs>
+  <div role="tablist" aria-label="Project sections">
+   <button role="tab" id="t-a" aria-selected="true" aria-controls="p-a">Overview</button>
+   <button role="tab" id="t-b" aria-selected="false" aria-controls="p-b" tabindex="-1">Issues</button>
+   <button role="tab" id="t-c" aria-selected="false" aria-controls="p-c" tabindex="-1">History</button>
+  </div>
+  <div role="tabpanel" id="p-a" aria-labelledby="t-a">Your workspace scores <b>82</b> out of 100 across four layers.</div>
+  <div role="tabpanel" id="p-b" aria-labelledby="t-b" hidden>Seven open issues, two of them high priority.</div>
+  <div role="tabpanel" id="p-c" aria-labelledby="t-c" hidden>Twelve reviews in the last ninety days.</div>
+ </div>
+ <div class="st-tabs st-tabs--pill" data-st-tabs>
+  <div role="tablist" aria-label="Billing period">
+   <button role="tab" id="u-a" aria-selected="true" aria-controls="q-a">Monthly</button>
+   <button role="tab" id="u-b" aria-selected="false" aria-controls="q-b" tabindex="-1">Yearly</button>
+  </div>
+  <div role="tabpanel" id="q-a" aria-labelledby="u-a">$9 per month</div>
+  <div role="tabpanel" id="q-b" aria-labelledby="u-b" hidden>$90 per year</div>
+ </div>
+</div>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

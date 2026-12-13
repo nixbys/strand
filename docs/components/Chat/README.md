@@ -1,0 +1,1 @@
+`st-chatdock` pins chat windows to the bottom right; each `st-chatwin` has a header button that minimises it (`data-min`), a scrolling log of `st-bubble` and a send form. Your messages use `st-bubble--me` on `accent`. The dock hides below 900px; link to a full messages page there.

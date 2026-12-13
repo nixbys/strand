@@ -1,0 +1,108 @@
+<!-- @dsCard group="Playground" height=820 subtitle="A working mini-app: everything above wired together. Try Ctrl+K, click a row, create an project" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Playground preview</title><style>
+body.st-stage{padding:0;min-height:0}
+.app{display:grid;grid-template-columns:auto 1fr;height:760px;border:1px solid var(--line);border-radius:var(--radius-xl);overflow:hidden;margin:16px;background:var(--canvas)}
+.app .st-side{width:224px}.app .st-side[data-collapsed="true"]{width:60px}
+.main{display:flex;flex-direction:column;min-width:0}.top{display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;border-bottom:1px solid var(--line);flex:none}
+.content{flex:1;overflow:auto;padding:24px;background:var(--canvas)}
+.content [hidden]{display:none!important}
+</style></head>
+<body class="st-stage">
+
+<div class="app" id="app">
+ <aside class="st-side" id="side" aria-label="App">
+  <a class="st-brand" href="#" style="padding:4px 8px 12px"><i data-icon="graph" class="st-ico--20"></i><span class="st-side-label">Strand</span></a>
+  <div class="st-side-group">Workspace</div>
+  <button class="st-side-item" data-view="overview" aria-current="page"><i data-icon="home"></i><span class="st-side-label">Overview</span></button>
+  <button class="st-side-item" data-view="projects"><i data-icon="shield"></i><span class="st-side-label">Projects</span><span class="st-badge st-badge--accent" id="cnt">10</span></button>
+  <button class="st-side-item" data-view="docs"><i data-icon="file"></i><span class="st-side-label">Docs</span></button>
+  <span class="st-spacer"></span>
+  <button class="st-side-item" data-st-collapse aria-label="Collapse sidebar"><i data-icon="sidebar"></i><span class="st-side-label">Collapse</span></button>
+ </aside>
+ <div class="main">
+  <header class="top">
+   <ol class="st-crumbs" aria-label="Breadcrumb"><li>Workspace</li><li aria-hidden="true"><i data-icon="chevron-right"></i></li><li aria-current="page" id="crumb">Overview</li></ol>
+   <span class="st-spacer"></span>
+   <button class="st-btn st-btn--sm" data-st-open="#cmd" style="min-width:200px;justify-content:flex-start;color:var(--ink-muted)"><i data-icon="search"></i>Search<span class="st-kbd" style="margin-left:auto">Ctrl K</span></button>
+   <button class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-st-theme-toggle aria-label="Toggle theme" aria-pressed="false" data-tip="Theme"><i data-icon="moon"></i></button>
+   <button class="st-btn st-btn--ghost st-btn--icon st-btn--sm" popovertarget="bell" aria-label="Notifications" aria-haspopup="menu"><i data-icon="bell"></i></button>
+   <div id="bell" popover class="st-pop" data-align="end" style="width:300px"><div style="padding:12px 16px;border-bottom:1px solid var(--line)"><b>Notifications</b></div><div style="padding:12px 16px;display:grid;gap:12px"><div class="st-row" style="flex-wrap:nowrap;align-items:flex-start"><span class="st-avatar st-avatar--sm" style="--h:var(--hue-2)">BL</span><div><b style="font-weight:600">Bo finished Mobile app</b><div class="st-help">2 minutes ago</div></div></div><div class="st-row" style="flex-wrap:nowrap;align-items:flex-start"><span class="st-avatar st-avatar--sm" style="--h:var(--hue-5)">CR</span><div><b style="font-weight:600">Cyrus commented on Design tokens</b><div class="st-help">1 hour ago</div></div></div></div></div>
+   <button class="st-avatar st-avatar--sm" popovertarget="um" aria-label="Account menu" style="--h:var(--hue-2);border:0;cursor:pointer">NB</button>
+   <div id="um" popover class="st-menu" role="menu" data-align="end"><div class="st-menu-label">Signed in as nixbys</div><button class="st-menu-item" role="menuitem" data-value="settings"><i data-icon="sliders"></i>Settings</button><button class="st-menu-item" role="menuitem" data-value="signout"><i data-icon="logout"></i>Sign out</button></div>
+  </header>
+  <main class="content">
+   <section data-pane="overview">
+    <div class="st-row" style="justify-content:space-between;margin-bottom:20px"><div><h1 class="st-h" style="font-size:28px;line-height:34px">Overview</h1><p class="st-muted" style="margin:4px 0 0">Your workspace across four layers.</p></div><button class="st-btn st-btn--primary" data-st-open="#newProject"><i data-icon="plus"></i>New project</button></div>
+    <div class="st-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">
+     <div class="st-card st-stat"><small>Score</small><b id="score">82</b><span class="st-badge st-badge--success"><i data-icon="arrow-up-right"></i>+6</span></div>
+     <div class="st-card st-stat"><small>Open issues</small><b id="open">7</b><span class="st-badge st-badge--warning">2 high</span></div>
+     <div class="st-card st-stat"><small>Progress</small><b>40%</b><div class="st-progress" style="margin-top:6px"><span style="--v:40%"></span></div></div>
+    </div>
+    <div class="st-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+     <div class="st-card"><div class="st-label-row"><h3 style="margin:0">Readiness</h3><span class="st-help" id="rdx" aria-live="polite">Hover a point</span></div><div id="rd"></div></div>
+     <div class="st-card"><h3>Score trend</h3><div id="ln"></div></div>
+    </div>
+   </section>
+   <section data-pane="projects" hidden>
+    <div class="st-row" style="justify-content:space-between;margin-bottom:20px"><div><h1 class="st-h" style="font-size:28px;line-height:34px">Projects</h1><p class="st-muted" style="margin:4px 0 0">Click a row for details.</p></div><button class="st-btn st-btn--primary" data-st-open="#newProject"><i data-icon="plus"></i>New project</button></div>
+    <div class="st-tablewrap" data-st-table data-page-size="6" id="tbl">
+     <div class="st-tablebar"><div class="st-input-wrap" style="max-width:240px"><i data-icon="search"></i><input class="st-input" data-st-filter placeholder="Filter" aria-label="Filter projects"></div>
+      <div class="st-bulk" data-st-bulk hidden><span><b data-st-count>0</b> selected</span><button class="st-btn st-btn--sm st-btn--danger" data-st-open="#confirm">Delete</button></div></div>
+     <div style="overflow:auto"><table class="st-table"><thead><tr><th style="width:44px"><label class="st-choice"><input type="checkbox" data-st-all aria-label="Select all"></label></th><th data-sort><button type="button">Project <i data-icon="chevrons-up-down"></i></button></th><th data-sort><button type="button">Owner <i data-icon="chevrons-up-down"></i></button></th><th data-sort data-type="num" style="text-align:right"><button type="button">Score <i data-icon="chevrons-up-down"></i></button></th><th data-sort><button type="button">Status <i data-icon="chevrons-up-down"></i></button></th></tr></thead><tbody id="tb"></tbody></table></div>
+     <div class="st-tablefoot"><span data-st-range></span><div class="st-pager" data-st-pager></div></div></div>
+   </section>
+   <section data-pane="docs" hidden>
+    <h1 class="st-h" style="font-size:28px;line-height:34px;margin-bottom:16px">Docs</h1>
+    <div class="st-tabs" data-st-tabs><div role="tablist" aria-label="Layers"><button role="tab" id="pt1" aria-selected="true" aria-controls="pp1">Layer 1</button><button role="tab" id="pt2" aria-selected="false" aria-controls="pp2" tabindex="-1">Layer 2</button></div>
+     <div role="tabpanel" id="pp1" aria-labelledby="pt1"><div class="st-acc"><details name="p" open><summary>Start with tokens<i data-icon="chevron-down"></i></summary><div>Define color, type and space once, then reuse them everywhere.</div></details><details name="p"><summary>Version your system<i data-icon="chevron-down"></i></summary><div>Tag releases and keep a changelog.</div></details></div></div>
+     <div role="tabpanel" id="pp2" aria-labelledby="pt2" hidden><div class="st-code"><div class="st-code-head"><span>terminal</span><button class="st-btn st-btn--sm st-btn--ghost" data-st-copy="#pc"><i data-icon="copy"></i>Copy</button></div><pre id="pc">npm run build</pre></div></div></div>
+   </section>
+  </main>
+ </div>
+</div>
+
+<dialog class="st-cmd" id="cmd" aria-label="Command palette"><div class="st-cmd-head"><i data-icon="search" class="st-ico--20"></i><input class="st-cmd-input" placeholder="Type a command..." aria-label="Command"><span class="st-kbd">Esc</span></div>
+ <div class="st-cmd-list"><div class="st-menu-label">Actions</div><button class="st-cmd-item" data-action="open:#newProject"><i data-icon="plus"></i>New project</button><button class="st-cmd-item" data-action="theme:toggle"><i data-icon="moon"></i>Toggle theme</button>
+ <div class="st-menu-label">Go to</div><button class="st-cmd-item" data-action="view:overview"><i data-icon="home"></i>Overview</button><button class="st-cmd-item" data-action="view:projects"><i data-icon="shield"></i>Projects</button><button class="st-cmd-item" data-action="view:docs"><i data-icon="file"></i>Docs</button></div>
+ <div class="st-cmd-empty" hidden>No commands match.</div><div class="st-cmd-foot"><span>Up / Down</span><span>Enter</span><span>Esc</span></div></dialog>
+
+<dialog class="st-modal" id="newProject" aria-labelledby="nat"><form data-st-validate novalidate id="naf">
+ <div class="st-modal-head"><h2 id="nat">New project</h2><button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-st-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <div class="st-modal-body"><div class="st-col" style="gap:16px">
+  <div class="st-field"><label class="st-label" for="an">Name</label><input class="st-input" id="an" required placeholder="e.g. Checkout flow"></div>
+  <div class="st-field"><span class="st-label">Layer</span><div data-st-combo="select" data-label="Layer" data-value="t1" data-options='[{"value":"t1","label":"Layer 1 - Tokens"},{"value":"t2","label":"Layer 2 - Components"},{"value":"t3","label":"Layer 3 - Patterns"}]'></div></div>
+  <div class="st-field"><label class="st-label" for="ad">Due</label><button type="button" class="st-input" id="ad" popovertarget="calp" style="text-align:left;cursor:pointer;color:var(--ink-subtle)">Pick a date</button></div>
+ </div></div>
+ <div class="st-modal-foot"><button type="button" class="st-btn" data-st-close>Cancel</button><button class="st-btn st-btn--primary" type="submit">Create project</button></div>
+ <div id="calp" popover class="st-pop" style="width:auto"><div data-st-cal id="calw"></div></div></form></dialog>
+
+<dialog class="st-modal" id="confirm" aria-labelledby="cft"><div class="st-modal-head"><h2 id="cft">Delete selected projects?</h2></div><div class="st-modal-body">This cannot be undone.</div><div class="st-modal-foot"><button class="st-btn" data-st-close>Cancel</button><button class="st-btn st-btn--danger" id="cfy" data-st-close>Delete</button></div></dialog>
+
+<dialog class="st-flyout" id="fl" aria-labelledby="flt"><div class="st-modal-head"><h2 id="flt">Project</h2><button class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-st-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <div class="st-modal-body"><div class="st-col" style="gap:16px"><div class="st-row"><span class="st-badge" id="fls">Status</span><span class="st-chip" style="--h:var(--hue-3)">02</span></div><div class="st-stat"><small>Score</small><b id="flsc">0</b></div><div class="st-progress" id="flp" role="progressbar" aria-label="Score"><span></span></div><label class="st-switch"><input type="checkbox" role="switch" id="flw"> Email me when this changes</label></div></div>
+ <div class="st-modal-foot"><button class="st-btn" data-st-close>Close</button><button class="st-btn st-btn--primary" id="flr">Mark resolved</button></div></dialog>
+
+<script>
+var rows=[['Homepage redesign','Ada Okafor',82,'Passed'],['Mobile app','Bo Lindqvist',64,'Review'],['Design tokens','Cyrus Rahimi',71,'Review'],['Docs site','Dee Marlowe',91,'Passed'],['Checkout flow','Eliot Banerjee',48,'Failed'],['Pricing page','Fay Nakamura',77,'Passed'],['Onboarding','Ada Okafor',55,'Review'],['Icon library','Bo Lindqvist',88,'Passed'],['Email templates','Cyrus Rahimi',60,'Review'],['Status page','Dee Marlowe',95,'Passed']];
+var tone={Passed:'success',Review:'warning',Failed:'danger'};
+function tr(r){var t=document.createElement('tr');t.innerHTML='<td><label class="st-choice"><input type="checkbox" aria-label="Select '+r[0]+'"></label></td><td><b style="font-weight:500">'+r[0]+'</b></td><td class="st-muted">'+r[1]+'</td><td class="num" data-v="'+r[2]+'">'+r[2]+'</td><td><span class="st-badge st-badge--'+tone[r[3]]+'">'+r[3]+'</span></td>';return t;}
+var tb=document.getElementById('tb');rows.forEach(function(r){tb.appendChild(tr(r))});
+Strand.init();
+var tbl=document.getElementById('tbl'),cnt=document.getElementById('cnt');
+Strand.radar(document.getElementById('rd'),{title:'Readiness',axes:['Design','Speed','Access','Docs','Tests','Security'],series:[{name:'You',values:[82,64,71,58,88,60]}]});
+Strand.line(document.getElementById('ln'),{title:'Score trend',height:220,labels:['Jul','Aug','Sep','Oct','Nov','Dec'],max:100,series:[{name:'Score',values:[48,55,61,70,76,82]}]});
+document.getElementById('rd').addEventListener('st:axis',function(e){document.getElementById('rdx').textContent=e.detail.axis+': '+e.detail.value;});
+function show(v){document.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.dataset.pane!==v});document.querySelectorAll('.st-side-item[data-view]').forEach(function(b){b.toggleAttribute('aria-current',b.dataset.view===v);if(b.dataset.view===v)b.setAttribute('aria-current','page')});document.getElementById('crumb').textContent=v[0].toUpperCase()+v.slice(1);}
+document.querySelectorAll('.st-side-item[data-view]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.view)})});
+document.addEventListener('st:command',function(e){var a=e.detail.action;if(a.indexOf('view:')===0)show(a.slice(5));});
+var cur=null;
+tbl.addEventListener('st:row',function(e){cur=e.detail.row;var c=cur.children;document.getElementById('flt').textContent=c[1].textContent;var sc=+c[3].textContent;document.getElementById('flsc').textContent=sc;Strand.progress(document.getElementById('flp'),sc);var b=c[4].firstChild;var s=document.getElementById('fls');s.className=b.className;s.textContent=b.textContent;Strand.open('#fl');});
+document.getElementById('flr').addEventListener('click',function(){if(!cur)return;var c=cur.children;c[3].textContent=Math.min(100,+c[3].textContent+10);c[3].dataset.v=c[3].textContent;c[4].innerHTML='<span class="st-badge st-badge--success">Passed</span>';tbl.stRefresh();Strand.close('#fl');Strand.toast({tone:'success',title:'Marked resolved',text:c[1].textContent+' now passes.'});});
+document.getElementById('cfy').addEventListener('click',function(){var n=tbl.querySelectorAll('tbody input:checked').length;tbl.stRemove();cnt.textContent=tbl.stRows().length;Strand.toast({tone:'danger',title:n+' project'+(n>1?'s':'')+' deleted',text:'This cannot be undone.'});});
+document.getElementById('naf').addEventListener('st:valid',function(){var name=document.getElementById('an').value;tbl.stAdd(tr([name,'You',50,'Review']));cnt.textContent=tbl.stRows().length;Strand.close('#newProject');this.reset();document.getElementById('ad').textContent='Pick a date';show('projects');Strand.toast({tone:'success',title:'Project created',text:name+' was added to your list.'});});
+document.getElementById('calw').addEventListener('st:change',function(e){document.getElementById('ad').textContent=new Date(e.detail.value+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});document.getElementById('ad').style.color='var(--ink)';document.getElementById('calp').hidePopover();});
+document.getElementById('um').addEventListener('st:select',function(e){Strand.toast({tone:'info',title:e.detail.value==='signout'?'Signed out (demo)':'Settings',text:'This is a preview.'});});
+</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

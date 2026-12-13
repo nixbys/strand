@@ -1,0 +1,7 @@
+<!-- @dsCard group="Interaction" height=560 subtitle="Shortcut registry: single keys, modifiers, sequences, cheat sheet on ?" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hotkeys preview</title></head>
+<body class="st-stage">
+<div class="st-container st-section--tight st-stack" style="--gap:20px"><div class="st-stack" style="--gap:12px"><p class="st-lead" style="margin:0">Press <kbd class="st-kbd">?</kbd> for the cheat sheet, <kbd class="st-kbd">/</kbd> to focus search, <kbd class="st-kbd">g</kbd> then <kbd class="st-kbd">h</kbd> for a sequence, <kbd class="st-kbd">Shift</kbd>+<kbd class="st-kbd">D</kbd> to flip theme.</p><input class="st-input" type="search" data-st-search placeholder="Search (press /)" aria-keyshortcuts="/"><div class="st-card" id="log" style="padding:16px;min-height:60px">Last shortcut: none</div><button class="st-btn" data-st-hotkey="n" data-st-hotkey-label="New item" data-st-hotkey-group="Actions" onclick="document.getElementById('log').textContent='Last shortcut: New item'">New item <span class="st-kbd" style="margin-left:8px">N</span></button></div></div><script>Strand.hotkeys.register({keys:"g h",desc:"Go to home",group:"Navigate",run:function(){document.getElementById("log").textContent="Last shortcut: Go home"}});</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

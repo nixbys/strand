@@ -1,0 +1,8 @@
+{
+  "name": "strand-build",
+  "private": true,
+  "description": "Build tooling for Strand (not published)",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

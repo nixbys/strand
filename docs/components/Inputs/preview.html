@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=520 subtitle="Field, validation, text area, live form" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Inputs preview</title></head>
+<body class="st-stage">
+
+<form class="st-col" style="max-width:420px;gap:16px" data-st-validate novalidate id="signup">
+ <div class="st-field"><label class="st-label" for="em">Email address</label>
+  <div class="st-input-wrap"><i data-icon="user"></i><input class="st-input" id="em" type="email" name="email" placeholder="you@example.com" required autocomplete="email"></div>
+  <div class="st-help">We only use this to send your weekly summary.</div></div>
+ <div class="st-field"><label class="st-label" for="pw">Password</label>
+  <div class="st-input-wrap"><i data-icon="lock"></i><input class="st-input" id="pw" type="password" name="pw" placeholder="At least 12 characters" minlength="12" required autocomplete="new-password"></div></div>
+ <div class="st-field"><label class="st-label" for="notes">Notes <span class="st-muted">(optional)</span></label>
+  <textarea class="st-textarea" id="notes" placeholder="What should we know?"></textarea></div>
+ <div class="st-field"><label class="st-label" for="dis">Disabled</label><input class="st-input" id="dis" value="Locked by your admin" disabled></div>
+ <div class="st-row"><button class="st-btn st-btn--solid" type="submit">Create account</button><span class="st-help">Submit empty to see validation.</span></div>
+</form>
+<script>document.getElementById('signup').addEventListener('st:valid',function(){Strand.toast({tone:'success',title:'Account created',text:'Check your inbox to confirm.'});});</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

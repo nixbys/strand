@@ -1,0 +1,23 @@
+<!-- @dsCard group="Feedback" height=520 subtitle="Toast, callout, progress, skeleton, spinner" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Feedback preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:24px;max-width:640px">
+ <div class="st-row"><button class="st-btn" data-st-toast="success|Saved|Your changes are live.">Success toast</button><button class="st-btn" data-st-toast="info|Heads up|A new docs version is available.|Review">Info with action</button><button class="st-btn" data-st-toast="warning|Almost full|You have used 90% of your projects.">Warning</button><button class="st-btn" data-st-toast="danger|Could not save|Check your connection and try again.">Error</button></div>
+ <div class="st-col" style="gap:8px">
+  <div class="st-callout st-callout--info"><i data-icon="info" class="st-ico--20"></i><div><b>New: Version 1.0</b><span>Migration notes and new components.</span></div></div>
+  <div class="st-callout st-callout--success"><i data-icon="check-circle" class="st-ico--20"></i><div><b>All foundations in place</b><span>Layer 1 is complete.</span></div></div>
+  <div class="st-callout st-callout--warning"><i data-icon="alert" class="st-ico--20"></i><div><b>Two components lack documentation</b><span>Add examples before moving to layer 3.</span></div></div>
+  <div class="st-callout st-callout--danger"><i data-icon="alert-circle" class="st-ico--20"></i><div><b>A build failed on main</b><span>Fix the failing test and re-run the pipeline.</span></div></div>
+ </div>
+ <div><div class="st-label-row"><span class="st-label">Progress</span><b id="pv" style="font:500 13px var(--font-mono)">40%</b></div><div class="st-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" id="pr"><span></span></div><div class="st-row" style="margin-top:12px"><button class="st-btn st-btn--sm" id="adv">Advance</button><button class="st-btn st-btn--sm" id="rst">Reset</button><span class="st-spin" aria-label="Loading"></span></div></div>
+ <div class="st-col" style="gap:8px"><span class="st-kicker">Skeleton</span><span class="st-skel" style="width:60%"></span><span class="st-skel" style="width:90%"></span><span class="st-skel" style="width:75%"></span></div>
+</div>
+<script>
+var v=40,pr=document.getElementById('pr');function set(n){v=n;Strand.progress(pr,v);document.getElementById('pv').textContent=v+'%';}set(40);
+document.getElementById('adv').onclick=function(){set(Math.min(100,v+20));if(v===100)Strand.toast({tone:'success',title:'Checks complete',text:'Your score is ready.'});};document.getElementById('rst').onclick=function(){set(0)};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-st-toast]');});
+</script>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>

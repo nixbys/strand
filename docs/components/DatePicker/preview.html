@@ -1,0 +1,13 @@
+<!-- @dsCard group="Forms" height=420 subtitle="Calendar with keyboard navigation, linked input" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DatePicker preview</title></head>
+<body class="st-stage">
+
+<div class="st-row" style="align-items:flex-start;gap:32px">
+ <div class="st-col" style="width:240px;gap:6px"><label class="st-label" for="due">Due date</label>
+  <div class="st-input-wrap"><i data-icon="calendar"></i><input class="st-input" id="due" placeholder="Pick a date" readonly></div>
+  <div class="st-help">Arrow keys move by day and week. PageUp / PageDown change month.</div></div>
+ <div data-st-cal data-st-cal-for="#due"></div>
+</div>
+<script>if(window.Strand)Strand.init();</script>
+</body></html>
