@@ -93,6 +93,9 @@ body { margin: 0; }
 .st-input-wrap { position: relative; display: block; width: 100%; }
 .st-input-wrap > .st-ico { position: absolute; inset-inline-start: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-subtle); pointer-events: none; }
 .st-input-wrap > .st-input { padding-inline-start: 34px; }
+.st-input-wrap > .st-input:first-child { padding-inline-start: 12px; }
+.st-input-wrap > .st-input:not(:last-child) { padding-inline-end: 44px; }
+.st-input-wrap > .st-btn--icon { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; min-height: 0; }
 .st-input-wrap > .st-kbd { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); }
 .st-kbd { display: inline-block; font: 500 11px/16px var(--font-mono); padding: 1px 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-xs); background: var(--surface-sunken); color: var(--ink-muted); }
 

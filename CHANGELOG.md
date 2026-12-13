@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `st-input-wrap` can hold a button at the end of a field, such as the password reveal: the field keeps its full width and the text stops short of the button. The demo login and sign-up pages use it, so the password field now matches the email field's width.
 - Fixed: a table directly inside `.st-panel` painted square corners over the panel's rounded ones. The table's first and last edges now follow the panel's radius. `box-check` fails on any child that paints over a rounded corner.
 - Demo: four tables (CRM contacts, projects, task list, plan comparison) had an empty first column with no checkboxes under it; it is gone. `box-check` also fails on any column that is empty in every row.
 - Fixed: pressing Enter to pick a character in an input method (Japanese, Chinese, Korean keyboards) also added a tag, chose a combobox option, ran a command palette item or added a kanban card. These now wait until composition ends.
