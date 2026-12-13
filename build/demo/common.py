@@ -76,7 +76,7 @@ def nojs_notice(what):
 OTP_FALLBACK=('<noscript><label class="st-label" for="otp-plain">6-digit code</label>'
               '<input class="st-input" id="otp-plain" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></noscript>')
 def _nojs(html):
-    js=''.join(re.findall(r'<script>(.*?)</script>',html,flags=re.S))
+    js=''.join(re.findall(r'<script>(.*?)</script[^>]*>',html,flags=re.S|re.I))
     hosts={i:fn for fn,i in re.findall(r'''Strand\.(\w+)\(document\.getElementById\(["'](\w+)["']\)''',js)}
     hosts.update({i:fn for v,i,fn in re.findall(r'''var (\w+)=document\.getElementById\(["'](\w+)["']\);Strand\.(\w+)\(\1\b''',js)})
     labels={i:NOJS_LABEL[fn] for i,fn in hosts.items() if fn in NOJS_LABEL}
