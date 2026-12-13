@@ -96,12 +96,19 @@
   function svg(name, cls) {
     return '<svg class="st-ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
   }
+  // Content Security Policy: templates write data-st-style, applied here through the CSSOM, so pages can use a
+  // strict style-src without 'unsafe-inline'. New markup is handled by init() and by one MutationObserver.
+  function styleOne(el) { el.style.cssText += ';' + el.getAttribute('data-st-style'); el.removeAttribute('data-st-style'); }
+  function styles(root) {
+    if (root.nodeType === 1 && root.hasAttribute('data-st-style')) styleOne(root);
+    if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll('[data-st-style]'), styleOne);
+  }
   function icons(root) {
     $$('i[data-icon]', root).forEach(function (el) {
       var t = D.createElement('div');
       t.innerHTML = svg(el.getAttribute('data-icon'), el.className);
       var s = t.firstChild;
-      if (el.getAttribute('style')) s.setAttribute('style', el.getAttribute('style'));
+      if (el.style.cssText) s.style.cssText = el.style.cssText;
       el.parentNode.replaceChild(s, el);
     });
   }
@@ -130,7 +137,7 @@
     t.innerHTML = svg(ic, 'st-ico--20') + '<div class="st-toast-body"><b></b><span></span></div>' +
       (o.action ? '<button class="st-btn st-btn--sm" type="button"></button>' : '') +
       '<button class="st-btn st-btn--ghost st-btn--sm st-btn--icon" type="button" aria-label="Dismiss">' + svg('x') + '</button>' +
-      '<div class="st-toast-bar" style="animation-duration:' + ms + 'ms"></div>';
+      '<div class="st-toast-bar" data-st-style="animation-duration:' + ms + 'ms"></div>';
     $('b', t).textContent = o.title || 'Done';
     $('span', t).textContent = o.text || '';
     if (o.action) { var ab = $('.st-btn:not(.st-btn--icon)', t); ab.textContent = o.action; ab.addEventListener('click', function () { if (o.onAction) o.onAction(); close(); }); }
@@ -406,17 +413,17 @@
       o.series.forEach(function (s, i) {
         if (s.off) return; var c = hueOf(s, i);
         var pts = s.values.map(function (v, k) { return x(k) + ',' + y(v); });
-        if (act.length === 1) h += '<polygon class="area" style="fill:' + c + '" points="' + x(0) + ',' + y(0) + ' ' + pts.join(' ') + ' ' + x(n - 1) + ',' + y(0) + '"/>';
-        h += '<polyline class="ser" style="stroke:' + c + '"' + (DASH[i] ? ' stroke-dasharray="' + DASH[i] + '"' : '') + ' points="' + pts.join(' ') + '"/>';
+        if (act.length === 1) h += '<polygon class="area" data-st-style="fill:' + c + '" points="' + x(0) + ',' + y(0) + ' ' + pts.join(' ') + ' ' + x(n - 1) + ',' + y(0) + '"/>';
+        h += '<polyline class="ser" data-st-style="stroke:' + c + '"' + (DASH[i] ? ' stroke-dasharray="' + DASH[i] + '"' : '') + ' points="' + pts.join(' ') + '"/>';
       });
-      h += '<line class="cross" id="cr" y1="' + m.t + '" y2="' + (m.t + ih) + '" style="display:none"/><g id="dots"></g><rect class="hit" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '"/></svg>';
+      h += '<line class="cross" id="cr" y1="' + m.t + '" y2="' + (m.t + ih) + '" data-st-style="display:none"/><g id="dots"></g><rect class="hit" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '"/></svg>';
       host.innerHTML = h;
       var hit = $('.hit', host), cr = $('#cr', host), dots = $('#dots', host), svgEl = $('svg', host);
       function move(ev) {
         var r = svgEl.getBoundingClientRect(), px = (ev.clientX - r.left) * W_ / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1))));
         cr.style.display = ''; cr.setAttribute('x1', x(i)); cr.setAttribute('x2', x(i));
-        dots.innerHTML = act.map(function (s) { var k = o.series.indexOf(s); return '<circle class="dot" r="4" cx="' + x(i) + '" cy="' + y(s.values[i]) + '" style="stroke:' + hueOf(s, k) + '"/>'; }).join('');
-        tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b>' + act.map(function (s) { var k = o.series.indexOf(s); return '<div><i style="background:' + hueOf(s, k) + '"></i>' + esc(s.name) + ': <b style="display:inline">' + s.values[i] + (o.unit || '') + '</b></div>'; }).join('');
+        dots.innerHTML = act.map(function (s) { var k = o.series.indexOf(s); return '<circle class="dot" r="4" cx="' + x(i) + '" cy="' + y(s.values[i]) + '" data-st-style="stroke:' + hueOf(s, k) + '"/>'; }).join('');
+        tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b>' + act.map(function (s) { var k = o.series.indexOf(s); return '<div><i data-st-style="background:' + hueOf(s, k) + '"></i>' + esc(s.name) + ': <b data-st-style="display:inline">' + s.values[i] + (o.unit || '') + '</b></div>'; }).join('');
         var er = el.getBoundingClientRect(); tp.style.left = (ev.clientX - er.left) + 'px'; tp.style.top = (ev.clientY - er.top) + 'px';
       }
       hit.addEventListener('mousemove', move); hit.addEventListener('mouseleave', function () { cr.style.display = 'none'; dots.innerHTML = ''; tp.hidden = true; });
@@ -436,11 +443,11 @@
       o.labels.forEach(function (l, i) {
         var cx = m.l + gw * i + gw / 2, x0 = cx - bw * act.length / 2;
         h += '<text x="' + cx + '" y="' + (H_ - 8) + '" text-anchor="middle">' + esc(l) + '</text>';
-        act.forEach(function (s, k) { var si = o.series.indexOf(s), v = s.values[i], bh = ih * v / max; h += '<path class="bar" data-i="' + i + '" data-s="' + si + '" style="fill:' + hueOf(s, si) + '" d="M' + (x0 + k * bw) + ' ' + (y(0)) + 'v' + (-bh + 4) + 'a4 4 0 0 1 4 -4h' + (bw - 10) + 'a4 4 0 0 1 4 4v' + (bh - 4) + 'z"/>'; });
+        act.forEach(function (s, k) { var si = o.series.indexOf(s), v = s.values[i], bh = ih * v / max; h += '<path class="bar" data-i="' + i + '" data-s="' + si + '" data-st-style="fill:' + hueOf(s, si) + '" d="M' + (x0 + k * bw) + ' ' + (y(0)) + 'v' + (-bh + 4) + 'a4 4 0 0 1 4 -4h' + (bw - 10) + 'a4 4 0 0 1 4 4v' + (bh - 4) + 'z"/>'; });
       });
       host.innerHTML = h + '</svg>';
       $$('.bar', host).forEach(function (b) {
-        b.addEventListener('mousemove', function (ev) { var s = o.series[+b.getAttribute('data-s')], i = +b.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b><i style="background:' + hueOf(s, +b.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b style="display:inline">' + s.values[i] + (o.unit || '') + '</b>'; var er = el.getBoundingClientRect(); tp.style.left = (ev.clientX - er.left) + 'px'; tp.style.top = (ev.clientY - er.top) + 'px'; });
+        b.addEventListener('mousemove', function (ev) { var s = o.series[+b.getAttribute('data-s')], i = +b.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b><i data-st-style="background:' + hueOf(s, +b.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b data-st-style="display:inline">' + s.values[i] + (o.unit || '') + '</b>'; var er = el.getBoundingClientRect(); tp.style.left = (ev.clientX - er.left) + 'px'; tp.style.top = (ev.clientY - er.top) + 'px'; });
         b.addEventListener('mouseleave', function () { tp.hidden = true; });
       });
     }
@@ -455,10 +462,10 @@
       var h = '<svg viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="' + esc(o.title || 'Radar chart') + ': ' + o.series.map(function (s) { return s.name + ' - ' + o.axes.map(function (a, i) { return a + ' ' + s.values[i]; }).join(', '); }).join('; ') + '">';
       for (var r = 1; r <= 5; r++) h += '<polygon class="ring" points="' + o.axes.map(function (a, i) { return pt(i, max * r / 5).join(','); }).join(' ') + '"/>';
       o.axes.forEach(function (a, i) { var p = pt(i, max), q = pt(i, max * 1.2); h += '<line class="spoke" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/><text x="' + q[0] + '" y="' + (q[1] + 4) + '" text-anchor="' + (Math.abs(q[0] - cx) < 8 ? 'middle' : q[0] > cx ? 'start' : 'end') + '">' + esc(a) + '</text>'; });
-      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); h += '<polygon class="poly" style="stroke:' + c + ';fill:' + c + '" points="' + s.values.map(function (v, i) { return pt(i, v).join(','); }).join(' ') + '"/>'; });
-      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); s.values.forEach(function (v, i) { var p = pt(i, v); h += '<circle class="vtx" tabindex="0" r="4" cx="' + p[0] + '" cy="' + p[1] + '" style="stroke:' + c + '" data-s="' + k + '" data-i="' + i + '" aria-label="' + esc(s.name + ', ' + o.axes[i] + ': ' + v) + '"/>'; }); });
+      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); h += '<polygon class="poly" data-st-style="stroke:' + c + ';fill:' + c + '" points="' + s.values.map(function (v, i) { return pt(i, v).join(','); }).join(' ') + '"/>'; });
+      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); s.values.forEach(function (v, i) { var p = pt(i, v); h += '<circle class="vtx" tabindex="0" r="4" cx="' + p[0] + '" cy="' + p[1] + '" data-st-style="stroke:' + c + '" data-s="' + k + '" data-i="' + i + '" aria-label="' + esc(s.name + ', ' + o.axes[i] + ': ' + v) + '"/>'; }); });
       host.innerHTML = h + '</svg>';
-      function show(v, ev) { var s = o.series[+v.getAttribute('data-s')], i = +v.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.axes[i]) + '</b><i style="background:' + hueOf(s, +v.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b style="display:inline">' + s.values[i] + '</b>'; var er = el.getBoundingClientRect(), vr = v.getBoundingClientRect(); tp.style.left = ((ev && ev.clientX ? ev.clientX : vr.left + 4) - er.left) + 'px'; tp.style.top = ((ev && ev.clientY ? ev.clientY : vr.top + 4) - er.top) + 'px'; emit(el, 'st:axis', { axis: o.axes[i], value: s.values[i], series: s.name }); }
+      function show(v, ev) { var s = o.series[+v.getAttribute('data-s')], i = +v.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.axes[i]) + '</b><i data-st-style="background:' + hueOf(s, +v.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b data-st-style="display:inline">' + s.values[i] + '</b>'; var er = el.getBoundingClientRect(), vr = v.getBoundingClientRect(); tp.style.left = ((ev && ev.clientX ? ev.clientX : vr.left + 4) - er.left) + 'px'; tp.style.top = ((ev && ev.clientY ? ev.clientY : vr.top + 4) - er.top) + 'px'; emit(el, 'st:axis', { axis: o.axes[i], value: s.values[i], series: s.name }); }
       $$('.vtx', host).forEach(function (v) { v.addEventListener('mousemove', function (ev) { show(v, ev); }); v.addEventListener('focus', function () { show(v); }); v.addEventListener('mouseleave', function () { tp.hidden = true; }); v.addEventListener('blur', function () { tp.hidden = true; }); });
     }
     legend(el, o, draw); draw();
@@ -495,7 +502,7 @@
 
   function init(root) {
     root = root || D;
-    icons(root); initCombos(root); initCals(root); initTables(root); initCmd(root);
+    styles(root); icons(root); initCombos(root); initCals(root); initTables(root); initCmd(root);
     $$('input.st-slider', root).forEach(fillSlider);
   }
 
@@ -544,7 +551,8 @@
   }
   function closeMegas() { $$('.st-mega').forEach(function (m) { m.hidden = true; }); $$('[data-st-mega]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
 
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
+  function watchStyles() { if (W.MutationObserver && !D.__stStyles) { D.__stStyles = true; new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) styles(n); }); }); }).observe(D.documentElement, { childList: true, subtree: true }); } }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); watchStyles(); }); else { init(); watchStyles(); }
 
   W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: line, bar: bar, radar: radar, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();
@@ -618,7 +626,7 @@
         e.preventDefault(); var i = $('input', f); var txt = i.value.trim(); if (!txt) return;
         var post = f.closest('.st-post'); var th = $('[data-st-thread]', post);
         var d = D.createElement('div'); d.className = 'st-comment st-enter';
-        d.innerHTML = '<span class="st-avatar st-avatar--sm" style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
+        d.innerHTML = '<span class="st-avatar st-avatar--sm" data-st-style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
         th.appendChild(d); i.value = '';
         var cc = $('[data-st-ccount]', post); if (cc) cc.textContent = (parseInt(cc.textContent, 10) || 0) + 1;
         emit(post, 'st:comment', { text: txt });

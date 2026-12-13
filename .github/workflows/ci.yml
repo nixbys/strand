@@ -54,6 +54,8 @@ jobs:
         run: python tests/cls-check.py demo
       - name: Display preferences (contrast themes, more contrast, reduced transparency, print)
         run: python tests/modes-check.py demo
+      - name: Strict Content Security Policy
+        run: python tests/csp-check.py demo
       - name: Motion
         run: |
           python tests/motion-check.py

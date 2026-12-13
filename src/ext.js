@@ -68,7 +68,7 @@
         e.preventDefault(); var i = $('input', f); var txt = i.value.trim(); if (!txt) return;
         var post = f.closest('.st-post'); var th = $('[data-st-thread]', post);
         var d = D.createElement('div'); d.className = 'st-comment st-enter';
-        d.innerHTML = '<span class="st-avatar st-avatar--sm" style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
+        d.innerHTML = '<span class="st-avatar st-avatar--sm" data-st-style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
         th.appendChild(d); i.value = '';
         var cc = $('[data-st-ccount]', post); if (cc) cc.textContent = (parseInt(cc.textContent, 10) || 0) + 1;
         emit(post, 'st:comment', { text: txt });

@@ -89,6 +89,19 @@ constructor(private host: ElementRef<HTMLElement>) {}
 ngAfterViewInit() { (window as any).Strand.init(this.host.nativeElement); }
 ```
 
+## Content Security Policy
+
+Strand works under a strict policy, with no `'unsafe-inline'` for styles or scripts and no `eval`:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+```
+
+- Strand never writes `style="..."` into HTML. Its templates use `data-st-style="..."`, which it applies through `element.style` (allowed by CSP). You can use the same attribute in your own markup.
+- The theme module uses a constructed stylesheet, not an injected `<style>` element.
+- Your own inline `<script>` (such as the theme line in `templates/starter.html`) needs a hash or nonce, or move it to a file.
+- `tests/csp-check.py` serves every demo page under this policy and fails on any violation.
+
 ## Something not working?
 
 Open an [issue](https://github.com/nixbys/strand/issues) with the framework, its version and a small example.

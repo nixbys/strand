@@ -96,12 +96,19 @@
   function svg(name, cls) {
     return '<svg class="st-ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
   }
+  // Content Security Policy: templates write data-st-style, applied here through the CSSOM, so pages can use a
+  // strict style-src without 'unsafe-inline'. New markup is handled by init() and by one MutationObserver.
+  function styleOne(el) { el.style.cssText += ';' + el.getAttribute('data-st-style'); el.removeAttribute('data-st-style'); }
+  function styles(root) {
+    if (root.nodeType === 1 && root.hasAttribute('data-st-style')) styleOne(root);
+    if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll('[data-st-style]'), styleOne);
+  }
   function icons(root) {
     $$('i[data-icon]', root).forEach(function (el) {
       var t = D.createElement('div');
       t.innerHTML = svg(el.getAttribute('data-icon'), el.className);
       var s = t.firstChild;
-      if (el.getAttribute('style')) s.setAttribute('style', el.getAttribute('style'));
+      if (el.style.cssText) s.style.cssText = el.style.cssText;
       el.parentNode.replaceChild(s, el);
     });
   }
@@ -130,7 +137,7 @@
     t.innerHTML = svg(ic, 'st-ico--20') + '<div class="st-toast-body"><b></b><span></span></div>' +
       (o.action ? '<button class="st-btn st-btn--sm" type="button"></button>' : '') +
       '<button class="st-btn st-btn--ghost st-btn--sm st-btn--icon" type="button" aria-label="Dismiss">' + svg('x') + '</button>' +
-      '<div class="st-toast-bar" style="animation-duration:' + ms + 'ms"></div>';
+      '<div class="st-toast-bar" data-st-style="animation-duration:' + ms + 'ms"></div>';
     $('b', t).textContent = o.title || 'Done';
     $('span', t).textContent = o.text || '';
     if (o.action) { var ab = $('.st-btn:not(.st-btn--icon)', t); ab.textContent = o.action; ab.addEventListener('click', function () { if (o.onAction) o.onAction(); close(); }); }
@@ -406,17 +413,17 @@
       o.series.forEach(function (s, i) {
         if (s.off) return; var c = hueOf(s, i);
         var pts = s.values.map(function (v, k) { return x(k) + ',' + y(v); });
-        if (act.length === 1) h += '<polygon class="area" style="fill:' + c + '" points="' + x(0) + ',' + y(0) + ' ' + pts.join(' ') + ' ' + x(n - 1) + ',' + y(0) + '"/>';
-        h += '<polyline class="ser" style="stroke:' + c + '"' + (DASH[i] ? ' stroke-dasharray="' + DASH[i] + '"' : '') + ' points="' + pts.join(' ') + '"/>';
+        if (act.length === 1) h += '<polygon class="area" data-st-style="fill:' + c + '" points="' + x(0) + ',' + y(0) + ' ' + pts.join(' ') + ' ' + x(n - 1) + ',' + y(0) + '"/>';
+        h += '<polyline class="ser" data-st-style="stroke:' + c + '"' + (DASH[i] ? ' stroke-dasharray="' + DASH[i] + '"' : '') + ' points="' + pts.join(' ') + '"/>';
       });
-      h += '<line class="cross" id="cr" y1="' + m.t + '" y2="' + (m.t + ih) + '" style="display:none"/><g id="dots"></g><rect class="hit" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '"/></svg>';
+      h += '<line class="cross" id="cr" y1="' + m.t + '" y2="' + (m.t + ih) + '" data-st-style="display:none"/><g id="dots"></g><rect class="hit" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '"/></svg>';
       host.innerHTML = h;
       var hit = $('.hit', host), cr = $('#cr', host), dots = $('#dots', host), svgEl = $('svg', host);
       function move(ev) {
         var r = svgEl.getBoundingClientRect(), px = (ev.clientX - r.left) * W_ / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1))));
         cr.style.display = ''; cr.setAttribute('x1', x(i)); cr.setAttribute('x2', x(i));
-        dots.innerHTML = act.map(function (s) { var k = o.series.indexOf(s); return '<circle class="dot" r="4" cx="' + x(i) + '" cy="' + y(s.values[i]) + '" style="stroke:' + hueOf(s, k) + '"/>'; }).join('');
-        tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b>' + act.map(function (s) { var k = o.series.indexOf(s); return '<div><i style="background:' + hueOf(s, k) + '"></i>' + esc(s.name) + ': <b style="display:inline">' + s.values[i] + (o.unit || '') + '</b></div>'; }).join('');
+        dots.innerHTML = act.map(function (s) { var k = o.series.indexOf(s); return '<circle class="dot" r="4" cx="' + x(i) + '" cy="' + y(s.values[i]) + '" data-st-style="stroke:' + hueOf(s, k) + '"/>'; }).join('');
+        tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b>' + act.map(function (s) { var k = o.series.indexOf(s); return '<div><i data-st-style="background:' + hueOf(s, k) + '"></i>' + esc(s.name) + ': <b data-st-style="display:inline">' + s.values[i] + (o.unit || '') + '</b></div>'; }).join('');
         var er = el.getBoundingClientRect(); tp.style.left = (ev.clientX - er.left) + 'px'; tp.style.top = (ev.clientY - er.top) + 'px';
       }
       hit.addEventListener('mousemove', move); hit.addEventListener('mouseleave', function () { cr.style.display = 'none'; dots.innerHTML = ''; tp.hidden = true; });
@@ -436,11 +443,11 @@
       o.labels.forEach(function (l, i) {
         var cx = m.l + gw * i + gw / 2, x0 = cx - bw * act.length / 2;
         h += '<text x="' + cx + '" y="' + (H_ - 8) + '" text-anchor="middle">' + esc(l) + '</text>';
-        act.forEach(function (s, k) { var si = o.series.indexOf(s), v = s.values[i], bh = ih * v / max; h += '<path class="bar" data-i="' + i + '" data-s="' + si + '" style="fill:' + hueOf(s, si) + '" d="M' + (x0 + k * bw) + ' ' + (y(0)) + 'v' + (-bh + 4) + 'a4 4 0 0 1 4 -4h' + (bw - 10) + 'a4 4 0 0 1 4 4v' + (bh - 4) + 'z"/>'; });
+        act.forEach(function (s, k) { var si = o.series.indexOf(s), v = s.values[i], bh = ih * v / max; h += '<path class="bar" data-i="' + i + '" data-s="' + si + '" data-st-style="fill:' + hueOf(s, si) + '" d="M' + (x0 + k * bw) + ' ' + (y(0)) + 'v' + (-bh + 4) + 'a4 4 0 0 1 4 -4h' + (bw - 10) + 'a4 4 0 0 1 4 4v' + (bh - 4) + 'z"/>'; });
       });
       host.innerHTML = h + '</svg>';
       $$('.bar', host).forEach(function (b) {
-        b.addEventListener('mousemove', function (ev) { var s = o.series[+b.getAttribute('data-s')], i = +b.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b><i style="background:' + hueOf(s, +b.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b style="display:inline">' + s.values[i] + (o.unit || '') + '</b>'; var er = el.getBoundingClientRect(); tp.style.left = (ev.clientX - er.left) + 'px'; tp.style.top = (ev.clientY - er.top) + 'px'; });
+        b.addEventListener('mousemove', function (ev) { var s = o.series[+b.getAttribute('data-s')], i = +b.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.labels[i]) + '</b><i data-st-style="background:' + hueOf(s, +b.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b data-st-style="display:inline">' + s.values[i] + (o.unit || '') + '</b>'; var er = el.getBoundingClientRect(); tp.style.left = (ev.clientX - er.left) + 'px'; tp.style.top = (ev.clientY - er.top) + 'px'; });
         b.addEventListener('mouseleave', function () { tp.hidden = true; });
       });
     }
@@ -455,10 +462,10 @@
       var h = '<svg viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="' + esc(o.title || 'Radar chart') + ': ' + o.series.map(function (s) { return s.name + ' - ' + o.axes.map(function (a, i) { return a + ' ' + s.values[i]; }).join(', '); }).join('; ') + '">';
       for (var r = 1; r <= 5; r++) h += '<polygon class="ring" points="' + o.axes.map(function (a, i) { return pt(i, max * r / 5).join(','); }).join(' ') + '"/>';
       o.axes.forEach(function (a, i) { var p = pt(i, max), q = pt(i, max * 1.2); h += '<line class="spoke" x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '"/><text x="' + q[0] + '" y="' + (q[1] + 4) + '" text-anchor="' + (Math.abs(q[0] - cx) < 8 ? 'middle' : q[0] > cx ? 'start' : 'end') + '">' + esc(a) + '</text>'; });
-      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); h += '<polygon class="poly" style="stroke:' + c + ';fill:' + c + '" points="' + s.values.map(function (v, i) { return pt(i, v).join(','); }).join(' ') + '"/>'; });
-      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); s.values.forEach(function (v, i) { var p = pt(i, v); h += '<circle class="vtx" tabindex="0" r="4" cx="' + p[0] + '" cy="' + p[1] + '" style="stroke:' + c + '" data-s="' + k + '" data-i="' + i + '" aria-label="' + esc(s.name + ', ' + o.axes[i] + ': ' + v) + '"/>'; }); });
+      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); h += '<polygon class="poly" data-st-style="stroke:' + c + ';fill:' + c + '" points="' + s.values.map(function (v, i) { return pt(i, v).join(','); }).join(' ') + '"/>'; });
+      o.series.forEach(function (s, k) { if (s.off) return; var c = hueOf(s, k); s.values.forEach(function (v, i) { var p = pt(i, v); h += '<circle class="vtx" tabindex="0" r="4" cx="' + p[0] + '" cy="' + p[1] + '" data-st-style="stroke:' + c + '" data-s="' + k + '" data-i="' + i + '" aria-label="' + esc(s.name + ', ' + o.axes[i] + ': ' + v) + '"/>'; }); });
       host.innerHTML = h + '</svg>';
-      function show(v, ev) { var s = o.series[+v.getAttribute('data-s')], i = +v.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.axes[i]) + '</b><i style="background:' + hueOf(s, +v.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b style="display:inline">' + s.values[i] + '</b>'; var er = el.getBoundingClientRect(), vr = v.getBoundingClientRect(); tp.style.left = ((ev && ev.clientX ? ev.clientX : vr.left + 4) - er.left) + 'px'; tp.style.top = ((ev && ev.clientY ? ev.clientY : vr.top + 4) - er.top) + 'px'; emit(el, 'st:axis', { axis: o.axes[i], value: s.values[i], series: s.name }); }
+      function show(v, ev) { var s = o.series[+v.getAttribute('data-s')], i = +v.getAttribute('data-i'); tp.hidden = false; tp.innerHTML = '<b>' + esc(o.axes[i]) + '</b><i data-st-style="background:' + hueOf(s, +v.getAttribute('data-s')) + '"></i>' + esc(s.name) + ': <b data-st-style="display:inline">' + s.values[i] + '</b>'; var er = el.getBoundingClientRect(), vr = v.getBoundingClientRect(); tp.style.left = ((ev && ev.clientX ? ev.clientX : vr.left + 4) - er.left) + 'px'; tp.style.top = ((ev && ev.clientY ? ev.clientY : vr.top + 4) - er.top) + 'px'; emit(el, 'st:axis', { axis: o.axes[i], value: s.values[i], series: s.name }); }
       $$('.vtx', host).forEach(function (v) { v.addEventListener('mousemove', function (ev) { show(v, ev); }); v.addEventListener('focus', function () { show(v); }); v.addEventListener('mouseleave', function () { tp.hidden = true; }); v.addEventListener('blur', function () { tp.hidden = true; }); });
     }
     legend(el, o, draw); draw();
@@ -495,7 +502,7 @@
 
   function init(root) {
     root = root || D;
-    icons(root); initCombos(root); initCals(root); initTables(root); initCmd(root);
+    styles(root); icons(root); initCombos(root); initCals(root); initTables(root); initCmd(root);
     $$('input.st-slider', root).forEach(fillSlider);
   }
 
@@ -544,7 +551,8 @@
   }
   function closeMegas() { $$('.st-mega').forEach(function (m) { m.hidden = true; }); $$('[data-st-mega]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
 
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
+  function watchStyles() { if (W.MutationObserver && !D.__stStyles) { D.__stStyles = true; new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) styles(n); }); }); }).observe(D.documentElement, { childList: true, subtree: true }); } }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); watchStyles(); }); else { init(); watchStyles(); }
 
   W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: line, bar: bar, radar: radar, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();
@@ -618,7 +626,7 @@
         e.preventDefault(); var i = $('input', f); var txt = i.value.trim(); if (!txt) return;
         var post = f.closest('.st-post'); var th = $('[data-st-thread]', post);
         var d = D.createElement('div'); d.className = 'st-comment st-enter';
-        d.innerHTML = '<span class="st-avatar st-avatar--sm" style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
+        d.innerHTML = '<span class="st-avatar st-avatar--sm" data-st-style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
         th.appendChild(d); i.value = '';
         var cc = $('[data-st-ccount]', post); if (cc) cc.textContent = (parseInt(cc.textContent, 10) || 0) + 1;
         emit(post, 'st:comment', { text: txt });
@@ -776,7 +784,7 @@
       if (moved) { e.preventDefault(); card.focus(); counts(host); var nc = card.closest('.st-kcol'); emit(host, 'st:move', { id: card.dataset.id, from: col.dataset.col, to: nc.dataset.col, index: $$('.st-kcard', nc).indexOf(card) }); var live = $('.st-sr[data-kl]', host.parentNode) || host.parentNode.appendChild(Object.assign(D.createElement('div'), { className: 'st-sr' })); live.setAttribute('data-kl', ''); live.setAttribute('aria-live', 'polite'); live.textContent = 'Moved to ' + (($('.st-kcol-head', nc) || {}).textContent || '').replace(/\d+$/, '').trim(); }
     });
     host.addEventListener('click', function (e) {
-      var b = e.target.closest('.st-kadd'); if (b) { var col = b.closest('.st-kcol'); var f = D.createElement('form'); f.className = 'st-kform'; f.innerHTML = '<textarea class="st-textarea" rows="2" placeholder="Card title" aria-label="Card title"></textarea><div class="st-row" style="gap:6px"><button class="st-btn st-btn--primary st-btn--sm">Add</button><button type="button" class="st-btn st-btn--ghost st-btn--sm" data-cancel>Cancel</button></div>'; b.replaceWith(f); $('textarea', f).focus(); f.__b = b; return; }
+      var b = e.target.closest('.st-kadd'); if (b) { var col = b.closest('.st-kcol'); var f = D.createElement('form'); f.className = 'st-kform'; f.innerHTML = '<textarea class="st-textarea" rows="2" placeholder="Card title" aria-label="Card title"></textarea><div class="st-row" data-st-style="gap:6px"><button class="st-btn st-btn--primary st-btn--sm">Add</button><button type="button" class="st-btn st-btn--ghost st-btn--sm" data-cancel>Cancel</button></div>'; b.replaceWith(f); $('textarea', f).focus(); f.__b = b; return; }
       var c = e.target.closest('[data-cancel]'); if (c) { var f2 = c.closest('form'); f2.replaceWith(f2.__b); }
     });
     host.addEventListener('submit', function (e) {
@@ -812,7 +820,7 @@
     opt = opt || {}; var cur = opt.date ? pd(opt.date) : new Date(), view = opt.view || 'month', evs = (opt.events || []).slice(), today = iso(new Date());
     function week0(d) { var x = new Date(d); x.setDate(x.getDate() - x.getDay()); return x; }
     function evOn(day) { return evs.filter(function (e) { return e.date === day; }).sort(function (a, b) { return mins(a.start) - mins(b.start); }); }
-    function chip(e) { return '<button class="st-ev" data-ev="' + esc(e.id) + '" style="--c:' + HUE[(e.color || 1) - 1] + '" title="' + esc(e.title) + (e.start ? ' ' + e.start : '') + '">' + (e.start ? '<b style="font-weight:600">' + e.start + '</b> ' : '') + esc(e.title) + '</button>'; }
+    function chip(e) { return '<button class="st-ev" data-ev="' + esc(e.id) + '" data-st-style="--c:' + HUE[(e.color || 1) - 1] + '" title="' + esc(e.title) + (e.start ? ' ' + e.start : '') + '">' + (e.start ? '<b data-st-style="font-weight:600">' + e.start + '</b> ' : '') + esc(e.title) + '</button>'; }
     function draw() {
       var title, body = '';
       if (view === 'month') {
@@ -823,13 +831,13 @@
       } else if (view === 'week') {
         var w = week0(cur), e2 = new Date(w); e2.setDate(w.getDate() + 6); title = MON[w.getMonth()].slice(0, 3) + ' ' + w.getDate() + ' - ' + MON[e2.getMonth()].slice(0, 3) + ' ' + e2.getDate() + ', ' + e2.getFullYear();
         body = '<div class="st-fcal-week"><div class="st-fcal-dow"></div>';
-        for (var j = 0; j < 7; j++) { var dd = new Date(w); dd.setDate(w.getDate() + j); body += '<div class="st-fcal-dow" style="text-align:center">' + DOW[j] + ' ' + dd.getDate() + '</div>'; }
+        for (var j = 0; j < 7; j++) { var dd = new Date(w); dd.setDate(w.getDate() + j); body += '<div class="st-fcal-dow" data-st-style="text-align:center">' + DOW[j] + ' ' + dd.getDate() + '</div>'; }
         body += '<div class="st-fcal-hours">' + Array.apply(null, Array(14)).map(function (_, h) { return '<div>' + ('0' + (h + 7)).slice(-2) + ':00</div>'; }).join('') + '</div>';
-        for (var c = 0; c < 7; c++) { var dc = new Date(w); dc.setDate(w.getDate() + c); var kc = iso(dc); body += '<div class="st-fcal-col" data-d="' + kc + '" data-today="' + (kc === today) + '" style="height:672px">' + evOn(kc).filter(function (e) { return e.start; }).map(function (e) { var top = (mins(e.start) - 420) / 60 * 48, h = Math.max(22, (mins(e.end || e.start) - mins(e.start)) / 60 * 48 - 2); return '<button class="st-ev" data-ev="' + esc(e.id) + '" style="--c:' + HUE[(e.color || 1) - 1] + ';top:' + top + 'px;height:' + h + 'px"><b>' + e.start + '</b> ' + esc(e.title) + '</button>'; }).join('') + '</div>'; }
+        for (var c = 0; c < 7; c++) { var dc = new Date(w); dc.setDate(w.getDate() + c); var kc = iso(dc); body += '<div class="st-fcal-col" data-d="' + kc + '" data-today="' + (kc === today) + '" data-st-style="height:672px">' + evOn(kc).filter(function (e) { return e.start; }).map(function (e) { var top = (mins(e.start) - 420) / 60 * 48, h = Math.max(22, (mins(e.end || e.start) - mins(e.start)) / 60 * 48 - 2); return '<button class="st-ev" data-ev="' + esc(e.id) + '" data-st-style="--c:' + HUE[(e.color || 1) - 1] + ';top:' + top + 'px;height:' + h + 'px"><b>' + e.start + '</b> ' + esc(e.title) + '</button>'; }).join('') + '</div>'; }
         body += '</div>';
       } else {
         title = 'Agenda'; var days = {}; evs.filter(function (e) { return e.date >= iso(cur); }).sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; }).forEach(function (e) { (days[e.date] = days[e.date] || []).push(e); });
-        var ks = Object.keys(days).slice(0, 14); body = '<div class="st-agenda">' + (ks.length ? ks.map(function (k) { var d = pd(k); return '<div class="st-agenda-day"><b>' + DOW[d.getDay()] + ', ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + '<small>' + (k === today ? 'Today' : '') + '</small></b><div>' + days[k].map(function (e) { return '<button class="st-agenda-item" data-ev="' + esc(e.id) + '" style="--c:' + HUE[(e.color || 1) - 1] + '"><b style="font-weight:500">' + esc(e.title) + '</b><small>' + (e.start ? e.start + (e.end ? ' - ' + e.end : '') : 'All day') + '</small></button>'; }).join('') + '</div></div>'; }).join('') : '<div class="st-empty"><h3>Nothing scheduled</h3><p style="margin:0">Add an event to get started.</p></div>') + '</div>';
+        var ks = Object.keys(days).slice(0, 14); body = '<div class="st-agenda">' + (ks.length ? ks.map(function (k) { var d = pd(k); return '<div class="st-agenda-day"><b>' + DOW[d.getDay()] + ', ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + '<small>' + (k === today ? 'Today' : '') + '</small></b><div>' + days[k].map(function (e) { return '<button class="st-agenda-item" data-ev="' + esc(e.id) + '" data-st-style="--c:' + HUE[(e.color || 1) - 1] + '"><b data-st-style="font-weight:500">' + esc(e.title) + '</b><small>' + (e.start ? e.start + (e.end ? ' - ' + e.end : '') : 'All day') + '</small></button>'; }).join('') + '</div></div>'; }).join('') : '<div class="st-empty"><h3>Nothing scheduled</h3><p data-st-style="margin:0">Add an event to get started.</p></div>') + '</div>';
       }
       host.className = 'st-fcal'; host.innerHTML = '<div class="st-fcal-bar"><button class="st-btn st-btn--icon st-btn--sm" data-nav="-1" aria-label="Previous">' + ic('chevron-left') + '</button><button class="st-btn st-btn--icon st-btn--sm" data-nav="1" aria-label="Next">' + ic('chevron-right') + '</button><button class="st-btn st-btn--sm" data-nav="0">Today</button><h2 class="st-fcal-title" aria-live="polite">' + title + '</h2><span class="st-spacer"></span><div class="st-seg" role="group" aria-label="View">' + ['month', 'week', 'agenda'].map(function (v) { return '<button data-view="' + v + '" aria-pressed="' + (v === view) + '">' + v[0].toUpperCase() + v.slice(1) + '</button>'; }).join('') + '</div></div>' + body;
     }
@@ -865,7 +873,7 @@
   /* ---------- messenger ---------- */
   function messenger(host, data) {
     var me = data.me || 'Me', chans = data.channels, cur = null; host.classList.add('st-msgr');
-    function av(n, h) { return '<span class="st-avatar st-avatar--sm" style="background:var(--hue-' + (h || 1) + ');color:var(--canvas)">' + esc(n.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)) + '</span>'; }
+    function av(n, h) { return '<span class="st-avatar st-avatar--sm" data-st-style="background:var(--hue-' + (h || 1) + ');color:var(--canvas)">' + esc(n.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)) + '</span>'; }
     function list() {
       function row(c) { return '<button class="st-chan" data-ch="' + c.id + '" aria-current="' + (cur && cur.id === c.id) + '" data-unread="' + (c.unread > 0) + '">' + (c.kind === 'dm' ? av(c.name, c.hue) : '<span class="st-chan-hash">#</span>') + '<span class="st-clip">' + esc(c.name) + '</span>' + (c.unread ? '<span class="st-badge st-badge--accent">' + c.unread + '</span>' : '') + '</button>'; }
       return '<h4 aria-level="2">Channels</h4>' + chans.filter(function (c) { return c.kind !== 'dm'; }).map(row).join('') + '<h4 aria-level="2">Direct messages</h4>' + chans.filter(function (c) { return c.kind === 'dm'; }).map(row).join('');
@@ -875,11 +883,11 @@
       cur.msgs.forEach(function (m, i) {
         if (m.day && m.day !== last) { h += '<div class="st-day">' + esc(m.day) + '</div>'; last = m.day; }
         var rx = Object.keys(m.rx || {}).map(function (k) { return '<button data-rx="' + i + ':' + k + '" aria-pressed="' + !!(m.mine && m.mine[k]) + '" aria-label="' + k + ' ' + m.rx[k] + '">' + ic(k) + m.rx[k] + '</button>'; }).join('');
-        h += '<div class="st-m">' + av(m.who, m.hue) + '<div class="st-m-body"><div class="st-m-top"><b>' + esc(m.who) + '</b><small>' + esc(m.t) + '</small></div><p class="st-m-text">' + esc(m.text) + '</p><div class="st-m-rx">' + rx + '<button data-rx="' + i + ':thumb-up" aria-label="Add reaction" style="' + (rx ? '' : 'opacity:.6') + '">' + ic('plus') + '</button></div></div></div>';
+        h += '<div class="st-m">' + av(m.who, m.hue) + '<div class="st-m-body"><div class="st-m-top"><b>' + esc(m.who) + '</b><small>' + esc(m.t) + '</small></div><p class="st-m-text">' + esc(m.text) + '</p><div class="st-m-rx">' + rx + '<button data-rx="' + i + ':thumb-up" aria-label="Add reaction" data-st-style="' + (rx ? '' : 'opacity:.6') + '">' + ic('plus') + '</button></div></div></div>';
       }); return h;
     }
     function draw() {
-      var info = '<div class="st-stack" style="--gap:12px"><b>About</b><p class="st-muted" style="margin:0">' + esc(cur.topic || '') + '</p></div><div class="st-stack" style="--gap:8px"><b>Members</b>' + (cur.members || []).map(function (m) { return '<div class="st-cluster" style="flex-wrap:nowrap;--gap:8px">' + av(m[0], m[1]) + '<span>' + esc(m[0]) + '</span></div>'; }).join('') + '</div>';
+      var info = '<div class="st-stack" data-st-style="--gap:12px"><b>About</b><p class="st-muted" data-st-style="margin:0">' + esc(cur.topic || '') + '</p></div><div class="st-stack" data-st-style="--gap:8px"><b>Members</b>' + (cur.members || []).map(function (m) { return '<div class="st-cluster" data-st-style="flex-wrap:nowrap;--gap:8px">' + av(m[0], m[1]) + '<span>' + esc(m[0]) + '</span></div>'; }).join('') + '</div>';
       host.innerHTML = '<aside class="st-msgr-list" aria-label="Conversations">' + list() + '</aside><section class="st-msgr-main"><header class="st-msgr-head"><button class="st-btn st-btn--icon st-btn--ghost st-btn--sm st-msgr-back" data-back aria-label="Back to conversations">' + ic('chevron-left') + '</button><b>' + (cur.kind === 'dm' ? '' : '# ') + esc(cur.name) + '</b><small class="st-clip">' + esc(cur.topic || '') + '</small></header><div class="st-msgr-log" role="log" aria-live="polite">' + msgs() + '</div><div class="st-typing" aria-live="polite"></div><form class="st-msgr-form"><input placeholder="Message ' + (cur.kind === 'dm' ? esc(cur.name) : '#' + esc(cur.name)) + '" aria-label="Message"><button class="st-btn st-btn--primary st-btn--icon" aria-label="Send">' + ic('send') + '</button></form></section><aside class="st-msgr-info" aria-label="Details">' + info + '</aside>';
       var lg = $('.st-msgr-log', host); lg.scrollTop = lg.scrollHeight;
     }
@@ -921,10 +929,10 @@
     function vis() { return msgs.filter(function (m) { return m.folder === folder; }); }
     function draw() {
       var fs = data.folders.map(function (f) { var n = msgs.filter(function (m) { return m.folder === f.id && m.unread; }).length; return '<button class="st-side-item" data-f="' + f.id + '" aria-current="' + (f.id === folder ? 'page' : 'false') + '">' + ic(f.icon) + '<span class="st-side-label">' + f.name + '</span>' + (n ? '<span class="st-badge st-badge--accent">' + n + '</span>' : '') + '</button>'; }).join('');
-      var items = vis().map(function (m) { return '<div class="st-mail-item" role="listitem" tabindex="0" data-m="' + m.id + '" data-unread="' + !!m.unread + '" aria-current="' + (sel === m.id) + '"><span class="st-star" role="button" aria-label="Star" tabindex="0" data-star="' + m.id + '" aria-pressed="' + !!m.star + '">' + ic('star') + '</span><span><span class="st-mail-top"><b class="st-clip">' + esc(m.from) + '</b><small>' + esc(m.time) + '</small></span><span class="st-mail-sub st-clip" style="display:block">' + esc(m.subject) + '</span><span class="st-mail-snip st-clip" style="display:block">' + esc(m.body[0]) + '</span></span></div>'; }).join('') || '<div class="st-empty"><h3 aria-level="2">Nothing in ' + folder + '</h3><p style="margin:0">You are all caught up.</p></div>';
+      var items = vis().map(function (m) { return '<div class="st-mail-item" role="listitem" tabindex="0" data-m="' + m.id + '" data-unread="' + !!m.unread + '" aria-current="' + (sel === m.id) + '"><span class="st-star" role="button" aria-label="Star" tabindex="0" data-star="' + m.id + '" aria-pressed="' + !!m.star + '">' + ic('star') + '</span><span><span class="st-mail-top"><b class="st-clip">' + esc(m.from) + '</b><small>' + esc(m.time) + '</small></span><span class="st-mail-sub st-clip" data-st-style="display:block">' + esc(m.subject) + '</span><span class="st-mail-snip st-clip" data-st-style="display:block">' + esc(m.body[0]) + '</span></span></div>'; }).join('') || '<div class="st-empty"><h3 aria-level="2">Nothing in ' + folder + '</h3><p data-st-style="margin:0">You are all caught up.</p></div>';
       var m = msgs.filter(function (x) { return x.id === sel; })[0], read;
-      if (m) read = '<div class="st-mail-bar"><button class="st-btn st-btn--sm st-btn--ghost st-msgr-back" data-back style="display:none">' + ic('chevron-left') + 'Back</button><button class="st-btn st-btn--sm" data-act="reply">' + ic('send') + 'Reply</button><button class="st-btn st-btn--sm" data-act="archive">Archive</button><button class="st-btn st-btn--sm st-btn--danger" data-act="trash">' + ic('trash') + 'Delete</button></div><article class="st-mail-msg"><h2>' + esc(m.subject) + '</h2><div class="st-cluster" style="flex-wrap:nowrap"><span class="st-avatar" style="background:var(--hue-' + (m.hue || 1) + ');color:var(--canvas)">' + esc(m.from.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)) + '</span><div><b>' + esc(m.from) + '</b><div class="st-muted" style="font-size:13px">to me - ' + esc(m.time) + '</div></div></div>' + m.body.map(function (p) { return '<p style="margin:0;line-height:1.65">' + esc(p) + '</p>'; }).join('') + '</article>';
-      else read = '<div class="st-empty" style="margin:auto"><span class="st-tile-ico">' + ic('mail') + '</span><h3 aria-level="2">Select a message</h3><p style="margin:0">Choose a conversation to read it here.</p></div>';
+      if (m) read = '<div class="st-mail-bar"><button class="st-btn st-btn--sm st-btn--ghost st-msgr-back" data-back data-st-style="display:none">' + ic('chevron-left') + 'Back</button><button class="st-btn st-btn--sm" data-act="reply">' + ic('send') + 'Reply</button><button class="st-btn st-btn--sm" data-act="archive">Archive</button><button class="st-btn st-btn--sm st-btn--danger" data-act="trash">' + ic('trash') + 'Delete</button></div><article class="st-mail-msg"><h2>' + esc(m.subject) + '</h2><div class="st-cluster" data-st-style="flex-wrap:nowrap"><span class="st-avatar" data-st-style="background:var(--hue-' + (m.hue || 1) + ');color:var(--canvas)">' + esc(m.from.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)) + '</span><div><b>' + esc(m.from) + '</b><div class="st-muted" data-st-style="font-size:13px">to me - ' + esc(m.time) + '</div></div></div>' + m.body.map(function (p) { return '<p data-st-style="margin:0;line-height:1.65">' + esc(p) + '</p>'; }).join('') + '</article>';
+      else read = '<div class="st-empty" data-st-style="margin:auto"><span class="st-tile-ico">' + ic('mail') + '</span><h3 aria-level="2">Select a message</h3><p data-st-style="margin:0">Choose a conversation to read it here.</p></div>';
       host.innerHTML = '<nav class="st-mail-folders" aria-label="Folders">' + fs + '</nav><div class="st-mail-list" role="list">' + items + '</div><div class="st-mail-read">' + read + '</div>';
     }
     host.addEventListener('click', function (e) {
@@ -960,12 +968,12 @@
   function donut(el, o) {
     var total = o.items.reduce(function (a, i) { return a + i.value; }, 0), r = 56, C = 2 * Math.PI * r, off = 0;
     var segs = o.items.map(function (it, i) { var l = it.value / total * C, s = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + (it.color || HUE[i % 6]) + '" stroke-width="22" stroke-dasharray="' + Math.max(0, l - 1.5) + ' ' + C + '" stroke-dashoffset="' + -off + '"><title>' + esc(it.name) + ': ' + it.value + '</title></circle>'; off += l; return s; }).join('');
-    el.innerHTML = '<div class="st-donut"><div class="st-donut-c"><svg viewBox="0 0 160 160" role="img" aria-label="' + esc(o.title || 'Breakdown') + '"><circle cx="80" cy="80" r="' + r + '" fill="none" stroke="var(--surface-sunken)" stroke-width="22"/>' + segs + '</svg><div><b>' + (o.center || total.toLocaleString('en-US')) + '</b><small>' + esc(o.label || 'Total') + '</small></div></div><ul class="st-donut-leg">' + o.items.map(function (it, i) { return '<li><i style="--c:' + (it.color || HUE[i % 6]) + '"></i>' + esc(it.name) + '<b>' + (o.pct === false ? it.value : Math.round(it.value / total * 100) + '%') + '</b></li>'; }).join('') + '</ul></div>';
+    el.innerHTML = '<div class="st-donut"><div class="st-donut-c"><svg viewBox="0 0 160 160" role="img" aria-label="' + esc(o.title || 'Breakdown') + '"><circle cx="80" cy="80" r="' + r + '" fill="none" stroke="var(--surface-sunken)" stroke-width="22"/>' + segs + '</svg><div><b>' + (o.center || total.toLocaleString('en-US')) + '</b><small>' + esc(o.label || 'Total') + '</small></div></div><ul class="st-donut-leg">' + o.items.map(function (it, i) { return '<li><i data-st-style="--c:' + (it.color || HUE[i % 6]) + '"></i>' + esc(it.name) + '<b>' + (o.pct === false ? it.value : Math.round(it.value / total * 100) + '%') + '</b></li>'; }).join('') + '</ul></div>';
   }
   function gauge(el, o) { var p = Math.max(0, Math.min(1, o.value / (o.max || 100))), L = Math.PI * 80; el.innerHTML = '<div class="st-gauge"><svg viewBox="0 0 200 110" role="img" aria-label="' + esc(o.label || 'Gauge') + ' ' + o.value + '"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--surface-sunken)" stroke-width="16" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="' + (o.color || 'var(--accent)') + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + L * p + ' ' + L + '"/></svg><b>' + (o.display || o.value) + '</b><small>' + esc(o.label || '') + '</small></div>'; }
-  function funnel(el, o) { var mx = o.steps[0].value; el.innerHTML = '<div class="st-funnel" role="list">' + o.steps.map(function (s, i) { return '<div role="listitem" style="--w:' + Math.max(28, s.value / mx * 100) + '%;--k:' + i + '">' + esc(s.name) + '<span>' + s.value.toLocaleString('en-US') + '</span></div>'; }).join('') + '</div>'; }
-  function hbar(el, o) { var mx = Math.max.apply(0, o.items.map(function (i) { return i.value; })); el.innerHTML = '<div class="st-hbar">' + o.items.map(function (it, i) { return '<div><span class="st-clip">' + esc(it.name) + '</span><i style="--w:' + it.value / mx * 100 + '%;--c:' + (it.color || (o.mono ? 'var(--accent)' : HUE[i % 6])) + '"></i><b>' + (o.fmt ? o.fmt(it.value) : it.value.toLocaleString('en-US')) + '</b></div>'; }).join('') + '</div>'; }
-  function heatmap(el, o) { var cols = o.cols.length, mx = Math.max.apply(0, [].concat.apply([], o.values)); el.innerHTML = '<div class="st-heat" style="--cols:' + cols + '" role="img" aria-label="' + esc(o.title || 'Heatmap') + '"><span></span>' + o.cols.map(function (c) { return '<span style="text-align:center">' + c + '</span>'; }).join('') + o.rows.map(function (r, i) { return '<span>' + r + '</span>' + o.values[i].map(function (v, j) { return '<i style="--v:' + v / mx + '" title="' + r + ' ' + o.cols[j] + ': ' + v + '"></i>'; }).join(''); }).join('') + '</div>'; }
+  function funnel(el, o) { var mx = o.steps[0].value; el.innerHTML = '<div class="st-funnel" role="list">' + o.steps.map(function (s, i) { return '<div role="listitem" data-st-style="--w:' + Math.max(28, s.value / mx * 100) + '%;--k:' + i + '">' + esc(s.name) + '<span>' + s.value.toLocaleString('en-US') + '</span></div>'; }).join('') + '</div>'; }
+  function hbar(el, o) { var mx = Math.max.apply(0, o.items.map(function (i) { return i.value; })); el.innerHTML = '<div class="st-hbar">' + o.items.map(function (it, i) { return '<div><span class="st-clip">' + esc(it.name) + '</span><i data-st-style="--w:' + it.value / mx * 100 + '%;--c:' + (it.color || (o.mono ? 'var(--accent)' : HUE[i % 6])) + '"></i><b>' + (o.fmt ? o.fmt(it.value) : it.value.toLocaleString('en-US')) + '</b></div>'; }).join('') + '</div>'; }
+  function heatmap(el, o) { var cols = o.cols.length, mx = Math.max.apply(0, [].concat.apply([], o.values)); el.innerHTML = '<div class="st-heat" data-st-style="--cols:' + cols + '" role="img" aria-label="' + esc(o.title || 'Heatmap') + '"><span></span>' + o.cols.map(function (c) { return '<span data-st-style="text-align:center">' + c + '</span>'; }).join('') + o.rows.map(function (r, i) { return '<span>' + r + '</span>' + o.values[i].map(function (v, j) { return '<i data-st-style="--v:' + v / mx + '" title="' + r + ' ' + o.cols[j] + ': ' + v + '"></i>'; }).join(''); }).join('') + '</div>'; }
 
   S.donut = donut; S.gauge = gauge; S.funnel = funnel; S.hbar = hbar; S.heatmap = heatmap;
 })();
@@ -1032,7 +1040,7 @@
     m.removeAttribute('controls'); var tracks = m.textTracks, capOn = false, idleT, menu = null, page = 'main', dur = 0;
     for (var i = 0; i < tracks.length; i++) tracks[i].mode = 'hidden';
     var hasCap = tracks.length > 0;
-    function seg() { var d = m.duration || 1, cs = chapters.length ? chapters : [[0, '']], h = ''; cs.forEach(function (c, i) { var end = cs[i + 1] ? cs[i + 1][0] : d; h += '<div class="st-pl-seg" style="--w:' + Math.max(0.001, end - c[0]) + '" data-a="' + c[0] + '" data-b="' + end + '"><i class="b"></i><i class="p"></i></div>'; }); return h; }
+    function seg() { var d = m.duration || 1, cs = chapters.length ? chapters : [[0, '']], h = ''; cs.forEach(function (c, i) { var end = cs[i + 1] ? cs[i + 1][0] : d; h += '<div class="st-pl-seg" data-st-style="--w:' + Math.max(0.001, end - c[0]) + '" data-a="' + c[0] + '" data-b="' + end + '"><i class="b"></i><i class="p"></i></div>'; }); return h; }
     var html = (audio ? '' : '<button class="st-pl-big" aria-label="Play"><span>' + ic('play') + '</span></button><div class="st-pl-flash" aria-hidden="true"></div><div class="st-pl-spin"><i></i></div><div class="st-pl-cap" aria-live="off" hidden></div>') +
       '<div class="st-pl-bar"><div class="st-pl-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="st-pl-track">' + seg() + '</div><div class="st-pl-knob"></div><div class="st-pl-tip"></div></div><div class="st-pl-row"><button class="st-pl-btn" data-a="play" aria-label="Play (k)">' + ic('play') + '</button><div class="st-pl-vol"><button class="st-pl-btn" data-a="mute" aria-label="Mute (m)">' + ic('volume') + '</button><input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div><span class="st-pl-time">0:00 / 0:00</span><span class="st-spacer"></span>' +
       (audio ? '<button class="st-pl-btn" data-a="settings" aria-label="Playback speed">' + ic('settings') + '</button>' : (hasCap ? '<button class="st-pl-btn" data-a="cc" aria-label="Captions (c)" aria-pressed="false">' + ic('captions') + '</button>' : '') + '<button class="st-pl-btn" data-a="settings" aria-label="Settings" aria-haspopup="menu">' + ic('settings') + '</button>' + (document.pictureInPictureEnabled ? '<button class="st-pl-btn st-pl-pip" data-a="pip" aria-label="Mini player (i)">' + ic('pip') + '</button>' : '') + '<button class="st-pl-btn" data-a="theater" aria-label="Theater mode (t)" aria-pressed="false">' + ic('theater') + '</button><button class="st-pl-btn" data-a="fs" aria-label="Full screen (f)">' + ic('fullscreen') + '</button>') + '</div></div>';
@@ -1060,9 +1068,9 @@
       page = pg || 'main'; if (!menu) { menu = D.createElement('div'); menu.className = 'st-pl-menu'; menu.setAttribute('role', 'menu'); host.appendChild(menu); }
       var h = '', ck = function (c) { return c ? ' aria-checked="true"' : ' aria-checked="false"'; };
       if (page === 'main') h = (hasCap ? '<button data-sub="cc" role="menuitem">' + ic('type') + 'Subtitles <small>' + (capOn ? 'On' : 'Off') + '</small></button>' : '') + '<button data-sub="speed" role="menuitem">' + ic('clock') + 'Playback speed <small>' + (m.playbackRate === 1 ? 'Normal' : m.playbackRate + 'x') + '</small></button>' + (audio ? '' : '<button data-sub="quality" role="menuitem">' + ic('settings') + 'Quality <small>' + (host.__q || 'Auto') + '</small></button>');
-      else if (page === 'speed') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" style="width:28px;height:28px">' + ic('chevron-left') + '</button>Playback speed</div>' + SPEEDS.map(function (s) { return '<button role="menuitemradio" data-speed="' + s + '"' + ck(m.playbackRate === s) + '>' + (s === 1 ? 'Normal' : s + 'x') + '</button>'; }).join('');
-      else if (page === 'quality') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" style="width:28px;height:28px">' + ic('chevron-left') + '</button>Quality</div>' + ['Auto', '1080p', '720p', '480p', '360p'].map(function (q) { return '<button role="menuitemradio" data-q="' + q + '"' + ck((host.__q || 'Auto') === q) + '>' + q + '</button>'; }).join('');
-      else if (page === 'cc') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" style="width:28px;height:28px">' + ic('chevron-left') + '</button>Subtitles</div><button role="menuitemradio" data-cc="0"' + ck(!capOn) + '>Off</button><button role="menuitemradio" data-cc="1"' + ck(capOn) + '>' + esc((tracks[0] && tracks[0].label) || 'English') + '</button>';
+      else if (page === 'speed') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" data-st-style="width:28px;height:28px">' + ic('chevron-left') + '</button>Playback speed</div>' + SPEEDS.map(function (s) { return '<button role="menuitemradio" data-speed="' + s + '"' + ck(m.playbackRate === s) + '>' + (s === 1 ? 'Normal' : s + 'x') + '</button>'; }).join('');
+      else if (page === 'quality') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" data-st-style="width:28px;height:28px">' + ic('chevron-left') + '</button>Quality</div>' + ['Auto', '1080p', '720p', '480p', '360p'].map(function (q) { return '<button role="menuitemradio" data-q="' + q + '"' + ck((host.__q || 'Auto') === q) + '>' + q + '</button>'; }).join('');
+      else if (page === 'cc') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" data-st-style="width:28px;height:28px">' + ic('chevron-left') + '</button>Subtitles</div><button role="menuitemradio" data-cc="0"' + ck(!capOn) + '>Off</button><button role="menuitemradio" data-cc="1"' + ck(capOn) + '>' + esc((tracks[0] && tracks[0].label) || 'English') + '</button>';
       menu.innerHTML = h; var f = $('button', menu); if (f && pg) f.focus();
     }
     host.addEventListener('click', function (e) {
@@ -1130,7 +1138,7 @@
       var g = {}; HK.list.forEach(function (h) { if (h.desc) (g[h.group || 'General'] = g[h.group || 'General'] || []).push(h); });
       var html = '<div class="st-hk-sheet">' + Object.keys(g).map(function (k) { return '<div><h4>' + esc(k) + '</h4>' + g[k].map(function (h) { return '<div class="st-hk-row"><span>' + esc(h.desc) + '</span>' + kbd(h.keys) + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
       var dlg = $('#st-hk-dialog'); if (!dlg) { dlg = D.createElement('dialog'); dlg.id = 'st-hk-dialog'; dlg.className = 'st-modal'; dlg.setAttribute('aria-label', 'Keyboard shortcuts'); D.body.appendChild(dlg); }
-      dlg.innerHTML = '<div class="st-modal-head"><h2 class="st-h3" style="margin:0">Keyboard shortcuts</h2><button class="st-btn st-btn--icon st-btn--ghost" data-st-close aria-label="Close">' + ic('x') + '</button></div><div class="st-modal-body"><label class="st-switch" style="margin-bottom:16px"><input type="checkbox" role="switch" data-st-hk-toggle' + (HK.enabled ? ' checked' : '') + '><span>Single-key shortcuts</span></label>' + html + '</div>'; if (!dlg.open) dlg.showModal();
+      dlg.innerHTML = '<div class="st-modal-head"><h2 class="st-h3" data-st-style="margin:0">Keyboard shortcuts</h2><button class="st-btn st-btn--icon st-btn--ghost" data-st-close aria-label="Close">' + ic('x') + '</button></div><div class="st-modal-body"><label class="st-switch" data-st-style="margin-bottom:16px"><input type="checkbox" role="switch" data-st-hk-toggle' + (HK.enabled ? ' checked' : '') + '><span>Single-key shortcuts</span></label>' + html + '</div>'; if (!dlg.open) dlg.showModal();
     }
   };
   D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-st-hk-toggle]')) hotkeys.enabled(e.target.checked); });
@@ -1201,7 +1209,7 @@
 (function () {
   'use strict';
   var W = window, D = document, S = W.Strand = W.Strand || {};
-  var KEY = 'st-theme', STYLE_ID = 'st-theme-style';
+  var KEY = 'st-theme', STYLE_ID = 'st-theme-style', sheet = null;
   var WHITE = '#ffffff', BLACK = '#0a0a0b', CANVAS = { light: '#ffffff', dark: '#09090b' };
   var DEFAULTS = { accent: '#d92d1a', radius: 8, accent2: null, tint: { color: null, amount: 50 } };
   /* Curated starting points. Each runs through the same contrast-safe derivation as a custom theme. */
@@ -1335,9 +1343,16 @@
   }
   function apply(next, persist) {
     state = sanitize(next || state);
-    var el = D.getElementById(STYLE_ID);
-    if (!el) { el = D.createElement('style'); el.id = STYLE_ID; D.head.appendChild(el); }
-    el.textContent = css(state);
+    var text = css(state);
+    if ('adoptedStyleSheets' in D && W.CSSStyleSheet && 'replaceSync' in W.CSSStyleSheet.prototype) {
+      // a constructed stylesheet works under a strict Content Security Policy; an injected <style> does not
+      if (!sheet) { sheet = new W.CSSStyleSheet(); D.adoptedStyleSheets = D.adoptedStyleSheets.concat([sheet]); }
+      sheet.replaceSync(text);
+    } else {
+      var el = D.getElementById(STYLE_ID);
+      if (!el) { el = D.createElement('style'); el.id = STYLE_ID; D.head.appendChild(el); }
+      el.textContent = text;
+    }
     D.dispatchEvent(new CustomEvent('st:accent', { detail: get() }));
     if (persist !== false) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
     return get();
@@ -1391,7 +1406,7 @@
   var uid = 0;
   function h(tag, attrs, kids) {
     var e = D.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); });
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (k === 'style') e.style.cssText = attrs[k]; else e.setAttribute(k, attrs[k]); });
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? D.createTextNode(c) : c); });
     return e;
   }

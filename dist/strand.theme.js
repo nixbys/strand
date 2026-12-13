@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var W = window, D = document, S = W.Strand = W.Strand || {};
-  var KEY = 'st-theme', STYLE_ID = 'st-theme-style';
+  var KEY = 'st-theme', STYLE_ID = 'st-theme-style', sheet = null;
   var WHITE = '#ffffff', BLACK = '#0a0a0b', CANVAS = { light: '#ffffff', dark: '#09090b' };
   var DEFAULTS = { accent: '#d92d1a', radius: 8, accent2: null, tint: { color: null, amount: 50 } };
   /* Curated starting points. Each runs through the same contrast-safe derivation as a custom theme. */
@@ -137,9 +137,16 @@
   }
   function apply(next, persist) {
     state = sanitize(next || state);
-    var el = D.getElementById(STYLE_ID);
-    if (!el) { el = D.createElement('style'); el.id = STYLE_ID; D.head.appendChild(el); }
-    el.textContent = css(state);
+    var text = css(state);
+    if ('adoptedStyleSheets' in D && W.CSSStyleSheet && 'replaceSync' in W.CSSStyleSheet.prototype) {
+      // a constructed stylesheet works under a strict Content Security Policy; an injected <style> does not
+      if (!sheet) { sheet = new W.CSSStyleSheet(); D.adoptedStyleSheets = D.adoptedStyleSheets.concat([sheet]); }
+      sheet.replaceSync(text);
+    } else {
+      var el = D.getElementById(STYLE_ID);
+      if (!el) { el = D.createElement('style'); el.id = STYLE_ID; D.head.appendChild(el); }
+      el.textContent = text;
+    }
     D.dispatchEvent(new CustomEvent('st:accent', { detail: get() }));
     if (persist !== false) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
     return get();
@@ -193,7 +200,7 @@
   var uid = 0;
   function h(tag, attrs, kids) {
     var e = D.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); });
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (k === 'style') e.style.cssText = attrs[k]; else e.setAttribute(k, attrs[k]); });
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? D.createTextNode(c) : c); });
     return e;
   }

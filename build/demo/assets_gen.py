@@ -40,10 +40,13 @@ open(OUT+'/assets/orbit.js','w').write('''
 document.addEventListener('st:theme',function(e){try{localStorage.setItem('orbit-theme',(e.detail&&e.detail.theme)||document.documentElement.getAttribute('data-theme'))}catch(x){}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-st-theme-toggle]');if(b)setTimeout(function(){try{localStorage.setItem('orbit-theme',document.documentElement.getAttribute('data-theme'))}catch(x){}},0)});
 document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]');if(a)e.preventDefault()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-demo]');if(!b)return;var a=b.getAttribute('data-demo');if(a==='shortcuts'&&window.Strand&&Strand.hotkeys)Strand.hotkeys.sheet();else if(a==='print')window.print();else if(a==='pick-file'){var i=document.querySelector('#dz input');if(i)i.click()}});
 document.addEventListener('st:command',function(e){var a=e.detail.action||'';if(a.indexOf('go:')===0)location.href=a.slice(3)});
 (function(){function go(){if(!window.Strand||!Strand.hotkeys)return setTimeout(go,30);(window.ORBIT_GO||[]).forEach(function(p){Strand.hotkeys.register({keys:p[2],desc:'Go to '+p[1],group:'Go to',run:function(){location.href=p[0]}})})}go()})();
 ''')
 open(OUT+'/assets/orbit.css','a').write('a.st-side-item{text-decoration:none}.st-topbar .st-brand{font-size:18px}.contact-row{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px}.contact-row:hover{background:var(--surface-sunken)}.rail .st-panel-body{padding:12px}.rail .st-list-item>.st-ico{color:var(--ink-muted)}.rail .st-list-item:hover>.st-ico{color:var(--ink)}.sponsored{display:grid;gap:8px;grid-template-columns:96px 1fr;align-items:center}.sponsored .st-art{aspect-ratio:1;border-radius:8px;border:1px solid var(--line)}')
 
 open(OUT+'/assets/orbit.css','a').write(open(f'{DEMO_SRC}/extra.css').read())
+# page-specific rules that used to be inline <style> blocks (kept out of pages for a strict Content Security Policy)
+open(OUT+'/assets/orbit.css','a').write('.st-only-wide{display:inline}@media(max-width:1000px){.st-only-wide{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}@media(max-width:960px){#pg{grid-template-columns:minmax(0,1fr)!important}}')
 open(OUT+'/assets/orbit.js','a').write(open(f'{DEMO_SRC}/extra.js').read())
