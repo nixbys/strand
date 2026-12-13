@@ -11,6 +11,9 @@ Planned work is tracked in [GitHub issues](https://github.com/nixbys/strand/issu
 - #7 Lighthouse budget and visual-regression baseline
 - #8 Roles and capabilities (needs a decision)
 - #9 npm package and docs site
+- #10 Work without JavaScript (build-time icons, widget fallbacks)
+- #11 Strict Content Security Policy
+- #12 Framework starter templates (needs a decision)
 
 Parked until the web side is settled: module dependencies and an event bus, an extension manifest with `Strand.extend()`, and an application layer.
 

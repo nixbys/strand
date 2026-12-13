@@ -50,12 +50,12 @@ python3 tests/layout-check.py demo && python3 tests/align-check.py demo
 
 CI runs all of these and fails if the committed `dist/` or `demo/` differ from a fresh build.
 
-Layout rules and the checker: `docs/layout-rules.md`, `tests/layout-check.py`. Performance audit: `docs/performance.md`.
+Layout rules and the checker: `docs/LAYOUT.md`, `tests/layout-check.py`. Performance audit: `docs/performance.md`.
 
 Honest limits: tested on emulated devices and three engines, not real hardware or screen readers.
 
 ## Roadmap
 
-Odoo-style module dependencies and event bus; a VS Code-style extension manifest and `Strand.extend()` API; docs site; npm package. See `docs/polish-audit.md`.
+Planned work is in [GitHub issues](https://github.com/nixbys/strand/issues); what is parked and what was not verified is in `docs/OPEN-ITEMS.md`.
 
 MIT licensed.
