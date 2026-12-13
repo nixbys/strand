@@ -13,7 +13,7 @@ def _ni(n,i,h,t,w,u): return f'<a class="st-list-item" href="notifications.html"
 def notifs(k=6):
     a=[x for x in NOTIF[:k] if x[5]]; b=[x for x in NOTIF[:k] if not x[5]]
     return (f'<div class="st-list-label">New</div><div class="st-list-group">{"".join(_ni(*x) for x in a)}</div>' if a else '')+(f'<div class="st-list-label">Earlier</div>{"".join(_ni(*x) for x in b)}' if b else '')
-CSS_WIDE='<style>.st-only-wide{display:inline}@media(max-width:1000px){.st-only-wide{display:none}}</style>'
+CSS_WIDE='<style>.st-only-wide{display:inline}@media(max-width:1000px){.st-only-wide{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}</style>'
 def bottomnav(active):
     it=[('feed.html','home','Home',0),('profile.html','users','Friends',2),('notifications.html','bell','Alerts',5),('shop.html','cart','Shop',0),('profile.html','user','Me',0)]
     return '<nav class="st-bottomnav" aria-label="Mobile">'+''.join(f'<a href="{h}"{' data-st-ring="off" data-st-ring-group="bell"' if l=="Alerts" else ""}{" aria-current=page" if h==active and l!="Me" else ""}>{I(i)}{l}{(f"<span class=%sst-badge st-badge--accent%s>{b}</span>"%(chr(34),chr(34))) if b else ""}</a>' for h,i,l,b in it)+'</nav>'

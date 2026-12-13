@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Layout consistency check for Strand pages.
-Usage: python layout-check.py <folder-of-html> [--widths 320,390,768,1280] [--text-spacing]
+Usage: python layout-check.py <folder-of-html> [--widths 320,390,768,820,1000,1280] [--text-spacing]
 With --text-spacing, line height 1.5, paragraph spacing 2em, letter spacing .12em and word spacing
 .16em are forced first (WCAG 1.4.12): nothing may clip or overlap when users enlarge spacing.
 Fails (exit 1) when it finds:
@@ -13,7 +13,7 @@ Ignored on purpose: position:fixed overlays (cookie banners, toasts), closed <de
 Needs: pip install playwright && playwright install chromium"""
 import asyncio, subprocess, sys, time, glob, os, argparse
 from playwright.async_api import async_playwright
-ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('--widths', default='320,390,768,1280'); ap.add_argument('--port', type=int, default=8791)
+ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('--widths', default='320,390,768,820,1000,1280'); ap.add_argument('--port', type=int, default=8791)
 ap.add_argument('--text-spacing', action='store_true', help='apply WCAG 1.4.12 text spacing before checking')
 a = ap.parse_args()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '-d', a.folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)

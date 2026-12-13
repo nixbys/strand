@@ -2,6 +2,12 @@
 /* ===== Strand v3: work, communication and data modules ===== */
 /* kanban */
 .st-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(264px, 300px); gap: 12px; overflow-x: auto; padding: 2px 2px 14px; align-items: start; scroll-snap-type: x proximity; }
+@media (max-width: 1199px) { .st-kanban { grid-auto-columns: minmax(232px, 280px); } }
+@property --st-kfade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .st-kanban { mask-image: linear-gradient(to right, #000 calc(100% - var(--st-kfade, 0px)), transparent); animation: st-kfade linear both; animation-timeline: scroll(x self); }
+  @keyframes st-kfade { from { --st-kfade: 40px; } 95% { --st-kfade: 40px; } to { --st-kfade: 0px; } }
+}
 .st-kcol { background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; flex-direction: column; scroll-snap-align: start; transition: outline-color var(--dur-fast); outline: 2px dashed transparent; outline-offset: 2px; }
 .st-kcol[data-over="true"] { outline-color: var(--accent); }
 .st-kcol-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; font: 600 13px/18px var(--font-sans); }
@@ -62,7 +68,7 @@
 .st-mail-list { border-right: 1px solid var(--line); overflow-y: auto; } .st-mail-item { cursor: pointer; color: inherit; font: inherit; background: transparent; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 12px 14px; cursor: pointer; font: 14px var(--font-sans); color: var(--ink); transition: background var(--dur-fast); } .st-mail-item:hover { background: var(--surface-sunken); } .st-mail-item[aria-current="true"] { background: var(--accent-soft); } .st-mail-item[data-unread="true"] b { font-weight: 700; } .st-mail-item[data-unread="false"] b { font-weight: 500; } .st-mail-top { display: flex; gap: 8px; align-items: baseline; } .st-mail-top small { margin-left: auto; color: var(--ink-muted); white-space: nowrap; } .st-mail-sub { font-weight: 500; } .st-mail-snip { color: var(--ink-muted); font-size: 13px; }
 .st-mail-read { overflow-y: auto; display: flex; flex-direction: column; min-width: 0; } .st-mail-bar { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; } .st-mail-msg { padding: 20px 24px; display: grid; gap: 16px; max-width: 760px; } .st-mail-msg h2 { margin: 0; font: 600 20px/28px var(--font-sans); letter-spacing: -.01em; }
 .st-star { border: 0; background: none; padding: 0; color: var(--ink-subtle); cursor: pointer; display: inline-grid; place-items: center; min-width: 24px; } .st-star[aria-pressed="true"] { color: var(--warning); } .st-star[aria-pressed="true"] .st-ico { fill: currentColor; }
-@media (max-width: 1100px) { .st-mail { grid-template-columns: 56px 300px minmax(0, 1fr); } .st-mail-folders .st-side-label, .st-mail-folders .st-badge { display: none; } }
+@media (max-width: 1100px) { .st-mail { grid-template-columns: 56px 300px minmax(0, 1fr); } .st-mail-folders .st-side-label, .st-mail-folders .st-badge { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (max-width: 760px) { .st-mail { grid-template-columns: minmax(0, 1fr); } .st-mail-folders { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); } .st-mail-folders .st-side-item { width: auto; } .st-mail-folders .st-side-label { display: inline; } .st-mail[data-pane="list"] .st-mail-read { display: none; } .st-mail[data-pane="read"] .st-mail-list, .st-mail[data-pane="read"] .st-mail-folders { display: none; } .st-mail { height: auto; min-height: 70vh; } .st-mail-read { min-height: 60vh; } }
 
 /* forum */

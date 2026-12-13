@@ -196,7 +196,11 @@ dialog::backdrop { background: var(--scrim); }
 .st-side-item .st-badge { margin-left: auto; }
 .st-side-group { padding: 12px 10px 4px; font: 500 11px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; }
 .st-side[data-collapsed="true"] { width: 60px; }
-.st-side[data-collapsed="true"] .st-side-label, .st-side[data-collapsed="true"] .st-badge, .st-side[data-collapsed="true"] .st-side-group { display: none; }
+/* collapsed: icons only; labels stay for screen readers, counts become dots */
+.st-side[data-collapsed="true"] .st-side-item { justify-content: center; position: relative; padding: 9px 0; }
+.st-side[data-collapsed="true"] .st-side-label, .st-side[data-collapsed="true"] .st-side-group, .st-side[data-collapsed="true"] .st-brand .st-badge { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.st-side[data-collapsed="true"] .st-side-item .st-badge { position: absolute; top: 6px; right: 8px; width: 8px; min-width: 0; height: 8px; margin: 0; padding: 0; border: 0; border-radius: 50%; font-size: 0; background: var(--accent); }
+.st-side[data-collapsed="true"] .st-brand { justify-content: center; gap: 0; font-size: 0; padding: 8px 0 14px !important; }
 
 .st-crumbs { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
 .st-crumbs a { color: var(--ink-muted); text-decoration: none; }

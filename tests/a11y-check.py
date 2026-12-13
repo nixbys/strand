@@ -2,7 +2,7 @@
 """Accessibility and runtime check for the Orbit demo.
 Usage: python a11y-check.py <folder-of-html> [--axe path/to/axe.min.js] [--tabs 40]
 Fails (exit 1) on:
-  axe       WCAG 2.2 A/AA violations from axe-core, in light and dark themes (Chromium)
+  axe       WCAG 2.2 A/AA violations from axe-core, in light and dark themes, and at tablet width (Chromium)
   runtime   console errors, uncaught exceptions or failed requests (Chromium, Firefox, WebKit)
   focus     a control that receives keyboard focus without a visible focus indicator (Chromium, Firefox)
 Needs: pip install playwright && playwright install; npm ci --prefix build/mod (for axe-core)"""
@@ -50,6 +50,11 @@ async def main():
                             await pg.evaluate(AXE)
                             res = await pg.evaluate("async t => (await axe.run(document, {runOnly: {type: 'tag', values: t}})).violations.map(v => [v.id, v.impact, v.nodes.length, v.nodes[0].target.join(' ')])", TAGS)
                             for vid, impact, n, target in res: found[('axe', theme, f'{vid} ({impact}) e.g. {target[:80]}')].add(name)
+                            if theme == 'light':  # tablet layouts hide labels and change navigation: check them too
+                                await pg.set_viewport_size({'width': 820, 'height': 1000}); await pg.wait_for_timeout(150)
+                                res = await pg.evaluate("async t => (await axe.run(document, {runOnly: {type: 'tag', values: t}})).violations.map(v => [v.id, v.impact, v.nodes.length, v.nodes[0].target.join(' ')])", TAGS)
+                                for vid, impact, n, target in res: found[('axe', '820px', f'{vid} ({impact}) e.g. {target[:80]}')].add(name)
+                                await pg.set_viewport_size({'width': 1280, 'height': 900}); await pg.wait_for_timeout(100)
                         if eng in ('chromium', 'firefox') and theme == 'light':
                             await pg.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0,0)")
                             for _ in range(a.tabs):

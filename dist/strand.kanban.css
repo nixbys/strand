@@ -1,5 +1,11 @@
 /* kanban */
 .st-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(264px, 300px); gap: 12px; overflow-x: auto; padding: 2px 2px 14px; align-items: start; scroll-snap-type: x proximity; }
+@media (max-width: 1199px) { .st-kanban { grid-auto-columns: minmax(232px, 280px); } }
+@property --st-kfade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .st-kanban { mask-image: linear-gradient(to right, #000 calc(100% - var(--st-kfade, 0px)), transparent); animation: st-kfade linear both; animation-timeline: scroll(x self); }
+  @keyframes st-kfade { from { --st-kfade: 40px; } 95% { --st-kfade: 40px; } to { --st-kfade: 0px; } }
+}
 .st-kcol { background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; flex-direction: column; scroll-snap-align: start; transition: outline-color var(--dur-fast); outline: 2px dashed transparent; outline-offset: 2px; }
 .st-kcol[data-over="true"] { outline-color: var(--accent); }
 .st-kcol-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; font: 600 13px/18px var(--font-sans); }

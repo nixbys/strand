@@ -11,6 +11,8 @@
 - Design guide: privacy tools and hardened browsers (what changes, and rules for sites built with Strand).
 - Demo: favicon and web app manifest.
 - Metric-matched fallback fonts (`size-adjust` and ascent/descent overrides against Arial, Times New Roman and Courier New and their metric twins): text no longer moves when the web fonts arrive. Worst page CLS on a slow phone went from 0.23 to 0.04; `tests/cls-check.py` keeps it under 0.1.
+- Tablet layout: from 744 to 1199 px the app sidebar is a 64 px icon rail (labels kept for screen readers, counts as dots) instead of a hidden drawer or a full sidebar; the drawer starts below 744 px. Kanban columns narrow on tablets and fade at the edge while more columns are off screen. `layout-check` covers 820 and 1000 px.
+- Fixed: a collapsed sidebar (`data-collapsed`) hid its labels with `display: none`, leaving icon links without an accessible name. The mail folder buttons had the same problem below 1100 px.
 - Display preferences in core (`src/prefs.css`): Windows contrast themes, `prefers-contrast: more`, `prefers-reduced-transparency` and a print stylesheet; checked by `tests/modes-check.py`.
 - Tests: `hardened-check.py` (Firefox with fingerprinting resistance, fonts and storage blocked), `site-check.py`, `icon-align-check.py`, `a11y-check.py` (axe WCAG 2.2 AA, runtime errors in three engines, visible focus); layout checks cover 320 px and WCAG text spacing.
 - Demo navigation: an "Explore the demo" section on the home page, "All pages" in the site header, social sidebar and admin sidebar; sidebar links go to the right pages; the social top bar shows labels; no dead links.
