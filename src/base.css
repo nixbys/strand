@@ -24,6 +24,16 @@ body { margin: 0; }
 .st-stage { padding: 24px; background: var(--canvas); color: var(--ink); font: 400 14px/20px var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 .st-stage :focus-visible { outline: 2px solid transparent; box-shadow: var(--st-ring); }
 .st-stage button, .st-stage input, .st-stage select, .st-stage textarea { font-family: inherit; }
+/* Base details (after sanitize.css and HTML5 Boilerplate). :where() keeps them at zero specificity. */
+:where(.st-stage) { tab-size: 4; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-wrap: break-word; accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--line-strong) transparent; }
+:where(.st-stage) ::selection { background: var(--accent-soft); color: var(--ink); }
+:where(.st-stage) :where(abbr[title]) { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+:where(.st-stage) :where(sub, sup) { font-size: 75%; line-height: 0; position: relative; vertical-align: baseline; } :where(.st-stage) sup { top: -.5em; } :where(.st-stage) sub { bottom: -.25em; }
+:where(.st-stage) :where([type="search" i]) { -webkit-appearance: textfield; appearance: textfield; outline-offset: -2px; } :where(.st-stage) ::-webkit-search-decoration { -webkit-appearance: none; }
+:where(.st-stage) :where([inert]) { cursor: default; user-select: none; }
+:where(.st-stage) :where(audio, canvas, iframe, img, video) { vertical-align: middle; } :where(.st-stage) :where(iframe) { border-style: none; }
+:where(.st-stage) :where(textarea) { resize: vertical; } :where(.st-stage) :where([aria-busy="true" i]) { cursor: progress; }
+@media (max-width: 480px) { :where(.st-stage) :where(p, li, dd, blockquote, figcaption) { hyphens: auto; -webkit-hyphens: auto; } }
 .st-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .st-col { display: flex; flex-direction: column; gap: 12px; }
 .st-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

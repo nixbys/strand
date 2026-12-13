@@ -242,6 +242,6 @@ i[data-icon] { display: inline-block; flex: none; inline-size: var(--st-ico, 16p
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 a, button, summary, [role="button"], [role="tab"], input, select, textarea, label { touch-action: manipulation; }
 :is(.st-menu, .st-pop, .st-cmd-list, .st-modal-body, .st-combo-list, .st-msgr-log) { overscroll-behavior: contain; }
-[id] { scroll-margin-top: 72px; }
+[id] { scroll-margin-top: var(--st-anchor-offset, 72px); } /* height of a sticky header plus a little air; set to 0 without one */
 :is(h1, h2, h3) { text-wrap: balance; } p, li { text-wrap: pretty; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .st-topbar, .st-sitehead, .st-scrim { background: var(--canvas); } }

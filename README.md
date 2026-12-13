@@ -1,8 +1,14 @@
+<img src="brand/strand-mark.svg" width="56" height="56" alt="">
+
 # Strand
 
-A modular, framework-free UI kit: tokens, a small core, and 18 opt-in modules (kanban, calendar, messenger, mail, player, charts, auth, theme picker and more). Light and dark, keyboard-first, WCAG-checked. The `demo/` folder is **Orbit**, a 45-page demo site (admin, feed, shop, docs, auth).
+One design pack for any brand, framework or product. Tokens, a small core and 19 opt-in modules give a site the parts it might need, from forms, tables and navigation to charts, calendars, messaging, mail and a shop. Themes change colour, corners, density and heading type together, so the same markup can read as a bank, a newspaper or a public service.
 
-Live demo: https://nixbys.github.io/strand/
+Plain HTML, CSS and JavaScript: no build step, no dependencies, no third-party requests, fonts served from your own site. WCAG 2.2 AA and right-to-left ready, checked on every change, and readable with JavaScript off.
+
+The `demo/` folder is **Orbit**, a 46-page demo site: a social app, an admin suite, a shop, a help centre, a journal and a video site, all from the same parts.
+
+Live demo: https://nixbys.github.io/strand/ · Principles: https://nixbys.github.io/strand/principles.html
 
 ## Use it
 

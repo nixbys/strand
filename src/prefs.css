@@ -21,6 +21,9 @@
 }
 /* Print: content only, black on white, link addresses shown */
 @media print {
+  .st-prose a[href^="http"]::after, .st-stage main p a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 85%; overflow-wrap: anywhere; }
+  abbr[title]::after { content: " (" attr(title) ")"; }
+  pre, blockquote, tr, img, svg { break-inside: avoid; } h2, h3, h4 { break-after: avoid; } p, h2, h3 { orphans: 3; widows: 3; }
   :root, :root[data-theme] { color-scheme: light; --canvas: #fff; --canvas-subtle: #fff; --surface: #fff; --surface-sunken: #fff; --surface-raised: #fff; --ink: #000; --ink-muted: #333; --ink-subtle: #444; --line: #bbb; --line-strong: #999; }
   .st-sitehead, .st-topbar, .st-bottomnav, .st-tabbar, .st-skip, .st-toasts, .st-cmd, .navicons, [data-st-print="hide"] { display: none !important; }
   .st-has-bottomnav { padding-bottom: 0 !important; }
@@ -32,3 +35,9 @@
 
 /* No JavaScript: a box that only a script fills is hidden; put a <noscript> notice or fallback before it */
 @media (scripting: none) { [data-st-js] { display: none !important; } }
+
+/* Save-Data / reduced data: skip decoration that costs bytes. Web fonts fall back to the metric-matched system fonts. */
+@media (prefers-reduced-data: reduce) {
+  :root { --font-sans: "Instrument Sans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --font-serif: "Instrument Serif Fallback", ui-serif, Georgia, serif; --font-mono: "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  [data-st-decorative] { display: none !important; } video[autoplay] { display: none; }
+}

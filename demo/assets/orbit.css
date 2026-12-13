@@ -29,4 +29,5 @@ a.st-side-item{text-decoration:none}.st-topbar .st-brand{font-size:18px}.contact
 /* brand showcase: each card carries its own theme */
 .orbit-persona { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
 .orbit-link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; min-height: 24px; }
+.orbit-built { white-space: nowrap; } .orbit-built img { display: inline-block; vertical-align: -3px; margin-inline-end: 4px; }
 .st-only-wide{display:inline}@media(max-width:1000px){.st-only-wide{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}@media(max-width:960px){#pg{grid-template-columns:minmax(0,1fr)!important}}

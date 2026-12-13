@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fafafa"/>
+  <rect x="80" y="80" width="64" height="64" rx="16" fill="#18181b"/>
+  <circle cx="112" cy="112" r="12" fill="none" stroke="#fafafa" stroke-width="5"/>
+  <text x="80" y="330" font-family="system-ui, sans-serif" font-size="84" font-weight="600" fill="#18181b" letter-spacing="-3">Page title goes here</text>
+  <text x="80" y="410" font-family="system-ui, sans-serif" font-size="36" fill="#52525b">One sentence about the page, under 90 characters.</text>
+  <text x="80" y="550" font-family="system-ui, sans-serif" font-size="28" fill="#52525b">example.com</text>
+</svg>

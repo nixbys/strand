@@ -1,0 +1,5 @@
+# Allow everything. To keep a folder out of search results, add: Disallow: /private/
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml

@@ -1,0 +1,8 @@
+# Example
+
+> One or two sentences on what this site is and who it is for.
+
+## Pages
+
+- [About](https://example.com/about.html): who runs the site
+- [Help](https://example.com/help.html): answers to common questions

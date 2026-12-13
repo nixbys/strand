@@ -24,6 +24,16 @@ body { margin: 0; }
 .st-stage { padding: 24px; background: var(--canvas); color: var(--ink); font: 400 14px/20px var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 .st-stage :focus-visible { outline: 2px solid transparent; box-shadow: var(--st-ring); }
 .st-stage button, .st-stage input, .st-stage select, .st-stage textarea { font-family: inherit; }
+/* Base details (after sanitize.css and HTML5 Boilerplate). :where() keeps them at zero specificity. */
+:where(.st-stage) { tab-size: 4; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-wrap: break-word; accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--line-strong) transparent; }
+:where(.st-stage) ::selection { background: var(--accent-soft); color: var(--ink); }
+:where(.st-stage) :where(abbr[title]) { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+:where(.st-stage) :where(sub, sup) { font-size: 75%; line-height: 0; position: relative; vertical-align: baseline; } :where(.st-stage) sup { top: -.5em; } :where(.st-stage) sub { bottom: -.25em; }
+:where(.st-stage) :where([type="search" i]) { -webkit-appearance: textfield; appearance: textfield; outline-offset: -2px; } :where(.st-stage) ::-webkit-search-decoration { -webkit-appearance: none; }
+:where(.st-stage) :where([inert]) { cursor: default; user-select: none; }
+:where(.st-stage) :where(audio, canvas, iframe, img, video) { vertical-align: middle; } :where(.st-stage) :where(iframe) { border-style: none; }
+:where(.st-stage) :where(textarea) { resize: vertical; } :where(.st-stage) :where([aria-busy="true" i]) { cursor: progress; }
+@media (max-width: 480px) { :where(.st-stage) :where(p, li, dd, blockquote, figcaption) { hyphens: auto; -webkit-hyphens: auto; } }
 .st-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .st-col { display: flex; flex-direction: column; gap: 12px; }
 .st-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
@@ -641,7 +651,7 @@ i[data-icon] { display: inline-block; flex: none; inline-size: var(--st-ico, 16p
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 a, button, summary, [role="button"], [role="tab"], input, select, textarea, label { touch-action: manipulation; }
 :is(.st-menu, .st-pop, .st-cmd-list, .st-modal-body, .st-combo-list, .st-msgr-log) { overscroll-behavior: contain; }
-[id] { scroll-margin-top: 72px; }
+[id] { scroll-margin-top: var(--st-anchor-offset, 72px); } /* height of a sticky header plus a little air; set to 0 without one */
 :is(h1, h2, h3) { text-wrap: balance; } p, li { text-wrap: pretty; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .st-topbar, .st-sitehead, .st-scrim { background: var(--canvas); } }
 
@@ -980,6 +990,9 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 }
 /* Print: content only, black on white, link addresses shown */
 @media print {
+  .st-prose a[href^="http"]::after, .st-stage main p a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 85%; overflow-wrap: anywhere; }
+  abbr[title]::after { content: " (" attr(title) ")"; }
+  pre, blockquote, tr, img, svg { break-inside: avoid; } h2, h3, h4 { break-after: avoid; } p, h2, h3 { orphans: 3; widows: 3; }
   :root, :root[data-theme] { color-scheme: light; --canvas: #fff; --canvas-subtle: #fff; --surface: #fff; --surface-sunken: #fff; --surface-raised: #fff; --ink: #000; --ink-muted: #333; --ink-subtle: #444; --line: #bbb; --line-strong: #999; }
   .st-sitehead, .st-topbar, .st-bottomnav, .st-tabbar, .st-skip, .st-toasts, .st-cmd, .navicons, [data-st-print="hide"] { display: none !important; }
   .st-has-bottomnav { padding-bottom: 0 !important; }
@@ -991,3 +1004,9 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 
 /* No JavaScript: a box that only a script fills is hidden; put a <noscript> notice or fallback before it */
 @media (scripting: none) { [data-st-js] { display: none !important; } }
+
+/* Save-Data / reduced data: skip decoration that costs bytes. Web fonts fall back to the metric-matched system fonts. */
+@media (prefers-reduced-data: reduce) {
+  :root { --font-sans: "Instrument Sans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --font-serif: "Instrument Serif Fallback", ui-serif, Georgia, serif; --font-mono: "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  [data-st-decorative] { display: none !important; } video[autoplay] { display: none; }
+}

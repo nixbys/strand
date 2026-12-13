@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Page title</title>
   <meta name="description" content="One sentence about this page.">
   <!-- Strand themes are set with data-theme="light" or "dark" on <html>. This line follows the
@@ -12,6 +12,20 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- Site files (robots.txt, manifest, PNG icons, feed, security.txt and more): see site/README.md -->
+  <link rel="apple-touch-icon" href="site/apple-touch-icon.png">
+  <link rel="manifest" href="site/site.webmanifest">
+  <!-- <link rel="alternate" type="application/atom+xml" title="Journal" href="/feed.xml"> -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="format-detection" content="telephone=no">
+  <!-- How the page looks when shared. Use an absolute URL for the image (1200 x 630, PNG or JPEG). -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Page title">
+  <meta property="og:description" content="One sentence about this page.">
+  <meta property="og:url" content="https://example.com/">
+  <meta property="og:image" content="https://example.com/og-image.png">
+  <meta property="og:image:alt" content="What the image shows">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- 1. tokens, 2. core, 3. only the modules this page uses (see docs/ and tools/strand-build.mjs --list).
        Paths assume this file sits in a folder beside dist/, as templates/ does in a Strand release. -->

@@ -1,0 +1,7 @@
+/* TEAM */
+Site: Example
+Contact: hello@example.com
+
+/* SITE */
+Built with: Strand design pack
+Standards: HTML, CSS, WCAG 2.2 AA

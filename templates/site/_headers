@@ -1,0 +1,13 @@
+# Netlify and Cloudflare Pages read this file. Adjust the policy if you load anything from another site.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  # HTTPS only, for a year. includeSubDomains covers every subdomain: remove it if any subdomain is not on HTTPS yet.
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# Only for files whose names change when their content does
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example journal</title>
+  <link href="https://example.com/journal/"/>
+  <link rel="self" href="https://example.com/feed.xml"/>
+  <id>https://example.com/journal/</id>
+  <updated>2026-01-01T00:00:00Z</updated>
+  <author><name>Example</name></author>
+  <entry>
+    <title>First post</title>
+    <link href="https://example.com/journal/first-post.html"/>
+    <id>https://example.com/journal/first-post.html</id>
+    <updated>2026-01-01T00:00:00Z</updated>
+    <summary>One or two sentences about the post.</summary>
+  </entry>
+</feed>

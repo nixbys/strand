@@ -1,11 +1,44 @@
 {
   "name": "@nixbys/strand",
   "version": "0.2.0",
-  "description": "Modular, framework-free UI kit with tokens, 18 opt-in modules and a contrast-safe theme picker",
+  "description": "One design pack for any brand, framework or product: tokens, accessible components and themes that change colour, corners, density and type. No dependencies, no tracking.",
   "license": "MIT",
-  "files": ["dist", "fonts", "templates", "tokens.json", "tokens.css", "tools"],
+  "files": [
+    "dist",
+    "fonts",
+    "templates",
+    "tokens.json",
+    "tokens.css",
+    "tools"
+  ],
   "style": "dist/strand.all.min.css",
   "main": "dist/strand.all.min.js",
-  "scripts": { "size": "node tools/check-size.mjs", "list": "node tools/strand-build.mjs --list" },
-  "keywords": ["ui", "design-system", "css", "components", "theme", "accessibility"]
+  "scripts": {
+    "size": "node tools/check-size.mjs",
+    "list": "node tools/strand-build.mjs --list"
+  },
+  "keywords": [
+    "design-system",
+    "ui-kit",
+    "css",
+    "components",
+    "design-tokens",
+    "theming",
+    "accessibility",
+    "wcag",
+    "rtl",
+    "dark-mode",
+    "framework-agnostic",
+    "vanilla-js",
+    "privacy"
+  ],
+  "browserslist": [
+    "safari >= 15.4",
+    "ios_saf >= 15.4",
+    "chrome >= 100",
+    "edge >= 100",
+    "samsung >= 18",
+    "firefox >= 102"
+  ],
+  "homepage": "https://nixbys.github.io/strand/"
 }

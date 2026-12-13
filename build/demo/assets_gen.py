@@ -4,6 +4,7 @@ import json,os,re,shutil
 from common import OUT
 os.makedirs(OUT+'/assets',exist_ok=True)
 P=ROOT
+shutil.copy(ROOT+'/brand/strand-mark.svg',OUT+'/assets/strand-mark.svg')
 # one source of truth: the published tokens.css, comments stripped
 open(OUT+'/assets/tokens.css','w').write(re.sub(r'\s*/\*.*?\*/','',open(ROOT+'/tokens.css').read(),flags=re.S))
 shutil.copytree(ROOT+'/fonts',OUT+'/fonts',dirs_exist_ok=True)
