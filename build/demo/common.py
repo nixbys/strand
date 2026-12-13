@@ -54,5 +54,5 @@ def page(path,html):
     js='<script src="assets/strand.core.min.js"></script>'+''.join(f'<script src="assets/strand.{m}.min.js"></script>' for m in used if os.path.exists(f'{DIST}/strand.{m}.min.js'))
     html=_levels(html).replace('<link rel="stylesheet" href="assets/strand.css">',css).replace('<script src="assets/strand.js"></script>',js)
     # scripts must not write style="" into HTML under a strict Content Security Policy; Strand applies data-st-style
-    html=re.sub(r'<script>(.*?)</script>',lambda m:'<script>'+re.sub(r'(?<![-\w.])style=','data-st-style=',m.group(1))+'</script>',html,flags=re.S)
+    html=re.sub(r'<script>(.*?)</script[^>]*>',lambda m:'<script>'+re.sub(r'(?<![-\w.])style=','data-st-style=',m.group(1))+'</script>',html,flags=re.S|re.I)
     open(f'{OUT}/{path}','w').write(html)

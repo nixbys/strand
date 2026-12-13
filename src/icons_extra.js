@@ -1,3 +1,6 @@
+// Extra icons. build/bundle.sh copies the entries between the braces into the ICONS map in base.js;
+// the declaration only keeps this a valid script for editors and code scanning.
+var ICONS_EXTRA = {
     'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     captions: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h3M7 15h3M13 11h4M13 15h4"/>',
@@ -41,3 +44,4 @@
     gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-3 0-4-4-1.5-4S12 8 12 8zm0 0c3 0 4-4 1.5-4S12 8 12 8z"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
     package: '<path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4zM3.5 7.5 12 12l8.5-4.5M12 12v8.5"/>',
+};

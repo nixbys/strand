@@ -21,7 +21,7 @@ INLINE = {}
 def rewrite(html):
     def script(m):
         key = f'/__inline/{len(INLINE)}.js'; INLINE[key] = m.group(2).encode(); return f'<script{m.group(1)} src="{key}"></script>'
-    html = re.sub(r'<script((?:(?!\bsrc=)[^>])*)>(.*?)</script>', script, html, flags=re.S)
+    html = re.sub(r'<script((?:(?!\bsrc=)[^>])*)>(.*?)</script[^>]*>', script, html, flags=re.S | re.I)
     return re.sub(r'(<[^>]*?\s)style=', r'\1data-st-style=', html)
 
 class H(http.server.SimpleHTTPRequestHandler):
@@ -32,8 +32,10 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split('?')[0]
         if path in INLINE: return self.send_body(INLINE[path], 'text/javascript')
-        if path.endswith('.html') and os.path.exists(ROOT + path):
-            return self.send_body(rewrite(open(ROOT + path, encoding='utf-8').read()).encode(), 'text/html; charset=utf-8')
+        # only files inside the served folder: resolve the path, then check where it landed
+        full = os.path.realpath(os.path.join(ROOT, path.lstrip('/')))
+        if full.endswith('.html') and full.startswith(os.path.realpath(ROOT) + os.sep) and os.path.isfile(full):
+            return self.send_body(rewrite(open(full, encoding='utf-8').read()).encode(), 'text/html; charset=utf-8')
         super().do_GET()
     def send_body(self, body, kind):
         self.send_response(200); self.send_header('Content-Type', kind); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)

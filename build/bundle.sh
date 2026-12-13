@@ -4,6 +4,7 @@ P="$(cd ../docs/components && pwd)"
 python3 - <<'PY'
 b=open('base.js').read()
 x=open('icons_extra.js').read()
+x=x[x.index('= {\n')+4:x.rindex('};')]  # the entries only, without the wrapper
 b=b.replace("var ICONS = {\n","var ICONS = {\n"+x,1)
 b=b.replace('icons: Object.keys(ICONS)','icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }')
 # ext runs after Strand is exported
