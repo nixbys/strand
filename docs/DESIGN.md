@@ -124,3 +124,26 @@ Strand now covers the component families that most kinds of site need, not one g
 
 ## Theme presets and mixing
 Settings > Appearance offers 8 curated presets plus free mixing (accent, secondary accent, surface tint, radius), all contrast-checked. See `components/Theme/README.md`.
+
+## Privacy tools and hardened browsers
+
+Some visitors run Tor Browser, Firefox with "resist fingerprinting", Brave shields, iOS Lockdown Mode, script blockers or strict cookie settings. Strand is built so those visitors get a working site, not a lockout.
+
+**What changes for them**
+
+| Protection | Effect on Strand | What Strand does |
+|---|---|---|
+| Fonts blocked (Tor "Safest", Lockdown Mode, `use_document_fonts=0`) | Instrument and JetBrains Mono do not load | Falls back to system fonts; layout is checked to survive it |
+| Fingerprinting resistance | No `prefers-reduced-motion` or colour-scheme signal; canvas reads blanked or randomised | Site-level **Reduce motion** switch (`[data-st-motion-toggle]`, `Strand.reduceMotion(true)`); "theme from image" detects altered canvas data and asks for a colour instead |
+| Storage blocked | Settings (theme, shortcuts, motion) are not remembered | Every storage call is wrapped; settings still apply for the visit |
+| JavaScript off (Tor "Safest", NoScript) | Icons from `<i data-icon>` and JS-built widgets do not render | Plain HTML content and links still work; progressive enhancement is tracked as an issue |
+| WebGL, WebAssembly, JIT off (Lockdown Mode) | None: Strand uses none of them | - |
+
+**Rules for sites built with Strand**
+
+1. Detect capabilities, not tools. Check whether the feature you need works (for example, read back a canvas pixel you drew) rather than guessing the browser or extension.
+2. Degrade one feature, never the page. If something is missing, explain that feature and offer another way; keep the rest of the site usable.
+3. Do not block visitors for their privacy settings: no ad-blocker walls, bait elements, fingerprinting scripts, third-party "detector" services or IP blocklists for Tor. Legal gates (age or region rules a site must follow) are the exception, and they say plainly why.
+4. Make no third-party requests. Fonts, icons and scripts are self-hosted, so blockers have nothing to break.
+
+`tests/hardened-check.py` runs the demo in Firefox with fingerprinting resistance, page fonts blocked and storage blocked, and reports which pages need JavaScript.

@@ -40,7 +40,10 @@ async def run(p, name):
     await pg.goto(B + 'shop.html'); await pg.wait_for_timeout(900)
     await pg.evaluate("window.scrollTo(0,0)")
     el = await pg.query_selector('.st-product')
-    await el.scroll_into_view_if_needed(); await el.hover(); await pg.wait_for_timeout(400)
+    await el.scroll_into_view_if_needed(); await el.hover()
+    # wait for the transition to settle instead of sampling it mid-way (slow CI runners)
+    try: await pg.wait_for_function("(()=>{const e=document.querySelector('.st-product:hover');return e&&['0px -2px','0 -2px'].includes(getComputedStyle(e).translate)})()", timeout=3000)
+    except Exception: pass
     tr = await pg.evaluate("getComputedStyle(document.querySelector('.st-product:hover')||document.body).translate")
     ok('product lifts 2px on hover (' + tr + ')', tr in ('0px -2px', '0 -2px'))
     ok('product still revealed (opacity 1)', await pg.evaluate("+getComputedStyle(document.querySelector('.st-product:hover')||document.querySelector('.st-product')).opacity===1"))

@@ -557,8 +557,24 @@
   function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
   function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var S = W.Strand;
+  // Reduced motion: the OS setting, or the site setting (data-st-motion="reduce" on <html>, saved as st-motion).
+  // Hardened browsers (Tor Browser, Firefox resistFingerprinting) report no OS preference, so the site setting matters there.
+  function reduce() { return D.documentElement.getAttribute('data-st-motion') === 'reduce' || !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function reduceMotion(v) {
+    if (v === undefined) return reduce();
+    if (v) D.documentElement.setAttribute('data-st-motion', 'reduce'); else D.documentElement.removeAttribute('data-st-motion');
+    try { localStorage.setItem('st-motion', v ? 'reduce' : 'auto'); } catch (e) { }
+    emit(D, 'st:motion', { reduce: !!v });
+  }
+  try { if (localStorage.getItem('st-motion') === 'reduce') D.documentElement.setAttribute('data-st-motion', 'reduce'); } catch (e) { }
+  function syncMotion() { $$('[data-st-motion-toggle]').forEach(function (i) { i.checked = D.documentElement.getAttribute('data-st-motion') === 'reduce'; }); }
+  if (!D.__stMotion) {
+    D.__stMotion = true;
+    D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-st-motion-toggle]')) reduceMotion(e.target.checked); });
+    D.addEventListener('st:motion', syncMotion);
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', syncMotion); else syncMotion();
+  }
 
   // ---- one-time delegated handlers
   if (!D.__stx) {
@@ -660,7 +676,7 @@
   function counter(el) {
     var to = parseFloat(el.dataset.stCountTo), dec = (el.dataset.stCountTo.split('.')[1] || '').length, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
     function fmt(n) { return pre + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; }
-    if (reduce) { el.textContent = fmt(to); return; }
+    if (reduce()) { el.textContent = fmt(to); return; }
     var t0 = null; function f(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(f); } requestAnimationFrame(f);
   }
 
@@ -671,7 +687,7 @@
     $$('.st-composer textarea', root).forEach(function (t) { var b = $('[data-st-post]', t.closest('.st-composer')); if (b && !t.__c) { t.__c = 1; b.disabled = !t.value.trim(); } });
     var rv = $$('[data-st-reveal]:not(.is-in)', root);
     if (rv.length) {
-      if (!('IntersectionObserver' in W) || reduce) rv.forEach(function (e) { e.classList.add('is-in'); });
+      if (!('IntersectionObserver' in W) || reduce()) rv.forEach(function (e) { e.classList.add('is-in'); });
       else { io = io || new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('is-in'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -8% 0px' }); rv.forEach(function (e) { if (!e.__io) { e.__io = 1; io.observe(e); } }); }
     }
     var cs = $$('[data-st-count-to]', root).filter(function (e) { return !e.__cn; });
@@ -695,6 +711,7 @@
   }
   W.Strand.initExt = init;
   W.Strand.sparkline = spark;
+  W.Strand.reduceMotion = reduceMotion;
   var base = W.Strand.init; W.Strand.init = function (r) { base(r); init(r); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
 })();

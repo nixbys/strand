@@ -12,6 +12,7 @@
 .st-kcard[data-dragging] { opacity: .3; }
 .st-kcard-meta { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 12px; flex-wrap: wrap; }
 .st-kcard-meta .st-avatars, .st-kcard-meta .st-avatar { margin-left: auto; }
+.st-kcard-meta > span:has(> .st-ico) { display: inline-flex; align-items: center; gap: 4px; }
 .st-kghost { position: fixed; z-index: 300; pointer-events: none; box-shadow: var(--shadow-lg); transform: rotate(2deg); opacity: .96; cursor: grabbing; margin: 0; }
 .st-kdrop { height: 3px; border-radius: 3px; background: var(--accent); margin: -2px 0; }
 .st-kadd { display: flex; align-items: center; gap: 6px; margin: 0 8px 8px; padding: 8px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink-muted); font: 500 13px var(--font-sans); cursor: pointer; text-align: left; }

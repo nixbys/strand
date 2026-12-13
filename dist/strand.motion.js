@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var W = window, D = document, S = W.Strand = W.Strand || {};
-  var rm = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var rm = { get matches() { return mq.matches || D.documentElement.getAttribute('data-st-motion') === 'reduce'; } };
   var timers = new WeakMap();
 
   function play(el, name, ms) {

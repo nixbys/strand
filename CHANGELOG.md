@@ -5,6 +5,12 @@
 - Pointer targets are at least 24 x 24 px (WCAG 2.5.8): calendar events, inbox stars, reactions, sortable table headers, chart legend, comment actions, standalone links.
 - The keyboard shortcuts sheet has a switch to turn off single-key shortcuts (WCAG 2.1.4); the demo Settings page has the same switch.
 - Demo: escape user text before inserting it as HTML.
+- Reduce motion setting for browsers that hide the system preference (Tor Browser, Firefox resistFingerprinting): `Strand.reduceMotion(true)`, a `[data-st-motion-toggle]` switch, or `data-st-motion="reduce"` on `<html>`. The demo Settings page has the switch.
+- Theme from image: detects canvas data blanked or randomised by privacy protections and asks for a colour instead of showing wrong ones.
+- Added `templates/starter.html` and `templates/favicon.svg`, and a framework guide (docs/FRAMEWORKS.md: Laravel, React, Vue, Angular).
+- Design guide: privacy tools and hardened browsers (what changes, and rules for sites built with Strand).
+- Demo: favicon and web app manifest.
+- Tests: `hardened-check.py` (Firefox with fingerprinting resistance, fonts and storage blocked), `site-check.py`, `icon-align-check.py`, `a11y-check.py` (axe WCAG 2.2 AA, runtime errors in three engines, visible focus); layout checks cover 320 px and WCAG text spacing.
 - Demo navigation: an "Explore the demo" section on the home page, "All pages" in the site header, social sidebar and admin sidebar; sidebar links go to the right pages; the social top bar shows labels; no dead links.
 
 ## 0.1.0 - 2026-12-12

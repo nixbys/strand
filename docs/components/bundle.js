@@ -557,8 +557,24 @@
   function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
   function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var S = W.Strand;
+  // Reduced motion: the OS setting, or the site setting (data-st-motion="reduce" on <html>, saved as st-motion).
+  // Hardened browsers (Tor Browser, Firefox resistFingerprinting) report no OS preference, so the site setting matters there.
+  function reduce() { return D.documentElement.getAttribute('data-st-motion') === 'reduce' || !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function reduceMotion(v) {
+    if (v === undefined) return reduce();
+    if (v) D.documentElement.setAttribute('data-st-motion', 'reduce'); else D.documentElement.removeAttribute('data-st-motion');
+    try { localStorage.setItem('st-motion', v ? 'reduce' : 'auto'); } catch (e) { }
+    emit(D, 'st:motion', { reduce: !!v });
+  }
+  try { if (localStorage.getItem('st-motion') === 'reduce') D.documentElement.setAttribute('data-st-motion', 'reduce'); } catch (e) { }
+  function syncMotion() { $$('[data-st-motion-toggle]').forEach(function (i) { i.checked = D.documentElement.getAttribute('data-st-motion') === 'reduce'; }); }
+  if (!D.__stMotion) {
+    D.__stMotion = true;
+    D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-st-motion-toggle]')) reduceMotion(e.target.checked); });
+    D.addEventListener('st:motion', syncMotion);
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', syncMotion); else syncMotion();
+  }
 
   // ---- one-time delegated handlers
   if (!D.__stx) {
@@ -660,7 +676,7 @@
   function counter(el) {
     var to = parseFloat(el.dataset.stCountTo), dec = (el.dataset.stCountTo.split('.')[1] || '').length, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
     function fmt(n) { return pre + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; }
-    if (reduce) { el.textContent = fmt(to); return; }
+    if (reduce()) { el.textContent = fmt(to); return; }
     var t0 = null; function f(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(f); } requestAnimationFrame(f);
   }
 
@@ -671,7 +687,7 @@
     $$('.st-composer textarea', root).forEach(function (t) { var b = $('[data-st-post]', t.closest('.st-composer')); if (b && !t.__c) { t.__c = 1; b.disabled = !t.value.trim(); } });
     var rv = $$('[data-st-reveal]:not(.is-in)', root);
     if (rv.length) {
-      if (!('IntersectionObserver' in W) || reduce) rv.forEach(function (e) { e.classList.add('is-in'); });
+      if (!('IntersectionObserver' in W) || reduce()) rv.forEach(function (e) { e.classList.add('is-in'); });
       else { io = io || new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('is-in'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -8% 0px' }); rv.forEach(function (e) { if (!e.__io) { e.__io = 1; io.observe(e); } }); }
     }
     var cs = $$('[data-st-count-to]', root).filter(function (e) { return !e.__cn; });
@@ -695,6 +711,7 @@
   }
   W.Strand.initExt = init;
   W.Strand.sparkline = spark;
+  W.Strand.reduceMotion = reduceMotion;
   var base = W.Strand.init; W.Strand.init = function (r) { base(r); init(r); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
 })();
@@ -942,7 +959,7 @@
     list: function () { return HK.list.slice(); },
     sheet: function () {
       var g = {}; HK.list.forEach(function (h) { if (h.desc) (g[h.group || 'General'] = g[h.group || 'General'] || []).push(h); });
-      var html = '<div class="st-hk-sheet">' + Object.keys(g).map(function (k) { return '<div><h4>' + esc(k) + '</h4>' + g[k].map(function (h) { return '<div class="st-hk-row"><span>' + esc(h.desc) + '</span>' + kbd(h.keys) + '</div>'; }).join('') + '</div>'; }).join('') + '</div><label class="st-switch-row" style="display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><input type="checkbox" class="st-switch" data-st-hk-toggle ' + (HK.enabled ? 'checked' : '') + '><span>Enable single-key shortcuts<br><small class="st-muted">Modifier shortcuts such as Ctrl+K stay on.</small></span></label>';
+      var html = '<div class="st-hk-sheet">' + Object.keys(g).map(function (k) { return '<div><h4>' + esc(k) + '</h4>' + g[k].map(function (h) { return '<div class="st-hk-row"><span>' + esc(h.desc) + '</span>' + kbd(h.keys) + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
       var dlg = $('#st-hk-dialog'); if (!dlg) { dlg = D.createElement('dialog'); dlg.id = 'st-hk-dialog'; dlg.className = 'st-modal'; dlg.setAttribute('aria-label', 'Keyboard shortcuts'); D.body.appendChild(dlg); }
       dlg.innerHTML = '<div class="st-modal-head"><h2 class="st-h3" style="margin:0">Keyboard shortcuts</h2><button class="st-btn st-btn--icon st-btn--ghost" data-st-close aria-label="Close">' + ic('x') + '</button></div><div class="st-modal-body"><label class="st-switch" style="margin-bottom:16px"><input type="checkbox" role="switch" data-st-hk-toggle' + (HK.enabled ? ' checked' : '') + '><span>Single-key shortcuts</span></label>' + html + '</div>'; if (!dlg.open) dlg.showModal();
     }
@@ -962,7 +979,6 @@
     if (hit) { HK.seq = ''; if (hit.prevent !== false) e.preventDefault(); hit.run(e); if (hit.toast) hint(hit.toast); return; }
     if (pre) { HK.seq = seq; HK.seqT = now; hint(pretty(seq)[0].join('+') + ' ...'); e.preventDefault(); } else HK.seq = '';
   });
-  D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-st-hk-toggle]')) hotkeys.enabled(e.target.checked); });
   function declarative(root) {
     $$('[data-st-hotkey]', root || D).forEach(function (el) {
       if (el.__hk) return; el.__hk = 1; var k = el.dataset.stHotkey; el.setAttribute('aria-keyshortcuts', k.replace(/mod/i, 'Control'));
@@ -1325,6 +1341,15 @@
     }
     function setSec(key, val) { var n = clone(state); if (key === 'accent2') n.accent2 = val; else if (key === 'tint') n.tint.color = val; else n.tint.amount = val; apply(n); render(); }
     function say(t) { live.textContent = t; }
+    // draw a known pattern and read it back: privacy protections add noise or return blank pixels
+    function canvasTrusted() {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 4; var t = c.getContext('2d', { willReadFrequently: true });
+        t.fillStyle = 'rgb(23,111,201)'; t.fillRect(0, 0, 4, 4); var d = t.getImageData(0, 0, 4, 4).data;
+        for (var i = 0; i < d.length; i += 4) if (d[i] !== 23 || d[i + 1] !== 111 || d[i + 2] !== 201) return false;
+        return true;
+      } catch (e) { return false; }
+    }
     function set(hex, persist) { var n = clone(state); n.accent = hex; apply(n, persist); render(); say('Accent set to ' + hex); }
     function render() {
       var a = state.accent, f = formats(a), d = derive(state); renderThemes(); acc2In.value = state.accent2 || ''; acc2Native.value = state.accent2 || a; tintIn.value = state.tint.color || ''; tintNative.value = state.tint.color || '#808080'; tintAmt.value = state.tint.amount; tintOut.textContent = state.tint.color ? state.tint.amount + '%' : 'off';
@@ -1357,6 +1382,7 @@
       img = i; var maxW = Math.min(root.clientWidth || 480, 640), sc = Math.min(1, maxW / i.naturalWidth);
       canvas.width = Math.round(i.naturalWidth * sc); canvas.height = Math.round(i.naturalHeight * sc);
       var x = canvas.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, canvas.width, canvas.height);
+      if (!canvasTrusted()) { var m = 'Your browser protects image data, so colours cannot be read from images. Pick a colour or type a hex code instead.'; say(m); err.textContent = m; imgWrap.hidden = true; return; }
       try { x.getImageData(0, 0, 1, 1); } catch (e) { say('This image host blocks pixel access. Upload the file instead.'); err.textContent = 'This image host blocks pixel access. Download it and upload the file instead.'; imgWrap.hidden = true; return; }
       imgWrap.hidden = false; showPalette(extract(i, 10)); cx = canvas.width >> 1; cy = canvas.height >> 1; say('Image loaded. ' + palEl.children.length + ' colours extracted.');
     }
@@ -1429,7 +1455,8 @@
 (function () {
   'use strict';
   var W = window, D = document, S = W.Strand = W.Strand || {};
-  var rm = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var rm = { get matches() { return mq.matches || D.documentElement.getAttribute('data-st-motion') === 'reduce'; } };
   var timers = new WeakMap();
 
   function play(el, name, ms) {

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page title</title>
+  <meta name="description" content="One sentence about this page.">
+  <!-- Strand themes are set with data-theme="light" or "dark" on <html>. This line follows the
+       visitor's system setting; replace it to offer a choice (see the theme module). -->
+  <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'</script>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- 1. tokens, 2. core, 3. only the modules this page uses (see docs/ and tools/strand-build.mjs --list).
+       Paths assume this file sits in a folder beside dist/, as templates/ does in a Strand release. -->
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../dist/strand.core.min.css">
+  <script src="../dist/strand.core.min.js" defer></script>
+</head>
+<body class="st-stage st-flush">
+  <a class="st-skip" href="#main">Skip to content</a>
+
+  <header class="st-sitehead">
+    <div class="st-container">
+      <a class="st-brand" href="./">Product</a>
+      <nav class="st-sitenav" aria-label="Primary">
+        <a href="./" aria-current="page">Home</a>
+        <a href="#">Docs</a>
+        <a href="#">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="st-section">
+      <div class="st-container st-stack" style="--gap:16px">
+        <h1 class="st-h1">Page heading</h1>
+        <p class="st-lead">A short introduction. Every colour, size and space comes from the tokens, so themes and dark mode need no extra CSS.</p>
+        <div class="st-cluster">
+          <button class="st-btn st-btn--primary" data-st-toast="success|Saved|Your changes are stored.">Run an action</button>
+          <a class="st-btn" href="#">Secondary</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="st-foot">
+    <div class="st-container"><p class="st-muted">Footer text.</p></div>
+  </footer>
+</body>
+</html>

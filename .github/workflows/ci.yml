@@ -37,10 +37,19 @@ jobs:
           python tests/itest2.py
       - name: Theme module (3 engines)
         run: python tests/ttheme.py
-      - name: Layout and alignment
+      - name: Site structure (links, anchors, titles, headings)
+        run: python tests/site-check.py demo
+      - name: Layout and alignment (320 to 1280 px)
         run: |
           python tests/layout-check.py demo
           python tests/align-check.py demo
+          python tests/icon-align-check.py demo
+      - name: Text spacing (WCAG 1.4.12)
+        run: python tests/layout-check.py demo --widths 390,1280 --text-spacing
+      - name: Accessibility, runtime errors and keyboard focus
+        run: python tests/a11y-check.py demo
+      - name: Hardened browsers (fingerprinting resistance, fonts and storage blocked)
+        run: python tests/hardened-check.py demo
       - name: Motion
         run: |
           python tests/motion-check.py

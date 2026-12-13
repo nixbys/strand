@@ -241,6 +241,15 @@
     }
     function setSec(key, val) { var n = clone(state); if (key === 'accent2') n.accent2 = val; else if (key === 'tint') n.tint.color = val; else n.tint.amount = val; apply(n); render(); }
     function say(t) { live.textContent = t; }
+    // draw a known pattern and read it back: privacy protections add noise or return blank pixels
+    function canvasTrusted() {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 4; var t = c.getContext('2d', { willReadFrequently: true });
+        t.fillStyle = 'rgb(23,111,201)'; t.fillRect(0, 0, 4, 4); var d = t.getImageData(0, 0, 4, 4).data;
+        for (var i = 0; i < d.length; i += 4) if (d[i] !== 23 || d[i + 1] !== 111 || d[i + 2] !== 201) return false;
+        return true;
+      } catch (e) { return false; }
+    }
     function set(hex, persist) { var n = clone(state); n.accent = hex; apply(n, persist); render(); say('Accent set to ' + hex); }
     function render() {
       var a = state.accent, f = formats(a), d = derive(state); renderThemes(); acc2In.value = state.accent2 || ''; acc2Native.value = state.accent2 || a; tintIn.value = state.tint.color || ''; tintNative.value = state.tint.color || '#808080'; tintAmt.value = state.tint.amount; tintOut.textContent = state.tint.color ? state.tint.amount + '%' : 'off';
@@ -273,6 +282,7 @@
       img = i; var maxW = Math.min(root.clientWidth || 480, 640), sc = Math.min(1, maxW / i.naturalWidth);
       canvas.width = Math.round(i.naturalWidth * sc); canvas.height = Math.round(i.naturalHeight * sc);
       var x = canvas.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, canvas.width, canvas.height);
+      if (!canvasTrusted()) { var m = 'Your browser protects image data, so colours cannot be read from images. Pick a colour or type a hex code instead.'; say(m); err.textContent = m; imgWrap.hidden = true; return; }
       try { x.getImageData(0, 0, 1, 1); } catch (e) { say('This image host blocks pixel access. Upload the file instead.'); err.textContent = 'This image host blocks pixel access. Download it and upload the file instead.'; imgWrap.hidden = true; return; }
       imgWrap.hidden = false; showPalette(extract(i, 10)); cx = canvas.width >> 1; cy = canvas.height >> 1; say('Image loaded. ' + palEl.children.length + ' colours extracted.');
     }
