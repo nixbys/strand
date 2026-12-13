@@ -627,6 +627,9 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
   h1, h2, h3, h4 { break-after: avoid; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: var(--ink-muted); word-break: break-all; }
 }
+
+/* No JavaScript: a box that only a script fills is hidden; put a <noscript> notice or fallback before it */
+@media (scripting: none) { [data-st-js] { display: none !important; } }
 /* feed */
 .st-post { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); overflow: hidden; }
 .st-post-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 0; } .st-post-head > div { min-width: 0; flex: 1; } .st-post-head b { display: block; font-weight: 600; } .st-post-head a { text-decoration: none; } .st-post-head a:hover { text-decoration: underline; }

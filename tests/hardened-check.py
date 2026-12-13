@@ -8,7 +8,8 @@ Fails (exit 1) on:
   notice   a failing widget does not show the "can't load" notice (what, why, what to do)
   canvas   "theme from image" shows colours that are not in the image (canvas data randomised or blanked
            by the browser must give a clear message instead), or shows the message in a normal browser
-Reports only (does not fail): pages that need JavaScript to show icons or content (see the no-JS issue).
+  no-js    with JavaScript off: an icon left blank, or an empty box at least 100 px tall that is not
+           explained by a notice (Tor Browser "Safest", NoScript)
 Needs: pip install playwright && playwright install chromium firefox"""
 import argparse, asyncio, glob, os, struct, subprocess, sys, tempfile, time, zlib
 from playwright.async_api import async_playwright
@@ -41,6 +42,13 @@ async def from_image(pg, base, img):
     hexes = await panel.locator('.st-tp-pal .st-tp-sw').evaluate_all('b => b.map(x => x.title)')
     near = [h for h in hexes if len(h) == 7 and max(abs(int(h[i:i + 2], 16) - c) for i, c in zip((1, 3, 5), RGB)) <= 12]
     return 'ok' if near else f'wrong colours {hexes[:4]}'
+
+# visible boxes with no content at all, ignoring overlays that are empty on purpose
+NOJS_EMPTY = r"""() => [...document.querySelectorAll('body *')].filter(e => {
+  if (e.children.length || e.textContent.trim() || e.closest('svg, template, [hidden], dialog, [popover], .st-scrim, [aria-hidden="true"]')) return false;
+  if (/^(IMG|VIDEO|INPUT|TEXTAREA|SELECT|IFRAME|CANVAS|HR|BR)$/.test(e.tagName)) return false;
+  const r = e.getBoundingClientRect(); return r.width > 40 && r.height >= 100;
+}).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''))"""
 
 async def main():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '-d', a.folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -86,11 +94,11 @@ async def main():
             if r != 'ok': fails.append(('canvas', 'chromium default', r))
             await ctx.close()
             ctx = await cr.new_context(viewport={'width': 1280, 'height': 900}, java_script_enabled=False); pg = await ctx.new_page()
-            no_icons = 0
             for name in pages:
                 await pg.goto(base + name)
-                if await pg.locator('i[data-icon]').count(): no_icons += 1
-            print(f'no-js    {no_icons} / {len(pages)} pages show blank icons without JavaScript (report only)')
+                n = await pg.locator('i[data-icon]').count()
+                if n: fails.append(('no-js', name, f'{n} icons blank'))
+                for box in await pg.evaluate(NOJS_EMPTY): fails.append(('no-js', name, f'empty box {box} with no notice'))
             await cr.close()
     finally:
         srv.terminate()

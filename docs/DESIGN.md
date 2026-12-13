@@ -136,7 +136,7 @@ Some visitors run Tor Browser, Firefox with "resist fingerprinting", Brave shiel
 | Fonts blocked (Tor "Safest", Lockdown Mode, `use_document_fonts=0`) | Instrument and JetBrains Mono do not load | Falls back to metric-matched system fonts (`Instrument Sans Fallback` and the others), so text keeps its size and nothing jumps |
 | Fingerprinting resistance | No `prefers-reduced-motion` or colour-scheme signal; canvas reads blanked or randomised | Site-level **Reduce motion** switch (`[data-st-motion-toggle]`, `Strand.reduceMotion(true)`); "theme from image" detects altered canvas data and asks for a colour instead |
 | Storage blocked | Settings (theme, shortcuts, motion) are not remembered | Every storage call is wrapped; settings still apply for the visit |
-| JavaScript off (Tor "Safest", NoScript) | Icons from `<i data-icon>` and JS-built widgets do not render | Plain HTML content and links still work; progressive enhancement is tracked as an issue |
+| JavaScript off (Tor "Safest", NoScript) | `<i data-icon>` placeholders and JS-built widgets do not render | Write icons as inline SVG (the demo does this at build time); give script-built widgets a `<noscript>` notice or a plain fallback and `data-st-js` on the host (see Feedback). Text, links and forms keep working |
 | WebGL, WebAssembly, JIT off (Lockdown Mode) | None: Strand uses none of them | - |
 
 **Rules for sites built with Strand**
@@ -150,4 +150,4 @@ Error pages (`templates/errors/`) follow the same rule as the "can't load" notic
 
 Strand also follows the display preferences people set for comfort or need: Windows contrast themes (`forced-colors`), more contrast, reduced transparency, reduced motion and print. The rules are in `src/prefs.css` and `tests/modes-check.py` checks them.
 
-`tests/hardened-check.py` runs the demo in Firefox with fingerprinting resistance, page fonts blocked and storage blocked, and reports which pages need JavaScript.
+`tests/hardened-check.py` runs the demo in Firefox with fingerprinting resistance, page fonts blocked and storage blocked, and fails if, with JavaScript off, an icon is blank or an empty box has no notice.

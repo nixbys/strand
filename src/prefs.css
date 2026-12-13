@@ -29,3 +29,6 @@
   h1, h2, h3, h4 { break-after: avoid; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: var(--ink-muted); word-break: break-all; }
 }
+
+/* No JavaScript: a box that only a script fills is hidden; put a <noscript> notice or fallback before it */
+@media (scripting: none) { [data-st-js] { display: none !important; } }

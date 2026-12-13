@@ -46,6 +46,45 @@ def _levels(html):
             tag=tag[:-1]+f' aria-level="{prev[0]+1}">'; lv=prev[0]+1
         prev[0]=lv; return tag
     return re.sub(r'<h([1-6])\b[^>]*>',f,html)
+# Icons are drawn at build time, so pages show them with JavaScript off (Tor Browser "Safest", NoScript).
+# The SVG matches Strand.icon() exactly; <i data-icon> inside scripts stays for the runtime to replace.
+def _icon_map():
+    src=os.path.join(BUILD,'..','src')
+    base=open(os.path.join(src,'base.js')).read(); extra=open(os.path.join(src,'icons_extra.js')).read()
+    block=base[base.index('var ICONS = {'):base.index('\n  };',base.index('var ICONS = {'))]+'\n'+extra
+    icons=dict(re.findall(r"^\s*'?([\w-]+)'?:\s*'([^']*)',?\s*$",block,flags=re.M))
+    flip=set(re.findall(r"'([\w-]+)': 1",re.search(r'var FLIP = \{([^}]*)\}',base).group(1)))
+    return icons,flip
+ICONS,FLIP=_icon_map()
+def _svg(m):
+    n,c=m.group(1),m.group(2)
+    if n not in ICONS: return m.group(0)
+    return f'<svg class="st-ico{" st-ico--flip" if n in FLIP else ""}{(" "+c) if c else ""}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[n]}</svg>'
+def _icons(html):
+    parts=re.split(r'(<script\b.*?</script[^>]*>)',html,flags=re.S|re.I)
+    return ''.join(x if i%2 else re.sub(r'<i data-icon="([\w-]+)"(?: class="([^"]*)")?></i>',_svg,x) for i,x in enumerate(parts))
+# Widgets that a script builds show nothing with JavaScript off. Each empty host handed to a Strand widget
+# gets the "can't load" notice in <noscript> before it, and data-st-js, which hides the empty box when
+# scripting is off. One-time code entry gets a working single field instead.
+NOJS_LABEL={'line':'This chart','bar':'This chart','radar':'This chart','donut':'This chart','gauge':'This chart','funnel':'This chart',
+            'hbar':'This chart','heatmap':'This chart','fullCal':'The calendar','mail':'Mail','messenger':'Messages','kanban':'The board'}
+NOJS_DEMO={'feed':'The feed','rl':'Search'}   # filled by the demo's own scripts, not by a Strand widget
+def nojs_notice(what):
+    return ('<noscript><div class="st-unavailable" role="status"><strong>'+what+' can’t load here</strong>'
+            '<p>Why: JavaScript is turned off in this browser, for example by Tor Browser’s Safest level or NoScript.</p>'
+            '<p>Allow scripts for this site to see it. The rest of the page works without them.</p></div></noscript>')
+OTP_FALLBACK=('<noscript><label class="st-label" for="otp-plain">6-digit code</label>'
+              '<input class="st-input" id="otp-plain" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></noscript>')
+def _nojs(html):
+    js=''.join(re.findall(r'<script>(.*?)</script>',html,flags=re.S))
+    hosts={i:fn for fn,i in re.findall(r'''Strand\.(\w+)\(document\.getElementById\(["'](\w+)["']\)''',js)}
+    hosts.update({i:fn for v,i,fn in re.findall(r'''var (\w+)=document\.getElementById\(["'](\w+)["']\);Strand\.(\w+)\(\1\b''',js)})
+    labels={i:NOJS_LABEL[fn] for i,fn in hosts.items() if fn in NOJS_LABEL}
+    labels.update({i:l for i,l in NOJS_DEMO.items() if re.search(rf'\bid="?{i}"?[\s>]',html)})
+    for i,what in labels.items():
+        html=re.sub(rf'<(div|ul)\b([^>]*?)\bid=("?){i}\3([\s>][^>]*)?>(</\1>)',
+                    lambda m:nojs_notice(what)+'<'+m.group(1)+m.group(2)+'id='+m.group(3)+i+m.group(3)+' data-st-js'+(m.group(4) or '')+'>'+m.group(5),html,count=1)
+    return re.sub(r'(<div class="st-otp"[^>]*)>(</div>)',lambda m:OTP_FALLBACK+m.group(1)+' data-st-js>'+m.group(2),html)
 def page(path,html):
     os.makedirs(OUT,exist_ok=True)
     body=re.sub(r'<head>.*?</head>','',html,flags=re.S)
@@ -55,4 +94,5 @@ def page(path,html):
     html=_levels(html).replace('<link rel="stylesheet" href="assets/strand.css">',css).replace('<script src="assets/strand.js"></script>',js)
     # scripts must not write style="" into HTML under a strict Content Security Policy; Strand applies data-st-style
     html=re.sub(r'<script>(.*?)</script[^>]*>',lambda m:'<script>'+re.sub(r'(?<![-\w.])style=','data-st-style=',m.group(1))+'</script>',html,flags=re.S|re.I)
+    html=_nojs(_icons(html))
     open(f'{OUT}/{path}','w').write(html)
