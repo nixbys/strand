@@ -46,11 +46,11 @@ npm ci --prefix build/mod                      # esbuild
 pip install playwright && playwright install chromium firefox webkit
 bash build/rebuild_all.sh
 node tools/check-size.mjs
-python3 tests/itest.py                         # also: itest2, ttheme, motion-check, motion-map-check
-python3 tests/layout-check.py demo && python3 tests/align-check.py demo
+python3 tests/itest.py                         # one of the checks; all of them are listed in docs/README.md
+python3 tests/layout-check.py demo
 ```
 
-CI runs all of these and fails if the committed `dist/` or `demo/` differ from a fresh build.
+CI runs every check and fails if the committed `dist/` or `demo/` differ from a fresh build.
 
 Layout rules and the checker: `docs/LAYOUT.md`, `tests/layout-check.py`. Performance audit: `docs/performance.md`.
 

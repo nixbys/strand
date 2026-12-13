@@ -14,9 +14,30 @@ Each folder has a README with markup, options and accessibility notes.
 [Accordion](components/Accordion/README.md) · [Admin](components/Admin/README.md) · [AdminKit](components/AdminKit/README.md) · [AuthKit](components/AuthKit/README.md) · [Badges](components/Badges/README.md) · [Button](components/Button/README.md) · [Cards](components/Cards/README.md) · [Chat](components/Chat/README.md) · [Choice](components/Choice/README.md) · [CodeBlock](components/CodeBlock/README.md) · [CommandPalette](components/CommandPalette/README.md) · [Commerce](components/Commerce/README.md) · [Content](components/Content/README.md) · [DataViz](components/DataViz/README.md) · [DatePicker](components/DatePicker/README.md) · [Feed](components/Feed/README.md) · [Feedback](components/Feedback/README.md) · [Files](components/Files/README.md) · [Forms](components/Forms/README.md) · [Forum](components/Forum/README.md) · [FullCalendar](components/FullCalendar/README.md) · [Gallery](components/Gallery/README.md) · [Gantt](components/Gantt/README.md) · [Hero](components/Hero/README.md) · [Hotkeys](components/Hotkeys/README.md) · [IconBadge](components/IconBadge/README.md) · [Inputs](components/Inputs/README.md) · [Kanban](components/Kanban/README.md) · [Layout](components/Layout/README.md) · [ListGroup](components/ListGroup/README.md) · [Mail](components/Mail/README.md) · [MegaMenu](components/MegaMenu/README.md) · [Menu](components/Menu/README.md) · [Messenger](components/Messenger/README.md) · [Motion](components/Motion/README.md) · [Navigation](components/Navigation/README.md) · [Overlays](components/Overlays/README.md) · [Player](components/Player/README.md) · [Playground](components/Playground/README.md) · [Select](components/Select/README.md) · [Shell](components/Shell/README.md) · [Table](components/Table/README.md) · [Tabs](components/Tabs/README.md) · [Theme](components/Theme/README.md) · [Workspace](components/Workspace/README.md)
 
 ## Rules and checks
-- [Layout rules](LAYOUT.md), enforced by `tests/layout-check.py`
-- [Alignment rules](ALIGNMENT.md), enforced by `tests/align-check.py` and `tests/icon-align-check.py`
-- [Motion map](MOTION.md), enforced by `tests/motion-map-check.py`
+- [Layout rules](LAYOUT.md), including screen sizes and right-to-left
+- [Alignment rules](ALIGNMENT.md)
+- [Motion map](MOTION.md)
+
+Every check below runs in CI on each push. Each one takes a folder of HTML pages (`demo`), except the first three, which test the demo's behaviour directly.
+
+| Check | What fails it |
+|---|---|
+| `itest.py`, `itest2.py` | A demo interaction that stops working (menus, forms, tabs, kanban, player and more) |
+| `ttheme.py` | The theme module in Chromium, Firefox or WebKit |
+| `motion-check.py`, `motion-map-check.py` | Animations that do not run as docs/MOTION.md describes, in all three engines |
+| `site-check.py` | Broken links, assets or anchors, duplicate ids, a missing title, not exactly one h1 |
+| `layout-check.py` | Content that spills, clips or overlaps from 320 to 1280 px; `--text-spacing` for WCAG 1.4.12, `--dir rtl` for right-to-left |
+| `align-check.py`, `icon-align-check.py` | Rows and icons out of line |
+| `a11y-check.py` | axe WCAG 2.2 AA violations, runtime errors, focus that cannot be seen |
+| `hardened-check.py` | Breakage in a hardened browser: fingerprinting resistance, fonts or storage blocked |
+| `cls-check.py` | Layout shift over 0.1 while a slow phone loads the page |
+| `modes-check.py` | Contrast themes, more contrast, reduced transparency or print that do not apply |
+| `csp-check.py` | Anything a strict Content Security Policy blocks, in Chromium and Firefox |
+| `scroll-check.py` | Content drawn over the sticky bars, a menu that leaves its button, long tasks while scrolling |
+| `rtl-check.py` | A box, arrow or arrow key that does not mirror under `dir="rtl"` |
+| `perf-check.py` | A page that misses a Core Web Vitals "good" threshold on a mid-range phone over slow 4G |
+
+`tools/check-size.mjs` holds the gzip size budgets.
 
 ## Audits and status
 - [Performance audit](performance.md)
