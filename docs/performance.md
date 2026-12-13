@@ -32,8 +32,20 @@ Bundle sizes (min / gzip): core 89 / 23 KB, everything 182 / 44 KB, theme module
 5. **Defer non-critical module scripts** (`defer` is already compatible; the modules are idempotent and hook on `DOMContentLoaded`).
 6. **Virtualise very long lists** (mail, files, tables beyond about 500 rows). Not needed for the demo (largest DOM 897).
 7. **Video:** `preload="metadata"` is used; add `poster` images and a lower-bitrate rendition for mobile.
-8. **Add Lighthouse CI and a CLS/LCP budget to the GitHub Action** so these numbers cannot regress.
+8. **Add a CLS/LCP budget to the GitHub Action** so these numbers cannot regress. Done without Lighthouse: `tests/perf-check.py` (see below) runs in CI.
+
+## Slow networks and devices
+
+`tests/perf-check.py` loads 8 key pages cold (cache off) under three profiles set through the Chrome DevTools Protocol, and measures LCP, the load event, CLS, the slowest click response (Event Timing API) and the longest task while scrolling. Only the phone profile is gated; CI fails if any page there misses a Core Web Vitals "good" threshold (LCP 2.5 s, CLS 0.1, click 200 ms, task 200 ms).
+
+| Profile | Network | CPU | LCP (range over 8 pages) | Worst CLS | Slowest click | Longest scroll task |
+|---|---|---|---|---|---|---|
+| Desktop, 1280 px | 9 Mbps, 60 ms | full speed | 0.32 to 0.49 s | 0.001 | 56 ms | none over 50 ms |
+| Phone, 390 px (gated) | 1.6 Mbps, 150 ms | 4x slower | 1.28 to 2.02 s | 0 | 32 ms | none over 50 ms |
+| Low-end phone, 390 px | 0.4 Mbps, 400 ms | 6x slower, 2 cores, memory pressure | 4.5 to 7.2 s | 0.017 | 32 ms | none over 50 ms |
+
+The test server sends files uncompressed (230 to 290 KB per page), so these load times are an upper bound; GitHub Pages compresses them. On the low-end profile, transfer time dominates: 260 KB at 0.4 Mbps is about 5 s before any CPU work. Clicks and scrolling stay well inside budget on every profile, so the slow part is the download, not the scripts.
 
 ## Limits
 
-Lab data on one machine, not field data. Real-device timing, slow networks and real CDN behaviour are not covered. A first cold load over a slow connection is dominated by the 174 KB payload; that is small, but not measured under network throttling here.
+Lab data on one machine, not field data. Real-device timing and real CDN behaviour are not covered; slow networks are emulated (see above), not measured on real ones.
