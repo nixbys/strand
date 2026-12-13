@@ -4,7 +4,8 @@ NAVG=[('Overview',[('admin.html','home','Dashboard',0)]),
 ('Work',[('admin-tasks.html','check-circle','Tasks',0),('admin-projects.html','list','Projects',0),('admin-calendar.html','calendar','Calendar',0),('admin-docs.html','edit','Docs',0),('admin-files.html','folder','Files',0)]),
 ('Communicate',[('admin-messages.html','message','Messages',3),('admin-inbox.html','mail','Inbox',2),('admin-board.html','users','Board',0),('admin-support.html','phone','Support',5)]),
 ('Business',[('admin-crm.html','star','CRM',0),('admin-orders.html','cart','Orders and invoices',0)]),
-('People and security',[('admin-users.html','users','Users',0),('admin-roles.html','lock','Roles',0),('admin-moderation.html','flag','Moderation',4),('admin-audit.html','clock','Audit log',0),('admin-integrations.html','link','Integrations',0),('admin-settings.html','settings','Settings',0)])]
+('People and security',[('admin-users.html','users','Users',0),('admin-roles.html','lock','Roles',0),('admin-moderation.html','flag','Moderation',4),('admin-audit.html','clock','Audit log',0),('admin-integrations.html','link','Integrations',0),('admin-settings.html','settings','Settings',0)]),
+('Demo',[('feed.html','message','Social app',0),('index.html','globe','Public site',0),('sitemap.html','list','All demo pages',0)])]
 NAV=[x for g in NAVG for x in g[1]]
 def shell(active,title,sub,actions,body,extra=''):
     n=''.join(f'<div class="st-side-group">{g}</div>'+''.join(f'<a class="st-side-item" href="{h}"{" aria-current=page" if h==active else ""}>{I(i)}<span class="st-side-label">{l}</span>{("<span class=%sst-badge st-badge--accent%s>%d</span>"%(chr(34),chr(34),b)) if b else ""}</a>' for h,i,l,b in items) for g,items in NAVG)

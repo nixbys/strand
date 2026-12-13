@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Fixed: the messenger send button showed no icon (padding squeezed it to 0 px). `layout-check` now fails on any icon squeezed below 10 px.
+- Pointer targets are at least 24 x 24 px (WCAG 2.5.8): calendar events, inbox stars, reactions, sortable table headers, chart legend, comment actions, standalone links.
+- The keyboard shortcuts sheet has a switch to turn off single-key shortcuts (WCAG 2.1.4); the demo Settings page has the same switch.
+- Demo: escape user text before inserting it as HTML.
+- Demo navigation: an "Explore the demo" section on the home page, "All pages" in the site header, social sidebar and admin sidebar; sidebar links go to the right pages; the social top bar shows labels; no dead links.
+
 ## 0.1.0 - 2026-12-12
 - First public release: core, 18 modules (including `theme` and `motion`), Orbit demo.
 - Fonts are self-hosted (`fonts/`, SIL OFL 1.1); no third-party requests.

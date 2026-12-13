@@ -944,9 +944,12 @@
       var g = {}; HK.list.forEach(function (h) { if (h.desc) (g[h.group || 'General'] = g[h.group || 'General'] || []).push(h); });
       var html = '<div class="st-hk-sheet">' + Object.keys(g).map(function (k) { return '<div><h4>' + esc(k) + '</h4>' + g[k].map(function (h) { return '<div class="st-hk-row"><span>' + esc(h.desc) + '</span>' + kbd(h.keys) + '</div>'; }).join('') + '</div>'; }).join('') + '</div><label class="st-switch-row" style="display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><input type="checkbox" class="st-switch" data-st-hk-toggle ' + (HK.enabled ? 'checked' : '') + '><span>Enable single-key shortcuts<br><small class="st-muted">Modifier shortcuts such as Ctrl+K stay on.</small></span></label>';
       var dlg = $('#st-hk-dialog'); if (!dlg) { dlg = D.createElement('dialog'); dlg.id = 'st-hk-dialog'; dlg.className = 'st-modal'; dlg.setAttribute('aria-label', 'Keyboard shortcuts'); D.body.appendChild(dlg); }
-      dlg.innerHTML = '<div class="st-modal-head"><h2 class="st-h3" style="margin:0">Keyboard shortcuts</h2><button class="st-btn st-btn--icon st-btn--ghost" data-st-close aria-label="Close">' + ic('x') + '</button></div><div class="st-modal-body">' + html + '</div>'; if (!dlg.open) dlg.showModal();
+      dlg.innerHTML = '<div class="st-modal-head"><h2 class="st-h3" style="margin:0">Keyboard shortcuts</h2><button class="st-btn st-btn--icon st-btn--ghost" data-st-close aria-label="Close">' + ic('x') + '</button></div><div class="st-modal-body"><label class="st-switch" style="margin-bottom:16px"><input type="checkbox" role="switch" data-st-hk-toggle' + (HK.enabled ? ' checked' : '') + '><span>Single-key shortcuts</span></label>' + html + '</div>'; if (!dlg.open) dlg.showModal();
     }
   };
+  D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-st-hk-toggle]')) hotkeys.enabled(e.target.checked); });
+  function syncHk() { D.querySelectorAll('[data-st-hk-toggle]').forEach(function (i) { i.checked = HK.enabled; }); }
+  D.addEventListener('st:hotkeys', syncHk); if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', syncHk); else syncHk();
   D.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.isComposing) return; var c = combo(e), t = e.target, single = !/mod|alt/.test(c);
     if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;

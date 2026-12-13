@@ -24,7 +24,7 @@ def hotkey_js():
     import json
     return '<script>window.ORBIT_GO='+json.dumps([[f,t,k] for f,t,g,i,k in PAGES if k])+';</script>'
 def foot_scripts(extra=''): return f'{extra}{palette()}{hotkey_js()}<script>if(window.Strand)Strand.init();</script></body></html>'
-PUB=[('index.html','Home'),('blog.html','Journal'),('shop.html','Shop'),('videos.html','Videos'),('pricing.html','Pricing'),('docs.html','Help'),('contact.html','Contact')]
+PUB=[('index.html','Home'),('blog.html','Journal'),('shop.html','Shop'),('videos.html','Videos'),('pricing.html','Pricing'),('docs.html','Help'),('contact.html','Contact'),('sitemap.html','All pages')]
 def sitehead(active):
     nav=''.join(f'<a href="{h}"{" aria-current=page" if h==active else ""}>{t}</a>' for h,t in PUB)
     return f'''<header class="st-sitehead"><div class="st-container"><a class="st-brand" href="index.html" style="font-size:18px">{LOGO}Orbit</a><nav class="st-sitenav" aria-label="Primary">{nav}<a class="st-only-mobile" href="login.html">Log in</a></nav>

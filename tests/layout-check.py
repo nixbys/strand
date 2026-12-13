@@ -6,6 +6,7 @@ Fails (exit 1) when it finds:
   clipped  text cut off by overflow:hidden without an ellipsis
   overlap  two pieces of visible text drawn on top of each other
   edge     a badge/dot that covers its own icon (badge box overlaps the svg it belongs to)
+  icon     a visible icon squeezed below 10 px (e.g. padding on a fixed-width icon button)
 Ignored on purpose: position:fixed overlays (cookie banners, toasts), closed <details>, aria-hidden, .st-sr, popovers/dialogs that are closed.
 Needs: pip install playwright && playwright install chromium"""
 import asyncio, subprocess, sys, time, glob, os, argparse
@@ -26,6 +27,7 @@ JS = r"""()=>{
   if(cs.overflowX==='hidden'&&cs.textOverflow!=='ellipsis'&&!e.children.length&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+2)out.push(['clipped',d(e),e.textContent.trim().slice(0,24)]);
   if(e.matches('.st-badge,.st-bell-dot')&&cs.position==='absolute'){const host=e.parentElement,ic=host&&host.querySelector(':scope > svg');if(ic){const r=e.getBoundingClientRect(),s=ic.getBoundingClientRect(),x=Math.min(r.right,s.right)-Math.max(r.left,s.left),y=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);if(x>3&&y>3)out.push(['edge',d(e)+' covers icon',Math.round(x)+'x'+Math.round(y)])}}
  });
+ document.querySelectorAll('svg.st-ico').forEach(s=>{const p=s.parentElement;if(!p||p.closest(skip)||closed(p))return;const pc=getComputedStyle(p);if(pc.display==='none'||pc.visibility==='hidden'||!p.getBoundingClientRect().width)return;const r=s.getBoundingClientRect();if(r.width<10||r.height<10)out.push(['icon',d(p),Math.round(r.width)+'x'+Math.round(r.height)])});
  const L=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){const t=n.textContent.trim();if(!t)continue;const e=n.parentElement;if(e.closest(skip)||closed(e)||fixed(e))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||cs.opacity==='0')continue;
   const g=document.createRange();g.selectNodeContents(n);const r=[...g.getClientRects()].filter(r=>r.width>2&&r.height>2)[0];if(r)L.push({e,r,t:t.slice(0,24)})}
