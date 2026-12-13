@@ -133,7 +133,7 @@ Some visitors run Tor Browser, Firefox with "resist fingerprinting", Brave shiel
 
 | Protection | Effect on Strand | What Strand does |
 |---|---|---|
-| Fonts blocked (Tor "Safest", Lockdown Mode, `use_document_fonts=0`) | Instrument and JetBrains Mono do not load | Falls back to system fonts; layout is checked to survive it |
+| Fonts blocked (Tor "Safest", Lockdown Mode, `use_document_fonts=0`) | Instrument and JetBrains Mono do not load | Falls back to metric-matched system fonts (`Instrument Sans Fallback` and the others), so text keeps its size and nothing jumps |
 | Fingerprinting resistance | No `prefers-reduced-motion` or colour-scheme signal; canvas reads blanked or randomised | Site-level **Reduce motion** switch (`[data-st-motion-toggle]`, `Strand.reduceMotion(true)`); "theme from image" detects altered canvas data and asks for a colour instead |
 | Storage blocked | Settings (theme, shortcuts, motion) are not remembered | Every storage call is wrapped; settings still apply for the visit |
 | JavaScript off (Tor "Safest", NoScript) | Icons from `<i data-icon>` and JS-built widgets do not render | Plain HTML content and links still work; progressive enhancement is tracked as an issue |

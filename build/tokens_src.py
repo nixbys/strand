@@ -52,9 +52,9 @@ T={
 "name":"Strand UI","version":1,
 "color":{"themes":[{"id":"light","name":"Light"},{"id":"dark","name":"Dark"}],"tokens":colors},
 "type":{"fonts":[],
- "families":{"sans":"\"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-             "serif":"\"Instrument Serif\", ui-serif, Georgia, serif",
-             "mono":"\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"},
+ "families":{"sans":"\"Instrument Sans\", \"Instrument Sans Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+             "serif":"\"Instrument Serif\", \"Instrument Serif Fallback\", ui-serif, Georgia, serif",
+             "mono":"\"JetBrains Mono\", \"JetBrains Mono Fallback\", ui-monospace, SFMono-Regular, Menlo, monospace"},
  "groups":[
   {"name":"Display","family":"sans","styles":[
    {"name":"display-xl","fontSize":"72px","lineHeight":"72px","fontWeight":600,"letterSpacing":"-0.04em","sample":"Interfaces, quietly made","usage":"Marketing hero headline only. One per page."},

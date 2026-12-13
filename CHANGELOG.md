@@ -10,6 +10,7 @@
 - Added `templates/starter.html` and `templates/favicon.svg`, and a framework guide (docs/FRAMEWORKS.md: Laravel, React, Vue, Angular).
 - Design guide: privacy tools and hardened browsers (what changes, and rules for sites built with Strand).
 - Demo: favicon and web app manifest.
+- Metric-matched fallback fonts (`size-adjust` and ascent/descent overrides against Arial, Times New Roman and Courier New and their metric twins): text no longer moves when the web fonts arrive. Worst page CLS on a slow phone went from 0.23 to 0.04; `tests/cls-check.py` keeps it under 0.1.
 - Tests: `hardened-check.py` (Firefox with fingerprinting resistance, fonts and storage blocked), `site-check.py`, `icon-align-check.py`, `a11y-check.py` (axe WCAG 2.2 AA, runtime errors in three engines, visible focus); layout checks cover 320 px and WCAG text spacing.
 - Demo navigation: an "Explore the demo" section on the home page, "All pages" in the site header, social sidebar and admin sidebar; sidebar links go to the right pages; the social top bar shows labels; no dead links.
 

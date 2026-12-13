@@ -101,9 +101,9 @@
   --radius-xl: 16px; /* Modals, flyouts, marketing tiles. */
   --radius-2xl: 24px; /* Hero panels and pricing cards. */
   --radius-pill: 9999px; /* Marketing CTAs, avatars, switches, badge pills. */
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
   --text-display-xl: 600 72px/72px var(--font-sans); /* Marketing hero headline only. One per page. */
   --text-display-lg: 600 56px/58px var(--font-sans); /* Section hero headlines. */
   --text-display-serif: italic 400 48px/50px var(--font-serif); /* One italic word or phrase inside a display headline; never a full sentence. */

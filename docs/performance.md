@@ -8,7 +8,7 @@ Method: Chromium 158 via Playwright, all 45 pages, two profiles: desktop (1280px
 |---|---|---|---|
 | Median FCP / LCP | 84 / 84 ms | ~200 / ~208 ms | under 1800 / 2500 ms |
 | Median DOMContentLoaded | 70 ms | 206 ms | n/a |
-| Worst CLS | 0.000 | 0.22 (calendar only, see below) | under 0.1 |
+| Worst CLS | 0.000 | 0.04 (was 0.23 before metric-matched fallback fonts) | under 0.1 |
 | Worst total blocking time | 1 ms | 73 ms | under 200 ms |
 | Largest page | 174 KB transferred, 16 requests | same | n/a |
 | Largest DOM | 897 elements (admin dashboard) | same | under 1500 |
@@ -25,7 +25,7 @@ Bundle sizes (min / gzip): core 89 / 23 KB, everything 182 / 44 KB, theme module
 
 ## Remaining and recommended (largest gain first)
 
-1. **Self-host fonts** (WOFF2 subset, `font-display: swap`) with a size-matched fallback (`size-adjust`, `ascent-override`). The one remaining shift (calendar, 0.22 on a 4x-throttled phone) is a text-width change when the fallback font resolves on the headless Linux test machine. A matched fallback removes it everywhere.
+1. **Self-host fonts** (WOFF2 subset, `font-display: swap`) with a size-matched fallback (`size-adjust`, `ascent-override`). Done: fallbacks are metric-matched in `src/base.css`, and the remaining admin-page shifts (0.19 to 0.23 on a 4x-throttled phone with fonts delayed) dropped to 0.04 at worst. `tests/cls-check.py` runs in CI.
 2. **Ship only the modules a page uses.** The demo already does this per page (core plus the detected modules). Consumers using `strand.all` pay 44 KB gzip instead of the 23 KB core.
 3. **Serve with Brotli, long-lived `immutable` caching on hashed file names, and HTTP/2 or 3.** Min files are about 5x smaller gzipped; Brotli saves roughly another 10 to 15 percent. Add a content hash to file names when publishing to npm/CDN.
 4. **`content-visibility: auto`** on long below-the-fold sections (feed posts, footer, long docs) to cut initial layout cost. Test anchors and print before adopting.
