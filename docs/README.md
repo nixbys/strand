@@ -40,6 +40,7 @@ Every check below runs in CI on each push. Each one takes a folder of HTML pages
 `tools/check-size.mjs` holds the gzip size budgets.
 
 ## Audits and status
+- [Testing on real devices](DEVICE-TESTING.md): phones and screen readers, the checks emulation cannot do
 - [Performance audit](performance.md)
 - [Polish and cross-platform audit](polish-audit.md)
 - [Open items](OPEN-ITEMS.md): what is planned, parked, or not yet verified
