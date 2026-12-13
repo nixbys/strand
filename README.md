@@ -2,6 +2,8 @@
 
 A modular, framework-free UI kit: tokens, a small core, and 18 opt-in modules (kanban, calendar, messenger, mail, player, charts, auth, theme picker and more). Light and dark, keyboard-first, WCAG-checked. The `demo/` folder is **Orbit**, a 45-page demo site (admin, feed, shop, docs, auth).
 
+Live demo: https://nixbys.github.io/strand/
+
 ## Use it
 
 How to use Strand well (voice, colour, type, spacing, motion): `docs/DESIGN.md`.

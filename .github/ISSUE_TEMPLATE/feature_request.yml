@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a component, module or improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Strand stays framework-free, token-first and accessible by default, and core stays inside its size budget.
+        New features usually belong in an opt-in module rather than core.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: Which module it belongs in, and any markup or API you have in mind.
