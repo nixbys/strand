@@ -6,6 +6,7 @@ Start with the design guide, then the component you need. Every page here is ver
 - [Design guide](DESIGN.md): voice, colour, type, spacing, interaction, privacy tools and display preferences
 - [Using Strand with a framework](FRAMEWORKS.md): Laravel, React, Vue, Angular, and the `Strand.init()` rule
 - [Starter page](../templates/starter.html): a blank page with the right load order
+- [Error pages](../templates/errors/): 400, 401, 403, 404, 410, 429, 500, 503 and offline, each saying what happened, why and what to do
 
 ## Components
 Each folder has a README with markup, options and accessibility notes.
