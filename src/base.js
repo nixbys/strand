@@ -149,10 +149,12 @@
       if (t) { var p = D.getElementById(t.getAttribute('popovertarget')); if (p) { e.preventDefault(); var a = t.getAttribute('popovertargetaction'); if (a === 'show') p.showPopover(); else if (a === 'hide') p.hidePopover(); else p.togglePopover(); } return; }
       openPops.slice().forEach(function (o) { if (!o.contains(e.target)) setPop(o, false); });
     }, true);
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openPops.length) { var o = openPops[openPops.length - 1]; setPop(o, false); var tr = D.querySelector('[popovertarget="' + o.id + '"]'); if (tr) tr.focus(); } });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openPops.length) { var o = openPops[openPops.length - 1]; setPop(o, false); var tr = trigOf(o); if (tr) tr.focus(); } });
   }
 
   /* ---------- popovers & menus ---------- */
+  D.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[popovertarget]'), p = t && D.getElementById(t.getAttribute('popovertarget')); if (p) p.__stTrig = t; }, true);
+  function trigOf(p) { return p.__stTrig || $('[popovertarget="' + p.id + '"]'); }
   function place(pop, trig) {
     var r = trig.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
     var left = pop.getAttribute('data-align') === 'end' ? r.right - pw : r.left;
@@ -161,12 +163,25 @@
     left = Math.max(8, Math.min(left, vw - pw - 8));
     pop.style.top = top + 'px'; pop.style.left = left + 'px';
   }
+  function follow(p, trig) {
+    var raf = 0;
+    function check() {
+      raf = 0; var open = p.hasAttribute('data-popover-open'); try { open = open || p.matches(':popover-open'); } catch (x) { } if (!open) return stop();
+      var r = trig.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, at = D.elementFromPoint(x, y);
+      if (r.bottom < 0 || r.top > W.innerHeight || (at && !trig.contains(at) && !p.contains(at))) { stop(); if (p.hidePopover) p.hidePopover(); return; }
+      place(p, trig);
+    }
+    function on() { if (!raf) raf = W.requestAnimationFrame(check); }
+    function stop() { W.removeEventListener('scroll', on, true); W.removeEventListener('resize', on); }
+    W.addEventListener('scroll', on, { capture: true, passive: true }); W.addEventListener('resize', on);
+    p.addEventListener('toggle', function t(e) { if (e.newState === 'closed') { stop(); p.removeEventListener('toggle', t); } });
+  }
   D.addEventListener('toggle', function (e) {
     var p = e.target;
     if (!p.classList || !(p.classList.contains('st-menu') || p.classList.contains('st-pop'))) return;
-    var trig = $('[popovertarget="' + p.id + '"]');
+    var trig = trigOf(p);
     if (e.newState === 'open') {
-      if (trig) { place(p, trig); trig.setAttribute('aria-expanded', 'true'); }
+      if (trig) { place(p, trig); trig.setAttribute('aria-expanded', 'true'); follow(p, trig); }
       var first = $('.st-menu-item', p); if (first && p.classList.contains('st-menu')) first.focus();
     } else if (trig) trig.setAttribute('aria-expanded', 'false');
   }, true);

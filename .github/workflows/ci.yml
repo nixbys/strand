@@ -56,6 +56,8 @@ jobs:
         run: python tests/modes-check.py demo
       - name: Strict Content Security Policy
         run: python tests/csp-check.py demo
+      - name: Scrolling (nothing over the sticky bars, menus follow their button, no long tasks)
+        run: python tests/scroll-check.py demo
       - name: Motion
         run: |
           python tests/motion-check.py
