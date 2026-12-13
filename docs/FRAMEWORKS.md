@@ -39,7 +39,38 @@ Layout:
 </head>
 ```
 
-With Livewire, re-run the setup after each update: `Livewire.hook('morph.updated', ({ el }) => Strand.init(el))`.
+### With Livewire
+
+Livewire updates parts of the page in place, and `wire:navigate` swaps the whole page without reloading it, so Strand's setup has to run again after both. Add this to `resources/js/app.js`:
+
+```js
+document.addEventListener('livewire:init', () => {
+  Livewire.hook('morph.updated', ({ el }) => Strand.init(el));
+});
+document.addEventListener('livewire:navigated', () => Strand.init(document.body));
+```
+
+Without the last line, icons and widgets stay blank after any `wire:navigate` link, including the redirect after signing in in the Laravel starter kits.
+
+Tested 2026-12-13 in a Laravel 12 app with Livewire 4, Volt, Flux 2, Tailwind CSS 4 and Vite 6. If the app uses Tailwind, as the starter kits do, also follow the next section.
+
+## With Tailwind CSS 4
+
+Tailwind 4 keeps its styles in cascade layers. Strand's CSS is not in a layer, so imported as above it beats every Tailwind rule:
+
+- 13 design token names exist in both (`--font-sans`, `--font-serif`, `--font-mono`, and sizes of `--radius-*` and `--shadow-*`), so Strand's values replace Tailwind's and change the look of the rest of the app. In the test app, `rounded-xl` cards went from 12 px to 16 px.
+- Tailwind utilities cannot override a Strand class: `class="st-btn rounded-none"` keeps its rounded corners.
+
+Import Strand's CSS into layers instead, at the top of the Tailwind entry file (`resources/css/app.css` in Laravel), and import only the JavaScript in your script entry:
+
+```css
+@layer strand-tokens, theme, base, strand, components, utilities;
+@import '@nixbys/strand/tokens.css' layer(strand-tokens);
+@import '@nixbys/strand/dist/strand.core.min.css' layer(strand);
+@import 'tailwindcss';
+```
+
+The first line sets the order: Tailwind's theme wins over Strand's tokens where the names are the same (Strand components then use Tailwind's sizes for those few tokens), Strand components win over Tailwind's reset, and utilities win over Strand components. Fonts are still copied into the build.
 
 ## React
 
@@ -73,7 +104,7 @@ onMounted(init); onUpdated(init);
 
 ## Angular
 
-Not yet tested with a real Angular project; please report what you find.
+Tested 2026-12-13 with a new project from the Angular CLI: the icon renders, and the fonts are copied into the build and load.
 
 Add the files to `angular.json` under your project's build options:
 
