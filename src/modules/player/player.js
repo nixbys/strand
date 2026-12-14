@@ -43,9 +43,15 @@
     function fs() { if (D.fullscreenElement) D.exitFullscreen(); else if (host.requestFullscreen) host.requestFullscreen(); }
     function pip() { if (D.pictureInPictureElement) D.exitPictureInPicture(); else if (m.requestPictureInPicture) m.requestPictureInPicture().catch(function () { }); }
     function speed(v) { m.playbackRate = v; emit(host, 'st:speed', { rate: v }); }
-    function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+    // data-menu-open="click" (default), "hover" or "both": with a mouse the settings menu can open on hover; in "both" a click pins it open.
+    // Keyboard and touch always use click. Opening on hover never moves focus; Escape closes it.
+    var how = host.getAttribute('data-menu-open') || 'click', gear = $('[data-a=settings]', host), byHover = false, hovT;
+    function closeMenu() { if (menu) { if (menu.contains(D.activeElement) && gear) gear.focus(); menu.remove(); menu = null; } byHover = false; clearTimeout(hovT); if (gear) gear.setAttribute('aria-expanded', 'false'); }
+    function hoverIn(e) { if (how === 'click' || e.pointerType !== 'mouse') return; clearTimeout(hovT); if (!menu) hovT = setTimeout(function () { openMenu(); byHover = true; }, 150); }
+    function hoverOut(e) { if (e.pointerType !== 'mouse') return; clearTimeout(hovT); if (byHover) hovT = setTimeout(closeMenu, 300); }
+    if (gear) { gear.setAttribute('aria-expanded', 'false'); gear.addEventListener('pointerenter', hoverIn); gear.addEventListener('pointerleave', hoverOut); }
     function openMenu(pg) {
-      page = pg || 'main'; if (!menu) { menu = D.createElement('div'); menu.className = 'st-pl-menu'; menu.setAttribute('role', 'menu'); host.appendChild(menu); }
+      page = pg || 'main'; if (!menu) { menu = D.createElement('div'); menu.className = 'st-pl-menu'; menu.setAttribute('role', 'menu'); host.appendChild(menu); menu.addEventListener('pointerenter', function () { clearTimeout(hovT); }); menu.addEventListener('pointerleave', hoverOut); if (gear) gear.setAttribute('aria-expanded', 'true'); }
       var h = '', ck = function (c) { return c ? ' aria-checked="true"' : ' aria-checked="false"'; };
       if (page === 'main') h = (hasCap ? '<button data-sub="cc" role="menuitem">' + ic('type') + 'Subtitles <small>' + (capOn ? 'On' : 'Off') + '</small></button>' : '') + '<button data-sub="speed" role="menuitem">' + ic('clock') + 'Playback speed <small>' + (m.playbackRate === 1 ? 'Normal' : m.playbackRate + 'x') + '</small></button>' + (audio ? '' : '<button data-sub="quality" role="menuitem">' + ic('settings') + 'Quality <small>' + (host.__q || 'Auto') + '</small></button>');
       else if (page === 'speed') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back">' + ic('chevron-left') + '</button>Playback speed</div>' + SPEEDS.map(function (s) { return '<button role="menuitemradio" data-speed="' + s + '"' + ck(m.playbackRate === s) + '>' + (s === 1 ? 'Normal' : s + 'x') + '</button>'; }).join('');
@@ -56,7 +62,7 @@
     host.addEventListener('click', function (e) {
       var t = e.target;
       if (menu && !t.closest('.st-pl-menu') && !t.closest('[data-a=settings]')) closeMenu();
-      var b = t.closest('[data-a]'); if (b) { var a = b.dataset.a; if (a === 'play') toggle(); else if (a === 'mute') { m.muted = !m.muted; vsync(); } else if (a === 'cc') setCC(!capOn); else if (a === 'settings') { menu ? closeMenu() : openMenu('main'); } else if (a === 'theater') theater(); else if (a === 'fs') fs(); else if (a === 'pip') pip(); return; }
+      var b = t.closest('[data-a]'); if (b) { var a = b.dataset.a; if (a === 'play') toggle(); else if (a === 'mute') { m.muted = !m.muted; vsync(); } else if (a === 'cc') setCC(!capOn); else if (a === 'settings') { clearTimeout(hovT); if (byHover) { byHover = false; clearTimeout(hovT); if (how === 'hover') closeMenu(); } else if (menu) closeMenu(); else openMenu('main'); } else if (a === 'theater') theater(); else if (a === 'fs') fs(); else if (a === 'pip') pip(); return; }
       if (t.closest('.st-pl-big')) { toggle(); return; }
       var sb = t.closest('[data-sub]'); if (sb) { openMenu(sb.dataset.sub); return; } if (t.closest('[data-back]')) { openMenu('main'); return; }
       var sp = t.closest('[data-speed]'); if (sp) { speed(+sp.dataset.speed); openMenu('main'); return; } var q = t.closest('[data-q]'); if (q) { host.__q = q.dataset.q; emit(host, 'st:quality', { quality: host.__q }); openMenu('main'); return; } var cc = t.closest('[data-cc]'); if (cc) { setCC(cc.dataset.cc === '1'); openMenu('main'); }

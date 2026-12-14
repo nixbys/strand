@@ -37,7 +37,7 @@ Module size: about 1.5 KB gzipped. Load after core. Everything degrades to a sta
 </div>
 ```
 
-A slow, endless row of short items, such as names or logos. Anything that moves for more than five seconds needs a way to stop it (WCAG 2.2.2), so the pause button is required. It says what it will do (Pause or Play); `data-pause-label` and `data-play-label` translate it. It also pauses on hover and keyboard focus. With reduced motion it does not move at all: the items wrap onto lines instead. The copy that makes the loop seamless is hidden from screen readers and keyboards. `--marquee-time` sets the time for one loop (40s). Never put anything people must read in a marquee.
+A slow, endless row of short items, such as names or logos. Anything that moves for more than five seconds needs a way to stop it (WCAG 2.2.2), so the pause button is required. It says what it will do (Pause or Play); `data-pause-label` and `data-play-label` translate it. It also pauses while a mouse is over the moving row or keyboard focus is inside it; the button itself never holds it. With reduced motion it does not move at all: the items wrap onto lines instead. The copy that makes the loop seamless is hidden from screen readers and keyboards. `--marquee-time` sets the time for one loop (40s). Never put anything people must read in a marquee.
 
 <!-- reference:start -->
 ## Reference

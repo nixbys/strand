@@ -1358,7 +1358,9 @@ fieldset[data-invalid] { border-inline-start: 4px solid var(--danger); padding-i
 .st-marquee-track > ul { display: flex; gap: var(--gap, 32px); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .st-marquee[data-on] .st-marquee-track { animation: st-marquee var(--marquee-time, 40s) linear infinite; }
-  .st-marquee[data-paused] .st-marquee-track, .st-marquee:hover .st-marquee-track, .st-marquee:focus-within .st-marquee-track { animation-play-state: paused; }
+  /* only the row itself pauses it: the mouse or focus on the Pause/Play button must not hold it after Play */
+  .st-marquee[data-paused] .st-marquee-track, .st-marquee-view:focus-within .st-marquee-track { animation-play-state: paused; }
+  @media (hover: hover) { .st-marquee-view:hover .st-marquee-track { animation-play-state: paused; } }
 }
 @keyframes st-marquee { to { transform: translateX(calc(-50% - var(--gap, 32px) / 2)); } }
 [dir="rtl"] .st-marquee-track { animation-direction: reverse; }
