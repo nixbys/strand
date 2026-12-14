@@ -521,8 +521,9 @@
   }
   function progress(el, v) { el.style.setProperty('--v', v + '%'); el.setAttribute('aria-valuenow', v); }
   function fillSlider(s) { var p = (s.value - s.min) / (s.max - s.min) * 100; s.style.setProperty('--st-fill', p + '%'); var out = s.getAttribute('data-out'); if (out) { var o = $(out); if (o) o.textContent = s.value; } }
-  function validate(form) {
-    var first = null, ok = true;
+  // quiet: re-check while typing, without moving focus
+  function validate(form, quiet) {
+    var first = null, ok = true, errs = [];
     $$('input, textarea', form).forEach(function (f) {
       if (f.type === 'checkbox' || f.type === 'radio' || f.type === 'hidden' || f.readOnly) return;
       var lab = f.id && $('label[for="' + f.id + '"]', form), name = lab ? lab.textContent.trim().replace(/\*$/, '') : (f.name || 'this field'), msg = '', v = f.value.trim();
@@ -531,13 +532,27 @@
       else if (v && f.minLength > 0 && v.length < f.minLength) msg = 'Use at least ' + f.minLength + ' characters.';
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
-        ok = false; first = first || f; f.setAttribute('aria-invalid', 'true');
+        ok = false; first = first || f; f.setAttribute('aria-invalid', 'true'); errs.push({ f: f, msg: msg });
         if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
         err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; f.setAttribute('aria-describedby', err.id);
       } else { f.removeAttribute('aria-invalid'); if (err) err.remove(); }
     });
-    if (first) first.focus();
+    var sum = $('.st-error-summary', form) || (form.getAttribute('data-st-error-summary') && $(form.getAttribute('data-st-error-summary')));
+    if (sum) errorSummary(sum, errs);
+    if (!quiet) { if (sum && errs.length) sum.focus(); else if (first) first.focus(); }
     return ok;
+  }
+  // Lists every problem as a link to its field, so people with screen readers or magnifiers find them all
+  function errorSummary(box, errs) {
+    box.hidden = !errs.length; if (!errs.length) return;
+    box.tabIndex = -1;
+    var h = D.createElement('h2'), ul = D.createElement('ul');
+    h.className = 'st-error-summary-title'; h.id = (box.id || 'st-errors') + '-title'; h.textContent = box.getAttribute('data-title') || 'There is a problem';
+    errs.forEach(function (x, i) {
+      if (!x.f.id) x.f.id = 'st-field-' + i;
+      var li = D.createElement('li'), a = D.createElement('a'); a.href = '#' + x.f.id; a.textContent = x.msg; li.appendChild(a); ul.appendChild(li);
+    });
+    box.replaceChildren(h, ul); box.setAttribute('aria-labelledby', h.id);
   }
 
   function init(root) {
@@ -560,6 +575,7 @@
       if ((el = t.closest('[data-st-theme-toggle]'))) setTheme(theme() === 'dark' ? 'light' : 'dark');
       if ((el = t.closest('[data-st-toast]'))) { var p = el.getAttribute('data-st-toast').split('|'); toast({ tone: p[0], title: p[1], text: p[2], action: p[3] }); }
       if ((el = t.closest('[data-st-copy]'))) copyText(el);
+      if ((el = t.closest('.st-error-summary a[href^="#"]'))) { var fld = D.getElementById(el.getAttribute('href').slice(1)); if (fld) { e.preventDefault(); var lb = $('label[for="' + fld.id + '"]') || fld; lb.scrollIntoView({ block: 'center' }); fld.focus({ preventScroll: true }); } }
       if ((el = t.closest('[data-st-collapse]'))) { var sd = el.closest('.st-side') || $('.st-side'); if (sd) sd.setAttribute('data-collapsed', String(sd.getAttribute('data-collapsed') !== 'true')); }
       if ((el = t.closest('[role="tab"]')) && el.closest('[data-st-tabs]')) selectTab(el);
       if ((el = t.closest('.st-seg > button')) && el.closest('.st-seg').getAttribute('data-st-seg') !== null) { $$('button', el.parentNode).forEach(function (b) { b.setAttribute('aria-pressed', String(b === el)); }); emit(el.parentNode, 'st:change', { value: el.getAttribute('data-value') || el.textContent.trim() }); }
@@ -583,7 +599,7 @@
     D.addEventListener('submit', function (e) {
       var f = e.target; if (f.hasAttribute && f.hasAttribute('data-st-validate')) { e.preventDefault(); f.setAttribute('data-st-tried', '1'); if (validate(f)) emit(f, 'st:valid', {}); }
     });
-    D.addEventListener('input', function (e) { var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && e.target.hasAttribute('aria-invalid')) validate(f); });
+    D.addEventListener('input', function (e) { var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && e.target.hasAttribute('aria-invalid')) validate(f, true); });
     var mq = D.documentElement; mq.addEventListener('st:theme', function () { });
   }
   function selectTab(tab) {

@@ -611,6 +611,11 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 :is(h1, h2, h3) { text-wrap: balance; } p, li { text-wrap: pretty; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .st-topbar, .st-sitehead, .st-scrim { background: var(--canvas); } }
 .st-side { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.st-error-summary { padding: 16px 20px; border: 2px solid var(--danger); border-radius: var(--radius-lg); background: var(--surface); }
+.st-error-summary:focus-visible, .st-error-summary:focus { outline: 3px solid var(--danger); outline-offset: 2px; box-shadow: none; }
+.st-error-summary-title { margin: 0 0 8px; font: 600 17px/24px var(--font-sans); color: var(--ink); }
+.st-error-summary ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.st-error-summary a { color: var(--danger); font: 500 14px/20px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; }
 /* ---------- Display preferences: contrast themes, more contrast, less transparency, print ---------- */
 /* Windows contrast themes replace colours with system ones. State shown only by a fill (switch, progress,
    selected tab) would vanish, so those use Highlight; floating layers get a border instead of a shadow.
@@ -856,6 +861,61 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-gallery { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .st-gallery button { border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: calc(var(--radius-md) * 1.25); overflow: hidden; aspect-ratio: 4/3; position: relative; } .st-gallery button .st-art { width: 100%; height: 100%; transition: transform var(--dur-slow) var(--ease-standard); } .st-gallery button:hover .st-art { transform: scale(1.05); } .st-gallery button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .st-lightbox { border: 0; padding: 0; background: rgba(0,0,0,.92); width: 100vw; height: 100dvh; max-width: none; max-height: none; color: #fff; } .st-lightbox::backdrop { background: rgba(0,0,0,.6); } .st-lightbox[open] { display: grid; grid-template-rows: auto 1fr auto; } .st-lb-stage { display: grid; place-items: center; padding: 8px 56px; min-height: 0; } .st-lb-stage .st-art { width: min(100%, 1000px); max-height: 100%; aspect-ratio: 4/3; border-radius: var(--radius-lg); overflow: hidden; } .st-lb-top, .st-lb-cap { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; } .st-lb-nav { position: absolute; top: 50%; translate: 0 -50%; } .st-lb-nav[data-dir="-1"] { inset-inline-start: 8px; } .st-lb-nav[data-dir="1"] { inset-inline-end: 8px; }
 .st-price { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: stretch; } .st-price-card { border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 24px; display: grid; gap: 16px; align-content: start; background: var(--surface); } .st-price-card[data-featured="true"] { border-color: var(--ink); box-shadow: var(--shadow-md); } .st-price-card .amt { font: 600 40px/1 var(--font-sans); letter-spacing: -.03em; } .st-price-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; } .st-price-card li { display: flex; gap: 8px; align-items: flex-start; } .st-price-card li .st-ico { color: var(--success); margin-top: 3px; flex: none; }
+/* ===== Strand service module: public-service patterns (after GOV.UK and USWDS) ===== */
+/* summary list: answers to check before sending */
+.st-summary { margin: 0; display: grid; grid-template-columns: minmax(8rem, 30%) 1fr auto; border-block-start: 1px solid var(--line); font: 400 14px/20px var(--font-sans); color: var(--ink); }
+.st-summary > div { display: contents; }
+.st-summary dt, .st-summary dd { margin: 0; padding-block: 12px; padding-inline-end: 16px; border-block-end: 1px solid var(--line); min-width: 0; }
+.st-summary dt { font-weight: 600; }
+.st-summary dd { overflow-wrap: anywhere; }
+.st-summary .st-summary-action { text-align: end; padding-inline-end: 0; white-space: nowrap; }
+.st-summary > div:not(:has(.st-summary-action)) > dd { grid-column: span 2; }
+.st-summary a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .st-summary { grid-template-columns: 1fr; }
+  .st-summary > div:not(:has(.st-summary-action)) > dd { grid-column: auto; }
+  .st-summary dt { border-block-end: 0; padding-block-end: 2px; }
+  .st-summary dd { padding-block-start: 0; }
+  .st-summary dd:has(+ .st-summary-action) { border-block-end: 0; padding-block-end: 4px; }
+  .st-summary .st-summary-action { text-align: start; }
+}
+/* date input: day, month and year as separate fields */
+.st-date { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: grid; gap: 6px; }
+.st-date > legend { padding: 0; margin-block-end: 6px; }
+.st-date-parts { display: flex; flex-wrap: wrap; gap: 12px; }
+.st-date-parts .st-input { width: calc(2ch + 28px); font-variant-numeric: tabular-nums; }
+.st-date-parts .st-date-year .st-input { width: calc(4ch + 28px); }
+/* back link */
+.st-back { display: inline-flex; align-items: center; gap: 4px; font: 500 14px/20px var(--font-sans); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.st-back .st-ico { width: 16px; height: 16px; }
+/* inset text: a quote, example or extra detail set apart from the main text */
+.st-inset { margin-block: 16px; padding-block: 4px; padding-inline-start: 16px; border-inline-start: 4px solid var(--line-strong); color: var(--ink); max-width: 65ch; }
+/* warning text: something people must know before they act */
+.st-warning { display: flex; gap: 12px; align-items: flex-start; font: 600 15px/24px var(--font-sans); color: var(--ink); max-width: 65ch; }
+.st-warning-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--ink); color: var(--canvas); font: 700 16px/1 var(--font-sans); } /* one line high: tops and first-line centres match */
+/* notification banner: news about the service or the result of an action */
+.st-banner { border: 2px solid var(--info); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.st-banner--success { border-color: var(--success); }
+.st-banner-title { margin: 0; padding: 6px 16px; background: var(--info-soft); font: 600 13px/20px var(--font-sans); color: var(--ink); }
+.st-banner--success .st-banner-title { background: var(--success-soft); }
+.st-banner-body { padding: 16px; }
+.st-banner-heading { margin: 0; font: 600 17px/24px var(--font-sans); color: var(--ink); }
+.st-banner-body > * + * { margin-block-start: 8px; }
+.st-banner:focus { outline: 3px solid var(--success); outline-offset: 2px; }
+/* phase banner: alpha, beta or new, with a feedback link */
+.st-phase { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-block: 10px; border-block-end: 1px solid var(--line); font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
+.st-phase a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* task list: the parts of a long form and where each one stands */
+.st-tasklist { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+.st-tasklist > li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-block-end: 1px solid var(--line); font: 400 15px/22px var(--font-sans); color: var(--ink); }
+.st-tasklist a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.st-tasklist .st-help { display: block; }
+.st-tasklist .st-badge { flex: none; }
+/* exit this page: quick exit for people at risk if someone sees the page */
+.st-exit { position: sticky; top: var(--st-exit-top, 0px); z-index: 29; display: flex; justify-content: flex-end; padding-block: 8px; pointer-events: none; }
+.st-exit > * { pointer-events: auto; }
+.st-sitehead ~ * .st-exit { --st-exit-top: 65px; } /* below a sticky site header */
+[data-st-exiting] .st-stage { visibility: hidden; }
 /* theme */
 .st-tp, .st-tp-sec { grid-template-columns: minmax(0, 1fr); }
 .st-tp-sec > * { min-width: 0; }

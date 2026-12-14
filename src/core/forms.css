@@ -102,3 +102,8 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 :is(h1, h2, h3) { text-wrap: balance; } p, li { text-wrap: pretty; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .st-topbar, .st-sitehead, .st-scrim { background: var(--canvas); } }
 .st-side { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.st-error-summary { padding: 16px 20px; border: 2px solid var(--danger); border-radius: var(--radius-lg); background: var(--surface); }
+.st-error-summary:focus-visible, .st-error-summary:focus { outline: 3px solid var(--danger); outline-offset: 2px; box-shadow: none; }
+.st-error-summary-title { margin: 0 0 8px; font: 600 17px/24px var(--font-sans); color: var(--ink); }
+.st-error-summary ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.st-error-summary a { color: var(--danger); font: 500 14px/20px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; }

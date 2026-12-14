@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Error summary (core): a `data-st-validate` form with `<div class="st-error-summary" hidden>` lists every problem as a link to its field when a submit fails, takes focus, and updates as fields are fixed.
+- Fixed: after a failed submit, fixing one field moved focus back to the first invalid field while typing.
+- New `service` module, after GOV.UK and USWDS: summary list, date input, back link, inset text, warning text, notification and phase banners, task list, and exit this page (button or Shift three times; replaces the page in history). Demo: a Report harassment page uses all of them; the contact form has an error summary.
 - CI installs its Python test tools from a hash-pinned list (`tests/requirements.txt`). SECURITY.md links straight to private reporting and states response times.
 - Docs: a compatibility policy (`docs/COMPATIBILITY.md`) defines the public interface and how renamed features keep working; the dated audit reports moved to `docs/audits/`. `package.json` gains `repository`, `bugs` and `exports`; `templates/site/` gains `.nojekyll`.
 - Fixed: `strand.all.js` (the package `main`) left out the gallery script, so its lightbox did nothing; it has been missing since 0.1.0.
