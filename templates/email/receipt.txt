@@ -1,0 +1,11 @@
+Thank you for your order
+
+Hello {{name}}, here is your receipt for order {{reference}}, paid on {{date}}.
+
+{{#items}}{{item}}: {{price}}
+{{/items}}Total: {{total}}
+
+View your order: {{action_url}}
+
+--
+You get this email because of your {{brand}} account. {{address}}

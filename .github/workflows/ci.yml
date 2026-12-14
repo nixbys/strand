@@ -47,6 +47,8 @@ jobs:
           python tests/align-check.py orbit/site
           python tests/icon-align-check.py orbit/site
           python tests/box-check.py orbit/site
+      - name: Phone widths (touch targets, text size, zoom, bars)
+        run: python tests/mobile-check.py orbit/site
       - name: Demo asset links carry a content fingerprint
         run: "! grep -lE '(href|src)=\"assets/[^\"?]+\\.(css|js)\"' orbit/site/*.html"
       - name: The pack does not depend on the demo

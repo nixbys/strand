@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="x-apple-disable-message-reformatting">
+<title>Your receipt {{reference}}</title>
+<style>
+  body { margin: 0; padding: 0; background: #f4f4f5; }
+  a { color: {{accent_ink}}; }
+  @media (prefers-color-scheme: dark) {
+    body, .bg { background: #18181b !important; }
+    .card { background: #27272a !important; }
+    .text { color: #f4f4f5 !important; }
+    .muted { color: #a1a1aa !important; }
+    a { color: #93c5fd !important; }
+    a.btn { color: {{on_accent}} !important; }
+  }
+  @media (max-width: 600px) { .pad { padding: 24px 20px !important; } }
+</style>
+</head>
+<body class="bg">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Thank you. Here is your receipt.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#f4f4f5">
+<tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card" style="max-width:560px;background:#ffffff;border-radius:12px">
+<tr><td class="pad text" style="padding:36px 40px;font:16px/24px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b">
+<p style="margin:0 0 24px;font-weight:700;font-size:18px">{{brand}}</p>
+<h1 style="margin:0 0 12px;font-size:24px;line-height:32px">Thank you for your order</h1><p style="margin:0 0 16px">Hello {{name}}, here is your receipt for order {{reference}}, paid on {{date}}.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;border-collapse:collapse">{{#items}}<tr><td style="padding:8px 0;border-bottom:1px solid #e4e4e7">{{item}}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e4e4e7">{{price}}</td></tr>{{/items}}<tr><td style="padding:12px 0 0;font-weight:700">Total</td><td align="right" style="padding:12px 0 0;font-weight:700">{{total}}</td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0"><tr><td style="border-radius:8px;background:{{accent}}"><a class="btn" href="{{action_url}}" style="display:inline-block;padding:12px 24px;border-radius:8px;font:600 16px/24px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:{{on_accent}};text-decoration:none">{{action_label}}</a></td></tr></table><p class="muted" style="margin:0 0 16px;font-size:14px;line-height:20px;color:#71717a">If the button does not work, copy this link into your browser:<br><a href="{{action_url}}" style="word-break:break-all">{{action_url}}</a></p><p style="margin:0 0 16px">Keep this email for your records.</p>
+</td></tr>
+</table>
+<p class="muted" style="max-width:560px;margin:16px auto 0;font:13px/20px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#71717a">You get this email because of your {{brand}} account. {{address}}</p>
+</td></tr>
+</table>
+</body>
+</html>

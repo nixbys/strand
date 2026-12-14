@@ -13,6 +13,7 @@
 @font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("LiberationMono"), local("Cousine"); size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 30%; line-gap-override: 0%; }
 /* Strand - component styles. Every value comes from tokens.css. */
 *, *::before, *::after { box-sizing: border-box; }
+figure { margin: 0; }
 body { margin: 0; }
 :root {
   --st-ease: cubic-bezier(.2, .7, .2, 1);
@@ -109,7 +110,7 @@ body { margin: 0; }
 .st-input-wrap > .st-kbd { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); }
 .st-kbd { display: inline-block; font: 500 11px/16px var(--font-mono); padding: 1px 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-xs); background: var(--surface-sunken); color: var(--ink-muted); }
 
-.st-choice { display: inline-flex; align-items: center; gap: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink); cursor: pointer; }
+.st-choice { display: inline-flex; align-items: center; min-height: 24px; gap: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink); cursor: pointer; }
 .st-choice input { appearance: none; margin: 0; flex: none; width: 16px; height: 16px; border: 1px solid var(--line-control); background: var(--surface); display: grid; place-content: center; cursor: pointer; transition: background var(--st-fast), border-color var(--st-fast); }
 .st-choice input[type="checkbox"] { border-radius: var(--radius-xs); }
 .st-choice input[type="radio"] { border-radius: 50%; }
@@ -163,7 +164,7 @@ dialog.st-cmd { width: min(560px, calc(100vw - 32px)); max-height: 70vh; margin:
 dialog.st-cmd[open] { animation: st-pop .16s var(--st-ease); display: flex; flex-direction: column; }
 dialog::backdrop { background: var(--scrim); }
 .st-cmd-head { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--line); color: var(--ink-subtle); }
-.st-cmd-input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); }
+.st-cmd-input { flex: 1; align-self: stretch; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); }
 .st-cmd-input::placeholder { color: var(--ink-subtle); }
 .st-cmd-list { overflow: auto; padding: 8px; }
 .st-cmd-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: 500 13px/20px var(--font-sans); text-align: start; cursor: pointer; }
@@ -291,7 +292,7 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 .st-chip { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 28px; padding: 0 6px; border-radius: var(--radius-xs); background: var(--h, var(--hue-1)); color: var(--canvas); font: 500 11px/16px var(--font-mono); letter-spacing: .04em; }
 
 .st-avatar { display: inline-grid; place-items: center; position: relative; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--h, var(--hue-1)); color: var(--canvas); font: 600 12px/16px var(--font-sans); }
-.st-avatar--sm { width: 24px; height: 24px; font-size: 10px; }
+.st-avatar--sm { width: 24px; height: 24px; font-size: 11px; }
 .st-avatar--lg { width: 44px; height: 44px; font-size: 15px; }
 .st-avatar[data-presence]::after { content: ""; position: absolute; inset-inline-end: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--success); border: 2px solid var(--canvas); }
 .st-avatars { display: inline-flex; }
@@ -332,7 +333,7 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 .st-card--interactive { cursor: pointer; transition: box-shadow var(--st-base), border-color var(--st-base), transform var(--st-base) var(--st-ease); }
 .st-card--interactive:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
 .st-card--feature { padding: 28px; border-radius: var(--radius-xl); }
-.st-card h3 { margin: 0 0 4px; font: 600 16px/24px var(--font-sans); letter-spacing: -.01em; }
+.st-card h3:not(.st-h1, .st-h2, .st-h3) { margin: 0 0 4px; font: 600 16px/24px var(--font-sans); letter-spacing: -.01em; }
 .st-card p { margin: 0; color: var(--ink-muted); }
 .st-card-ico { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; border-radius: calc(var(--radius-md) * 1.25); background: var(--h, var(--hue-1)); color: var(--canvas); }
 .st-stat { display: flex; flex-direction: column; gap: 4px; }
@@ -409,6 +410,7 @@ code.st-inline { padding: 1px 6px; border: 1px solid var(--line); border-radius:
 /* popover polyfill visibility */
 .st-no-popover [popover] { display: none; }
 .st-no-popover [popover][data-popover-open] { display: block; z-index: 80; animation: st-pop .14s var(--st-ease); }
+@media (pointer: coarse) { .st-cmd-input { font-size: 16px; } }
 
 /* ===== Strand core: motion tokens and fluid layout ===== */
 :root {
@@ -490,9 +492,9 @@ html { scroll-behavior: smooth; }
 .st-bottomnav { display: none; }
 @media (max-width: 640px) {
   .st-bottomnav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; z-index: 25; inset: auto 0 0 0; box-sizing: border-box; height: calc(56px + env(safe-area-inset-bottom, 0px)); padding-top: 4px; background: var(--canvas); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .st-bottomnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 10px/12px var(--font-sans); color: var(--ink-muted); text-decoration: none; position: relative; }
+  .st-bottomnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 11px/13px var(--font-sans); color: var(--ink-muted); text-decoration: none; position: relative; }
   .st-bottomnav a[aria-current="page"] { color: var(--ink); } .st-bottomnav .st-badge { position: absolute; top: 4px; inset-inline-start: 54%; }
-  .st-has-bottomnav { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .st-has-bottomnav::after { content: ""; display: block; block-size: calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* site header / footer */
@@ -537,7 +539,7 @@ html { scroll-behavior: smooth; }
 .st-avatar-btn { display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; } .st-avatar-btn:hover { box-shadow: 0 0 0 2px var(--line); } .st-avatar-btn:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
 a.st-menu-item { text-decoration: none; }
 /* touch targets: WCAG 2.2 SC 2.5.8 (24px min), larger on coarse pointers */
-.st-foot a, .st-footer a { display: inline-block; min-height: 24px; padding-block: 3px; }
+.st-foot a, .st-footer a { display: inline-block; min-height: 24px; padding-block: 3px; } .st-foot p a, .st-footer p a { display: inline; min-height: 0; padding-block: 0; text-decoration: underline; }
 .st-foot a.st-brand, .st-footer a.st-brand { display: inline-flex; align-items: center; }
 @media (pointer: coarse) {
   .st-foot a, .st-footer a { display: inline-flex; align-items: center; min-height: 40px; }
@@ -571,11 +573,11 @@ a.st-menu-item { text-decoration: none; }
 /* icon badge: a count or dot placed beside an icon, never on top of it.
    <a class="st-iconbadge">svg + <span class="st-badge">3</span></a>   or   <button class="st-iconbadge">svg + <span class="st-dot"></span></button> */
 .st-iconbadge { position: relative; }
-.st-iconbadge > .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 10px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); pointer-events: none; }
+.st-iconbadge > .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 11px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); pointer-events: none; }
 .st-iconbadge > .st-dot, .st-bell-dot { position: absolute; inset-block-start: 3px; inset-inline-end: 3px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--canvas); pointer-events: none; }
 
 /* nav count badges sit beside the icon, never on it */
-.st-bottomnav .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 10px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); }
+.st-bottomnav .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 11px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); }
 
 /* icon placeholders reserve the same box as the SVG that replaces them, so buttons and rows do not resize (and wrap) after JS runs */
 i[data-icon] { display: inline-block; flex: none; inline-size: var(--st-ico, 16px); block-size: var(--st-ico, 16px); vertical-align: -3px; }

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Alignment audit. For every flex/grid row, children must share a top, centre, bottom or baseline edge.
-Flags: near-miss (edges differ by 1-10px on every axis) and top-mismatch (top-aligned but heights differ 2-16px,
-so the smaller item looks too high). Mark a deliberate case with data-st-align="top|reason". Usage: align-check.py <folder> [--widths 390,768,1280]"""
+Flags: near-miss (edges differ by 1-10px on every axis), top-mismatch (top-aligned but heights differ 2-16px,
+so the smaller item looks too high) and first-line (an avatar or icon at the top of a taller text block whose
+centre misses the centre of the first line of text by 3-12px). Mark a deliberate case with data-st-align="top|reason". Usage: align-check.py <folder> [--widths 390,768,1280]"""
 import sys, glob, os, json, argparse, collections
 from playwright.sync_api import sync_playwright
 JS = r"""
@@ -27,11 +28,19 @@ JS = r"""
       const st = sp(x => x.r.top), sm = sp(x => x.r.top + x.r.height / 2), sb = sp(x => x.r.bottom), sh = sp(x => x.r.height);
       const best = Math.min(st, sm, sb);
       if (cs.alignItems.includes('baseline')) continue;
-      let kind = null;
+      let kind = null, fl = null;
+      const small = ln.filter(x => x.r.height <= 48 && x.r.width <= 48 && !x.k.textContent.trim().length || x.k.matches('.st-avatar,.st-ico,img,svg,input[type=checkbox],input[type=radio]') && x.r.height <= 48);
+      const text = small.length ? ln.find(x => !small.includes(x) && x.r.height >= 1.6 * Math.max(...small.map(s => s.r.height))) : null;
+      if (text) { const w = document.createTreeWalker(text.k, NodeFilter.SHOW_TEXT); let n;
+        while (n = w.nextNode()) { if (!n.textContent.trim() || !ok(n.parentElement)) continue; const rg = document.createRange(); rg.selectNodeContents(n); const rr = rg.getClientRects()[0]; if (rr) { fl = rr; break; } }
+        if (fl && fl.top - text.r.top >= 40) fl = null; }
+      const off = fl ? Math.max(...small.map(s => Math.abs((s.r.top + s.r.height / 2) - (fl.top + fl.height / 2)))) : null;
+      if (off !== null && off <= 1.5) continue;
       if (best > 1 && best <= 10) kind = 'near-miss';
       else if (st <= 1 && sm > 1.5 && sm <= 10 && sh >= 2) kind = 'top-mismatch';
       const hs = ln.map(x => x.r.height), mx = Math.max(...hs), mn = Math.min(...hs);
       if (kind === 'top-mismatch' && (mx > 96 || mx / mn >= 1.6)) kind = null; // columns, or a chip beside a multi-line block
+      if (!kind && off !== null && off > 3 && off <= 12 && !/center/.test(cs.alignItems)) kind = 'first-line';
       if (kind) res.push({kind, parent: sig(el), kids: ln.map(x => sig(x.k)).join(' | '), top: +st.toFixed(1), mid: +sm.toFixed(1), bot: +sb.toFixed(1), dh: +sh.toFixed(1)});
     }
   });

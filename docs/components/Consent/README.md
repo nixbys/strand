@@ -64,3 +64,7 @@ The iframe is created only on **Load map**, or straight away if the visitor has 
 | `Strand.consent.set('accept' \| 'reject' \| 'save')` | record a choice, as the buttons do |
 | `st:consent` on `document` | after every choice, with `detail.cats` |
 | `st:load` on the embed | when its iframe is created |
+
+## A settings form on a cookies page
+
+Put the same `data-st-consent-cat` checkboxes in a form with `data-st-consent-scope`, and a `data-st-consent-choice="save"` button. The choice is read from the form the button is in, so the page and the dialog can both exist. Show a success message on `st:consent`.

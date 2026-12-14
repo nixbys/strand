@@ -10,7 +10,7 @@ const extend = 'module motion';   // motion only adds transitions and keyframes 
 function scan(file, owner) {
   const css = strip(readFileSync(file, 'utf8'));
   for (const m of css.matchAll(/(^|\})\s*([^{}@]+)\{/g)) {
-    for (const sel of m[2].split(',').map((s) => s.trim())) {
+    for (const sel of m[2].replace(/\([^()]*\)/g, '()').split(',').map((s) => s.trim())) {
       const c = /^\.(st-[a-z0-9-]+)$/.exec(sel); if (!c) continue;
       const prev = owners.get(c[1]);
       if (prev && prev !== owner && owner !== extend && prev !== extend) { const k = c[1] + ' ' + prev.replace('module ', '') + '|' + owner.replace('module ', ''); if (!known.has(k)) { console.log(`${c[1]} is defined in ${prev} and again in ${owner}`); bad++; } }

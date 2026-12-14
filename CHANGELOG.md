@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- Phones: text is at least 11px (bottom navigation labels, badges, small avatars, calendar and chart labels); text fields are 16px on touch screens so phones do not zoom in; links inside footer text stay inline. Comments: the avatar sits on the name line, the time lines up with Like and Reply, and the comment field starts under the comment text. A heading with `st-h1` to `st-h3` inside a card keeps that size. Pages with a bottom bar keep room for it even when they set their own bottom padding. New `tests/mobile-check.py`; `align-check.py` also checks avatars and icons against the first line of text.
+- New `shell` module: app shell variants (`data-shell="rail"`, `"top"`, `"boxed"`, `"end"`). `layout` module: `.st-center`; `.st-frame` takes iframes.
+- Email templates in `templates/email`: confirm an email, reset a password, a receipt and a notification, in HTML with a dark mode and in plain text, without tracking.
+- `dist/integrity.json` lists a Subresource Integrity hash for each minified file, on every build.
+- Docs: Recipes, Deployment, and a draft of UPGRADING.md for 1.0. The demo adds layout variant galleries (sign-in and sign-up, marketing, cards, settings, app shell), checked so that variants use only Strand's classes.
+- `service` module: start button, interruption card, confirmation panel and multi-step forms (`data-st-wizard`). The Orbit demo shows the full GOV.UK pattern: start, question, interruption, check your answers and confirmation pages, plus a cookies page, an accessibility statement, billing and a lock screen.
+- Core validation: `fieldset[data-st-required]` needs one checked box or radio; `Strand.validate(element)` checks any part of a form.
+- `auth` module: lock screen.
+- `consent` module: a save button reads the checkboxes of its own form or dialog.
+- Fixed: the nav module's step-by-step navigation used the core `.st-steps` name; it is now `.st-stepnav`. A new check (`tools/check-classes.mjs`) fails when a module takes over a class that core or another module owns.
 - New `qr` module: QR codes as SVG from any text or link, without another library; always dark on white.
 - New `data` module: diff view (added and removed lines in words as well as colour) and a virtual list for very long lists.
 - `motion` module: marquee with a pause button; it stays still and wraps under reduced motion.

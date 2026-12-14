@@ -18,6 +18,8 @@ pages = sorted(os.path.basename(f) for f in glob.glob(os.path.join(a.folder, '*.
 AXE = open(a.axe).read()
 TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 FOCUS = r"""() => { const e = document.activeElement; if (!e || e === document.body) return null;
+ // focus inside an iframe belongs to the framed document, which draws its own ring; the iframe element matches no focus selector
+ if (e.tagName === 'IFRAME') return '';
  const s = getComputedStyle(e), r = e.getBoundingClientRect();
  const ring = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
  return ring || r.width === 0 ? '' : e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (e.getAttribute('aria-label') ? '[' + e.getAttribute('aria-label') + ']' : ''); }"""

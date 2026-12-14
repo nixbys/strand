@@ -1,0 +1,10 @@
+Confirm your email address
+
+Hello {{name}}, confirm that this is your email address to finish setting up your account:
+
+{{action_url}}
+
+The link works for {{expires}}. If you did not sign up, ignore this email.
+
+--
+You get this email because of your {{brand}} account. {{address}}

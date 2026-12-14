@@ -541,6 +541,14 @@
         err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(f, err.id, 1);
       } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });
+    $$('fieldset[data-st-required]', form).forEach(function (g) {   // a group needs one choice
+      var f = $('input', g), err = $('.st-error', g), msg = g.getAttribute('data-error') || 'Select an option.';
+      if (f && !$('input:checked', g)) {
+        ok = false; first = first || f; errs.push({ f: f, msg: msg }); g.setAttribute('data-invalid', '');
+        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'g') + '-err'; ($('.st-help', g) || $('legend', g)).after(err); }
+        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(g, err.id, 1);
+      } else if (err) { g.removeAttribute('data-invalid'); desc(g, err.id, 0); err.remove(); }
+    });
     var sum = $('.st-error-summary', form) || (form.getAttribute('data-st-error-summary') && $(form.getAttribute('data-st-error-summary')));
     if (sum) errorSummary(sum, errs);
     if (!quiet) { if (sum && errs.length) sum.focus(); else if (first) first.focus(); }
@@ -605,7 +613,7 @@
     D.addEventListener('submit', function (e) {
       var f = e.target; if (f.hasAttribute && f.hasAttribute('data-st-validate')) { e.preventDefault(); f.setAttribute('data-st-tried', '1'); if (validate(f)) emit(f, 'st:valid', {}); }
     });
-    D.addEventListener('input', function (e) { var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && e.target.hasAttribute('aria-invalid')) validate(f, true); });
+    D.addEventListener('input', function (e) { var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && (e.target.hasAttribute('aria-invalid') || e.target.closest('[data-invalid]'))) validate(f, true); });
     var mq = D.documentElement; mq.addEventListener('st:theme', function () { });
   }
   function selectTab(tab) {
@@ -618,5 +626,5 @@
   function watchStyles() { if (W.MutationObserver && !D.__stStyles) { D.__stStyles = true; new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) styles(n); }); }); }).observe(D.documentElement, { childList: true, subtree: true }); } }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); watchStyles(); }); else { init(); watchStyles(); }
 
-  W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
+  W.Strand = { init: init, validate: validate, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();

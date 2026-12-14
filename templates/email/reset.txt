@@ -1,0 +1,10 @@
+Reset your password
+
+Hello {{name}}, someone asked to reset the password for your account. If it was you, choose a new password:
+
+{{action_url}}
+
+The link works for {{expires}} and only once. If you did not ask for this, ignore this email: your password has not changed.
+
+--
+You get this email because of your {{brand}} account. {{address}}

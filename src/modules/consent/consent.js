@@ -13,9 +13,9 @@
   function read() { try { var v = JSON.parse(localStorage.getItem(key()) || 'null'); return v && typeof v.cats === 'object' ? v : null; } catch (e) { return null; } }
   function store() { try { localStorage.setItem(key(), JSON.stringify(state)); } catch (e) { } }   // storage blocked: ask again on the next page
   function allowed(cat) { return !!(state && state.cats[cat]); }
-  function save(choice) {
+  function save(choice, scope) {
     var c = {};
-    cats().forEach(function (n) { var box = $('input[data-st-consent-cat="' + n + '"]'); c[n] = choice === 'accept' ? true : choice === 'reject' ? false : !!(box && box.checked); });
+    cats().forEach(function (n) { var box = $('input[data-st-consent-cat="' + n + '"]', scope || D); c[n] = choice === 'accept' ? true : choice === 'reject' ? false : !!(box && box.checked); });
     state = { cats: c, at: new Date().toISOString() }; store();
     if (banner) banner.hidden = true;
     $$('dialog[open]').forEach(function (d) { if ($('[data-st-consent-choice]', d)) d.close(); });
@@ -40,7 +40,7 @@
   }
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-st-consent-choice]');
-    if (b) { e.preventDefault(); save(b.getAttribute('data-st-consent-choice')); return; }
+    if (b) { e.preventDefault(); save(b.getAttribute('data-st-consent-choice'), b.closest('form, dialog, [data-st-consent-scope]')); return; }
     var o = e.target.closest && e.target.closest('[data-st-consent-open]');
     if (o) { var d = $(o.getAttribute('data-st-consent-open')); if (d && d.showModal) { sync(); d.showModal(); } }
   });

@@ -34,9 +34,10 @@ JS = r"""()=>{
   if(e.matches('.st-badge,.st-bell-dot')&&cs.position==='absolute'){const host=e.parentElement,ic=host&&host.querySelector(':scope > svg');if(ic){const r=e.getBoundingClientRect(),s=ic.getBoundingClientRect(),x=Math.min(r.right,s.right)-Math.max(r.left,s.left),y=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);if(x>3&&y>3)out.push(['edge',d(e)+' covers icon',Math.round(x)+'x'+Math.round(y)])}}
  });
  document.querySelectorAll('svg.st-ico').forEach(s=>{const p=s.parentElement;if(!p||p.closest(skip)||closed(p))return;const pc=getComputedStyle(p);if(pc.display==='none'||pc.visibility==='hidden'||!p.getBoundingClientRect().width)return;const r=s.getBoundingClientRect();if(r.width<10||r.height<10)out.push(['icon',d(p),Math.round(r.width)+'x'+Math.round(r.height)])});
+ const outside=(e,r)=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(s.overflowX!=='visible'||s.overflowY!=='visible'){const c=p.getBoundingClientRect();if(r.right<=c.left+1||r.left>=c.right-1||r.bottom<=c.top+1||r.top>=c.bottom-1)return true}}return false};
  const L=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){const t=n.textContent.trim();if(!t)continue;const e=n.parentElement;if(e.closest(skip)||closed(e)||fixed(e)||vh(e))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||cs.opacity==='0')continue;
-  const g=document.createRange();g.selectNodeContents(n);const r=[...g.getClientRects()].filter(r=>r.width>2&&r.height>2)[0];if(r)L.push({e,r,t:t.slice(0,24)})}
+  const g=document.createRange();g.selectNodeContents(n);const r=[...g.getClientRects()].filter(r=>r.width>2&&r.height>2)[0];if(r&&!outside(e,r))L.push({e,r,t:t.slice(0,24)})}
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length&&j<i+60;j++){const p=L[i],q=L[j];if(p.e.contains(q.e)||q.e.contains(p.e)||p.e===q.e)continue;
   const x=Math.min(p.r.right,q.r.right)-Math.max(p.r.left,q.r.left),y=Math.min(p.r.bottom,q.r.bottom)-Math.max(p.r.top,q.r.top);
   if(x>3&&y>4&&x*y>.25*Math.min(p.r.width*p.r.height,q.r.width*q.r.height))out.push(['overlap',p.t,q.t])}

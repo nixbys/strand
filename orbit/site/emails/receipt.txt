@@ -1,0 +1,12 @@
+Thank you for your order
+
+Hello Ada, here is your receipt for order ORB-4821-0937, paid on 14 December 2026.
+
+Orbit tee: $28.00
+Desk mat: $26.00
+Total: $54.00
+
+View your order: https://nixbys.github.io/strand/orbit/
+
+--
+You get this email because of your Orbit (demo) account. Orbit Labs (demo), 100 Example Street.

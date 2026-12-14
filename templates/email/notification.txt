@@ -1,0 +1,10 @@
+{{title}}
+
+{{summary}}
+
+{{action_label}}: {{action_url}}
+
+Change which emails you get: {{settings_url}}
+
+--
+You get this email because of your {{brand}} account. {{address}}

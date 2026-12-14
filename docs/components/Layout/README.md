@@ -31,3 +31,9 @@ Load `strand.layout` for the [Every Layout](https://every-layout.dev/) primitive
 ```
 
 Give a reel `tabindex="0"`, a role and a label, so people using a keyboard can scroll it.
+
+## Center and app shell variants
+
+`.st-center` (layout module) is a column of at most `--measure` (60ch), centred. Add `--text` to centre the text and `--intrinsic` to centre each child at its own width, such as a row of buttons.
+
+`strand.shell` adds layout variants to the app shell: `data-shell="rail"` (icon rail at every width above a phone), `"top"` (navigation across the top), `"boxed"` (a centred frame on wide screens) and `"end"` (sidebar on the other side). The demo's admin settings let you try them; `variants-shell.html` shows them side by side.

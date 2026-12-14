@@ -7,6 +7,9 @@ Start with the design guide, then the component you need. Every page here is ver
 - [Using Strand with a framework](FRAMEWORKS.md): Laravel, React, Vue, Angular, and the `Strand.init()` rule
 - [Starter page](../templates/starter.html): a blank page with the right load order
 - [Error pages](../templates/errors/): 400, 401, 403, 404, 410, 429, 500, 503 and offline, each saying what happened, why and what to do
+- [Email templates](../templates/email/): confirm an email, reset a password, a receipt and a notification, in HTML and plain text
+- [Recipes](RECIPES.md): short how-tos for common jobs
+- [Deployment](DEPLOYMENT.md): headers, caching and hosting
 
 ## Components
 Each folder has a README with markup, options and accessibility notes.
@@ -27,7 +30,8 @@ Every check below runs in CI on each push. Each one takes a folder of HTML pages
 | `motion-check.py`, `motion-map-check.py` | Animations that do not run as docs/MOTION.md describes, in all three engines |
 | `site-check.py` | Broken links, assets or anchors, duplicate ids, a missing title, not exactly one h1 |
 | `layout-check.py` | Content that spills, clips or overlaps from 320 to 1280 px; `--text-spacing` for WCAG 1.4.12, `--dir rtl` for right-to-left |
-| `align-check.py`, `icon-align-check.py` | Rows and icons out of line |
+| `align-check.py`, `icon-align-check.py` | Rows and icons out of line, and avatars or icons off the first line of the text beside them |
+| `mobile-check.py` | At 320 and 390 px on a touch screen: zoom allowed, no sideways scroll, touch targets, text at least 11px, fields at 16px, bars that cover too much |
 | `box-check.py` | A child that paints over a rounded corner, a table column that is empty in every row (every tab opened) |
 | `a11y-check.py` | axe WCAG 2.2 AA violations, runtime errors, focus that cannot be seen |
 | `hardened-check.py` | Breakage in a hardened browser: fingerprinting resistance, fonts or storage blocked |

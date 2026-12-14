@@ -25,6 +25,6 @@ Compares two texts line by line and shows the result as a table with old and new
 </script>
 ```
 
-Only the rows in view (and a few either side) exist in the page, so a list of thousands stays fast. Each row says its place in the list (`aria-setsize`, `aria-posinset`). Rows have a fixed height, `row`; make it tall enough for the content to wrap on narrow screens (the Orbit audit log uses 128px below 640px wide). The list can be scrolled with the keyboard once it has focus. `render` returns HTML, so escape any text that comes from users. Put a short message inside the list for visitors without JavaScript; it is replaced once the list draws. `.st-vlist-meta` pushes a detail, such as a date, to the end of a row.
+Only the rows in view (and a few either side) exist in the page, so a list of thousands stays fast. Each row says its place in the list (`aria-setsize`, `aria-posinset`). Rows have a fixed height, `row`; make it tall enough for the content to wrap on narrow screens (for example 128px below 640px wide). The list can be scrolled with the keyboard once it has focus. `render` returns HTML, so escape any text that comes from users. Put a short message inside the list for visitors without JavaScript; it is replaced once the list draws. `.st-vlist-meta` pushes a detail, such as a date, to the end of a row.
 
 Use it only for very long lists. The browser's find-in-page cannot see rows that are not drawn, so offer a search or filter too. `.refresh(count)` redraws with a new count; `.scrollTo(i)` jumps to a row; `st:range` reports which rows are drawn.

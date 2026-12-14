@@ -221,6 +221,40 @@ try:
     ck('virtual list: draws only the rows in view',0<g.locator('#fh-list [role=listitem]').count()<40 and g.get_attribute('#fh-list [role=listitem]','aria-setsize')=='5000')
     vl.evaluate("e=>{e.scrollTop=2400*48}"); g.wait_for_timeout(200)
     ck('virtual list: scrolling draws the rows further down',abs(int(g.locator('#fh-list [role=listitem]').first.get_attribute('aria-posinset'))-2396)<=2)
+    # page patterns
+    g=pg('data-start.html'); ck('start page: start button and step-by-step navigation',g.locator('.st-btn--start').count()==1 and g.locator('.st-stepnav details[open] a[aria-current=page]').count()==1)
+    g.click('.st-btn--start'); g.wait_for_url('**/data-question.html'); g.click('#dq button.st-btn--primary'); g.wait_for_timeout(200)
+    ck('question page: no choice gives an error in the summary and the group',g.locator('#dq .st-error-summary a').count()==1 and g.locator('fieldset[data-invalid] .st-error').count()==1)
+    g.check('#dq-photos'); g.wait_for_timeout(100); ck('question page: error clears once a box is ticked',g.locator('fieldset[data-invalid]').count()==0)
+    g.check('#dq-posts'); g.click('#dq button.st-btn--primary'); g.wait_for_url('**/data-interrupt.html')
+    ck('interruption page shows',g.locator('.st-interrupt h1').count()==1)
+    g.click('.st-interrupt .st-btn'); g.wait_for_url('**/data-check.html'); ck('check your answers: shows the answers given',g.inner_text('#ans-what')=='Posts and comments, Photos and videos')
+    g.click('text=Accept and send'); g.wait_for_url('**/data-done.html'); ck('confirmation: reference shown',g.locator('.st-confirmation-ref').inner_text()=='ORB-4821-0937')
+    g=pg('group-new.html'); g.click('[data-st-wizard-next]'); g.wait_for_timeout(100)
+    ck('multi-step form: step 1 checked before moving on',g.locator('#gn[aria-invalid]').count()==1 and g.locator('section[data-st-step]:not([hidden]) #gn').count()==1)
+    g.fill('#gn','Book circle'); g.click('[data-st-wizard-next]'); g.wait_for_timeout(100)
+    ck('multi-step form: step 2 shown with focus on its heading',g.evaluate("document.activeElement.id")=='gs2' and g.get_attribute('.st-steps li:nth-child(1)','data-state')=='done' and g.get_attribute('.st-steps li:nth-child(2)','aria-current')=='step')
+    g.check('#gv-private'); g.click('[data-st-wizard-next]'); g.wait_for_timeout(100); g.click('[data-st-wizard-done]'); g.wait_for_timeout(200)
+    ck('multi-step form: last step submits',g.locator('#gdone').is_visible())
+    g=pg('cookies.html'); g.check('#ck-form [data-st-consent-cat=maps]'); g.click('#ck-form [data-st-consent-choice=save]'); g.wait_for_timeout(100)
+    ck('cookies page: its own form saves the choice',g.evaluate("JSON.parse(localStorage.getItem('orbit-consent')).cats.maps")==True and g.locator('#ck-saved').is_visible())
+    g=pg('accessibility.html'); ck('accessibility statement: policies navigation marks it',g.get_attribute('.st-sidenav a[aria-current=page]','href')=='accessibility.html' and g.locator('.st-toc[data-st-toc] a').count()>=5)
+    g=pg('admin-billing.html'); ck('billing: usage meters labelled',g.locator('.st-progress[role=progressbar][aria-label]').count()==3)
+    g.click('[data-st-open="#cancel"]'); ck('billing: cancel asks first',g.locator('#cancel').is_visible())
+    g=pg('lock.html'); g.click('#lk button'); g.wait_for_timeout(100); ck('lock screen: password required',g.locator('#lkp[aria-invalid]').count()==1)
+    # variant galleries: every class inside a variant comes from Strand, and inline styles only set custom properties
+    VCHK="""(()=>{const known=new Set();for(const sh of document.styleSheets){if(!/strand\\./.test(sh.href||''))continue;let rs;try{rs=sh.cssRules}catch(e){continue}
+      const walk=l=>{for(const r of l){if(r.selectorText)for(const m of r.selectorText.matchAll(/\\.([a-zA-Z0-9_-]+)/g))known.add(m[1]);if(r.cssRules)walk(r.cssRules)}};walk(rs)}
+      const bad=[];document.querySelectorAll('[data-variant], [data-variant] *').forEach(el=>{for(const c of el.classList)if(!known.has(c))bad.push(c);
+      const st=el.getAttribute('style');if(st)for(const d of st.split(';'))if(d.trim()&&!d.trim().startsWith('--'))bad.push('style:'+d.trim())});return [...new Set(bad)]})()"""
+    for vp in ['variants-auth.html','variants-marketing.html','variants-cards.html','variants-settings.html']:
+        g=pg(vp); bad=g.evaluate(VCHK)
+        ck(f'variants use only Strand classes and custom properties: {vp} {bad[:5]}',not bad and g.locator('[data-variant]').count()>=3)
+    g=pg('variants-shell.html'); ck('shell variants: one frame per variant',g.locator('[data-variant] iframe').count()==5)
+    g=pg('admin.html?shell=top'); ck('shell: ?shell=top puts navigation across the top',g.evaluate("(()=>{const s=document.querySelector('.st-side').getBoundingClientRect();return s.width>1000&&s.height<120})()"))
+    g=pg('admin.html?shell=end'); ck('shell: end puts the sidebar on the right',g.evaluate("document.querySelector('.st-side').getBoundingClientRect().left>800"))
+    g=pg('admin-settings.html'); g.check('#lay input[value=rail]'); g.wait_for_timeout(100)
+    ck('shell: the settings choice applies at once',g.get_attribute('.st-app','data-shell')=='rail' and 'Cookie settings' in g.inner_text('#lay-note'))
     b.close()
 finally: srv.terminate()
 ok=sum(1 for _,c in res if c); print(f'{ok}/{len(res)} passed'); print('console/page errors:',errs[:8]); raise SystemExit(ok != len(res) or bool(errs))

@@ -26,7 +26,7 @@
 .st-avatar-btn { display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; } .st-avatar-btn:hover { box-shadow: 0 0 0 2px var(--line); } .st-avatar-btn:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
 a.st-menu-item { text-decoration: none; }
 /* touch targets: WCAG 2.2 SC 2.5.8 (24px min), larger on coarse pointers */
-.st-foot a, .st-footer a { display: inline-block; min-height: 24px; padding-block: 3px; }
+.st-foot a, .st-footer a { display: inline-block; min-height: 24px; padding-block: 3px; } .st-foot p a, .st-footer p a { display: inline; min-height: 0; padding-block: 0; text-decoration: underline; }
 .st-foot a.st-brand, .st-footer a.st-brand { display: inline-flex; align-items: center; }
 @media (pointer: coarse) {
   .st-foot a, .st-footer a { display: inline-flex; align-items: center; min-height: 40px; }
@@ -60,11 +60,11 @@ a.st-menu-item { text-decoration: none; }
 /* icon badge: a count or dot placed beside an icon, never on top of it.
    <a class="st-iconbadge">svg + <span class="st-badge">3</span></a>   or   <button class="st-iconbadge">svg + <span class="st-dot"></span></button> */
 .st-iconbadge { position: relative; }
-.st-iconbadge > .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 10px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); pointer-events: none; }
+.st-iconbadge > .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 11px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); pointer-events: none; }
 .st-iconbadge > .st-dot, .st-bell-dot { position: absolute; inset-block-start: 3px; inset-inline-end: 3px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--canvas); pointer-events: none; }
 
 /* nav count badges sit beside the icon, never on it */
-.st-bottomnav .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 10px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); }
+.st-bottomnav .st-badge { position: absolute; top: 4px; inset-inline-start: calc(50% + 10px); box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: var(--radius-md); text-align: center; background: var(--accent); color: var(--on-accent); font: 600 11px/1 var(--font-sans); font-variant-numeric: lining-nums; box-shadow: 0 0 0 2px var(--canvas); }
 
 /* icon placeholders reserve the same box as the SVG that replaces them, so buttons and rows do not resize (and wrap) after JS runs */
 i[data-icon] { display: inline-block; flex: none; inline-size: var(--st-ico, 16px); block-size: var(--st-ico, 16px); vertical-align: -3px; }

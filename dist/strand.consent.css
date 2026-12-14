@@ -7,7 +7,7 @@
 .st-consent-actions > .st-btn { flex: 1 1 auto; }
 .st-consent-cat { display: flex; gap: 12px; align-items: flex-start; padding-block: 12px; border-block-end: 1px solid var(--line); }
 .st-consent-cat:last-of-type { border-block-end: 0; }
-.st-consent-cat input { margin-block-start: 3px; }
+.st-consent-cat input { flex: none; inline-size: 20px; block-size: 20px; margin: 0; }
 .st-consent-cat b { display: block; font: 600 14px/20px var(--font-sans); }
 .st-consent-cat span { display: block; font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
 @media print { .st-consent { display: none; } }

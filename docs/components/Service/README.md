@@ -140,3 +140,61 @@ Short points led by an icon. The text must stand on its own: icons are hidden fr
 ```
 
 A list of articles, news or events. The image is optional and hides on small screens.
+
+## Start page, interruption card and confirmation
+
+```html
+<a class="st-btn st-btn--primary st-btn--lg st-btn--start" href="/question" draggable="false">Start now<i data-icon="arrow-right"></i></a>
+
+<div class="st-interrupt">
+  <h1 class="st-h1">Your copy includes messages from other people</h1>
+  <p>Keep your copy private.</p>
+  <div class="st-cluster"><a class="st-btn st-btn--lg" href="/check">Continue</a><a href="/question">Change your answer</a></div>
+</div>
+
+<div class="st-confirmation">
+  <h1 class="st-h1">Request received</h1>
+  <p>Your reference<span class="st-confirmation-ref">ABC-4821-0937</span></p>
+</div>
+```
+
+The GOV.UK service pattern, page by page:
+
+1. **Start page:** what the service does, what people need, how long it takes, and one **Start now** button. Step-by-step navigation ([Nav](../Nav/README.md)) can sit beside it.
+2. **Question pages:** one question each, with the question as the page heading (put the `h1` in the `legend`).
+3. **Interruption card:** only for something people must know before going on. Use it rarely, or people stop reading it.
+4. **Check your answers:** a [summary list](#summary-list) with a Change link for each answer.
+5. **Confirmation:** the reference, what happens next (a [process list](#process-list)) and a link for feedback.
+
+The interruption card uses the accent colour and its text colour, so it has enough contrast in every theme.
+
+## Required choices
+
+```html
+<fieldset data-st-required data-error="Select what you want a copy of" aria-describedby="what-hint">
+  <legend><h1 class="st-h1">What do you want a copy of?</h1></legend>
+  <div class="st-help" id="what-hint">Select all that apply.</div>
+  <div class="st-choices">...checkboxes or radios...</div>
+</fieldset>
+```
+
+Core validation needs at least one checked box or radio in a `fieldset[data-st-required]`, shows the error under the hint, lists it in the error summary and marks the group.
+
+## Multi-step form
+
+```html
+<form data-st-validate data-st-wizard novalidate>
+  <ol class="st-steps" aria-label="Progress"><li>About</li><li>Privacy</li><li>Invite</li></ol>
+  <p class="st-sr" aria-live="polite" data-st-wizard-status></p>
+  <div class="st-error-summary" hidden></div>
+  <section data-st-step>...</section>
+  <section data-st-step hidden>...</section>
+  <div class="st-form-actions">
+    <button type="button" class="st-btn" data-st-wizard-back hidden>Back</button>
+    <button type="button" class="st-btn st-btn--primary" data-st-wizard-next>Continue</button>
+    <button class="st-btn st-btn--primary" data-st-wizard-done hidden>Create</button>
+  </div>
+</form>
+```
+
+Continue checks only the fields of the current step, then moves on and puts focus on the next step's heading. The progress list marks done and current steps, and the status says "Step 2 of 3". The last button submits the whole form as usual (`st:valid`). Each step listens to `st:step`. For long or branching services, use separate question pages instead.

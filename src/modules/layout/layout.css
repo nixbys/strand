@@ -10,7 +10,7 @@
 .st-with-sidebar--end > :last-child { flex-basis: var(--side, 240px); flex-grow: 1; min-inline-size: 0; }
 /* frame: crops media to --ratio */
 .st-frame { display: flex; align-items: center; justify-content: center; aspect-ratio: var(--ratio, 16 / 9); overflow: hidden; }
-.st-frame > img, .st-frame > video, .st-frame > svg, .st-frame > picture { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.st-frame > img, .st-frame > video, .st-frame > svg, .st-frame > picture, .st-frame > iframe { inline-size: 100%; block-size: 100%; object-fit: cover; }
 /* reel: a row that scrolls sideways; give it tabindex="0" and a label so keyboards can scroll it */
 .st-reel { display: flex; gap: var(--gap, 16px); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-block-end: 12px; }
 .st-reel > * { flex: 0 0 var(--item, 240px); scroll-snap-align: start; }
@@ -20,3 +20,8 @@
 .st-imposter { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); max-inline-size: calc(100% - 2 * var(--margin, 16px)); max-block-size: calc(100% - 2 * var(--margin, 16px)); overflow: auto; }
 [dir="rtl"] .st-imposter { transform: translate(50%, -50%); }
 .st-imposter--fixed { position: fixed; }
+/* center: a column of at most --measure, centred; --text centres the text too, --intrinsic centres each child */
+.st-center { box-sizing: content-box; max-inline-size: var(--measure, 60ch); margin-inline: auto; }
+.st-center--text { text-align: center; }
+.st-center--intrinsic { display: flex; flex-direction: column; align-items: center; }
+.st-frame > iframe { border: 0; }
