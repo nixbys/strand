@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths: ["orbit/site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:   # start a clean deploy by hand; a re-run of a failed deploy finds two artifacts
   workflow_dispatch:
 permissions: {}
 concurrency:
