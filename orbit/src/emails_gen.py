@@ -3,7 +3,7 @@ from paths import OUT
 import os, re
 T = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', 'templates', 'email')
 BASE = dict(brand='Orbit (demo)', address='Orbit Labs (demo), 100 Example Street.', lang='en', dir='ltr', accent='#d92d1a', on_accent='#ffffff', accent_ink='#c4261a',
-            name='Ada', expires='1 hour', action_label='Open Orbit', action_url='https://nixbys.github.io/strand/orbit/', settings_url='https://nixbys.github.io/strand/orbit/settings.html')
+            name='Ada', expires='1 hour', action_label='Open Orbit', action_url='https://nixbys.github.io/strand/', settings_url='https://nixbys.github.io/strand/settings.html')
 DATA = {
   'verify': dict(action_label='Confirm email address'),
   'reset': dict(action_label='Choose a new password'),
