@@ -2,6 +2,8 @@
 
 CI runs every check in emulated browsers. Emulation misses what only real hardware does: the notch and home indicator, toolbars that shrink while you scroll, the on-screen keyboard covering a field, typing with an input method, and how a screen reader actually speaks the page. This walk-through covers those, about 30 minutes per device.
 
+Last walk-through: December 2026, before 1.0, on all three platforms below, with no findings ([#1](https://github.com/nixbys/strand/issues/1)). Repeat it before each major release, and after any change to the app shell, forms or overlays.
+
 Use the live demo, https://nixbys.github.io/strand/, on:
 
 | Platform | Browser | Screen reader |

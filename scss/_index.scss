@@ -1,0 +1,8 @@
+// Strand for Sass: the tokens as variables you can set, then every component.
+//   @use "pkg:@nixbys/strand" with ($accent: #0b6e4f);
+// For a smaller build, load the tokens and only the parts you use:
+//   @use "pkg:@nixbys/strand/scss/tokens" with ($radius-lg: 4px);
+//   @use "pkg:@nixbys/strand/dist/strand.core";
+//   @use "pkg:@nixbys/strand/dist/strand.kanban";
+@forward "tokens";
+@use "../dist/strand.all";

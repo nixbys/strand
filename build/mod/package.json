@@ -4,6 +4,7 @@
   "description": "Build tooling for Strand (not published)",
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "sass": "^1.109.0"
   }
 }

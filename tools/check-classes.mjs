@@ -4,8 +4,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(media|supports|container)[^{]*\{/g, '');
 const owners = new Map(); let bad = 0;
-// Clashes that existed when this check was added; to be resolved before 1.0. Do not add to this list.
-const known = new Set([]);
 const extend = 'module motion';   // motion only adds transitions and keyframes to existing classes
 function scan(file, owner) {
   const css = strip(readFileSync(file, 'utf8'));
@@ -13,7 +11,7 @@ function scan(file, owner) {
     for (const sel of m[2].replace(/\([^()]*\)/g, '()').split(',').map((s) => s.trim())) {
       const c = /^\.(st-[a-z0-9-]+)$/.exec(sel); if (!c) continue;
       const prev = owners.get(c[1]);
-      if (prev && prev !== owner && owner !== extend && prev !== extend) { const k = c[1] + ' ' + prev.replace('module ', '') + '|' + owner.replace('module ', ''); if (!known.has(k)) { console.log(`${c[1]} is defined in ${prev} and again in ${owner}`); bad++; } }
+      if (prev && prev !== owner && owner !== extend && prev !== extend) { console.log(`${c[1]} is defined in ${prev} and again in ${owner}`); bad++; }
       else if (!prev || prev === extend) owners.set(c[1], owner);
     }
   }

@@ -31,7 +31,7 @@
 </div>
 <script>
 var cur=3,total=8,pg=document.getElementById('pg');
-function draw(){var h='<button data-p="'+(cur-1)+'" aria-label="Previous"'+(cur===1?' disabled':'')+'>'+Strand.icon('chevron-left')+'</button>';for(var i=1;i<=total;i++){if(i===1||i===total||Math.abs(i-cur)<=1)h+='<button data-p="'+i+'"'+(i===cur?' aria-current="page"':'')+'>'+i+'</button>';else if(Math.abs(i-cur)===2)h+='<span style="padding:0 4px;color:var(--ink-muted)">...</span>';}
+function draw(){var h='<button data-p="'+(cur-1)+'" aria-label="Previous"'+(cur===1?' disabled':'')+'>'+Strand.icon('chevron-left')+'</button>';for(var i=1;i<=total;i++){if(i===1||i===total||Math.abs(i-cur)<=1)h+='<button data-p="'+i+'"'+(i===cur?' aria-current="page"':'')+'>'+i+'</button>';else if(Math.abs(i-cur)===2)h+='<span data-st-style="padding:0 4px;color:var(--ink-muted)">...</span>';}
 h+='<button data-p="'+(cur+1)+'" aria-label="Next"'+(cur===total?' disabled':'')+'>'+Strand.icon('chevron-right')+'</button>';pg.innerHTML=h;document.getElementById('pgo').textContent='Page '+cur+' of '+total;}
 pg.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b&&!b.disabled){cur=+b.dataset.p;draw();}});draw();
 document.querySelectorAll('.st-side-item[href]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.querySelectorAll('.st-side-item[aria-current]').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','page');});});

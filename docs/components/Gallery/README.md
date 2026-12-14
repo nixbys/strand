@@ -1,6 +1,6 @@
 `st-gallery` is a responsive grid of buttons, each wrapping an `.st-art`. Clicking opens a modal lightbox with previous/next, arrow keys, Esc and focus return, using native `<dialog>`.
 
-`st-price-grid` (a grid of plans) and `st-price-card` give plan comparison cards (`st-price` as the grid still works when it wraps the cards, until 1.0); set `data-featured="true"` on the recommended plan.
+`st-price-grid` (a grid of plans) and `st-price-card` give plan comparison cards (`st-price` as the grid still works when it wraps the cards, until 2.0); set `data-featured="true"` on the recommended plan.
 
 <!-- reference:start -->
 ## Reference

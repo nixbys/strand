@@ -10,6 +10,7 @@
   "bugs": "https://github.com/nixbys/strand/issues",
   "files": [
     "dist",
+    "scss",
     "fonts",
     "templates",
     "tokens.json",
@@ -21,10 +22,12 @@
   "main": "dist/strand.all.min.js",
   "exports": {
     ".": {
+      "sass": "./scss/_index.scss",
       "style": "./dist/strand.all.min.css",
       "default": "./dist/strand.all.min.js"
     },
     "./tokens.css": "./tokens.css",
+    "./scss/*": "./scss/*",
     "./tokens.json": "./tokens.json",
     "./dist/*": "./dist/*",
     "./fonts/*": "./fonts/*",

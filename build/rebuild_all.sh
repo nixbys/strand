@@ -1,6 +1,7 @@
 set -e
 B="$(cd "$(dirname "$0")" && pwd)"; R="$(dirname "$B")"
 python3 "$B/assemble.py"
+python3 "$B/scss_gen.py" >/dev/null
 node --check "$R/dist/strand.all.js"
 cd "$R/dist"
 E="$B/mod/node_modules/.bin/esbuild"

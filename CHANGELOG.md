@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Fixed: a paused carousel froze when you pressed Play, because the pointer and focus were still on it; on phones it stayed frozen until a reload. Play now starts the slides at once. Only a real mouse pauses it on hover (a tap no longer counts as hovering), and keyboard focus moving into the carousel stops it until Play is pressed, as in the WAI-ARIA carousel pattern. The button's visible text now changes between Pause and Play (it used to say Pause even when paused), and it no longer uses `aria-pressed`.
+- Each release on GitHub has a zip of everything a site uses (`dist/`, `scss/`, `fonts/`, `templates/`, the tokens), with SHA-256 checksums, the SRI hashes and a signed build attestation. A release is published only if its tag matches `package.json`, the changelog has a section for it, and a fresh build matches the tagged files.
+- Sass and SCSS: every token is a Sass variable with `!default` in `scss/` (dark theme values end in `-dark`), written out as the same custom properties, so `@use "@nixbys/strand" with ($accent: ...)` sets your brand and themes still switch at runtime. Partial builds load the tokens and only the modules you use. See the framework guide; `tools/check-sass.mjs` checks it in CI.
+- Fixed: the code entry (`st-otp`) boxes shrink to fit a narrow card instead of running off a 320px screen.
+- Theme panel on phones: swatch labels are 11px and the theme code field is 16px on touch screens, so phones do not zoom in on it.
+- Component previews work under a strict Content Security Policy: no inline event handlers, and scripts write `data-st-style` instead of `style`. The Cover card has a README.
 - `Strand.vlist`: `row` may be a function, asked again when the list is resized, so rows never overlap after a rotation or zoom. Core shares its helpers with modules (`Strand.u`: `$`, `$$`, `emit`, `esc`) instead of each module carrying a copy. `node tools/check-size.mjs --table` prints the README size table. The npm package ships only the user-facing tools. CI runs as two parallel jobs.
 - Theme: light, dark or system, remembered in the browser (`st-scheme`; with the consent module only after consent to preferences); `Strand.themeMode()`; `data-st-theme-set` buttons (theme module; `st:theme` now also carries `mode`); system mode follows the device live; the starter applies the choice before first paint (#14).
 - Demo: cookie consent now applies on every page (app pages too), stored under the consent module's default key `st-consent`; the theme and admin layout choices are remembered only after consent to preferences.
@@ -13,7 +19,7 @@
 - New `shell` module: app shell variants (`data-shell="rail"`, `"top"`, `"boxed"`, `"end"`). `layout` module: `.st-center`; `.st-frame` takes iframes.
 - Email templates in `templates/email`: confirm an email, reset a password, a receipt and a notification, in HTML with a dark mode and in plain text, without tracking.
 - `dist/integrity.json` lists a Subresource Integrity hash for each minified file, on every build.
-- Docs: Recipes, Deployment, and a draft of UPGRADING.md for 1.0. The demo adds layout variant galleries (sign-in and sign-up, marketing, cards, settings, app shell), checked so that variants use only Strand's classes.
+- Docs: Recipes, Deployment, and UPGRADING.md. The demo adds layout variant galleries (sign-in and sign-up, marketing, cards, settings, app shell), checked so that variants use only Strand's classes.
 - `service` module: start button, interruption card, confirmation panel and multi-step forms (`data-st-wizard`). The Orbit demo shows the full GOV.UK pattern: start, question, interruption, check your answers and confirmation pages, plus a cookies page, an accessibility statement, billing and a lock screen.
 - Core validation: `fieldset[data-st-required]` needs one checked box or radio; `Strand.validate(element)` checks any part of a form.
 - `auth` module: lock screen.
@@ -52,7 +58,7 @@
 - Themes reach everything: every corner uses the radius tokens (CI fails on a hard-coded one), and new tokens `--control-h`, `--control-h-sm`, `--control-h-lg`, `--font-heading` and `--heading-weight` set control height and heading type. The theme module sets them through `density`, `heading` and `pill`, and ships four personalities (Ledger, Gazette, Civic, Studio) that change colour, corners, density and headings together.
 - `Strand.theme.scope(el, theme)` and `data-st-theme-scope` theme one part of a page; `data-st-apply-theme` applies a theme to the whole site.
 - Demo: the home page shows the same markup in all four personalities; a Principles page lists the rules behind the kit with a way to check each; a footer switch previews the whole demo right-to-left.
-- The password reveal attribute is now `data-st-password="#input"`. `data-st-reveal` also meant "fade in on scroll", so reveal buttons picked up the scroll animation; `data-st-reveal="#input"` still works until 1.0, without the animation.
+- The password reveal attribute is now `data-st-password="#input"`. `data-st-reveal` also meant "fade in on scroll", so reveal buttons picked up the scroll animation; `data-st-reveal="#input"` still works until 2.0, without the animation.
 - Fixed: a form error appeared below anything else in the field (such as the password strength meter) instead of directly under the input.
 - Links inside `st-muted` text keep the normal link colour, so "Create an account" and "Forgot password?" match.
 - `st-auth-brand`: a brand link for the top of `st-auth-card`, shown only on phones, where the side panel is hidden.

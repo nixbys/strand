@@ -29,6 +29,8 @@ jobs:
         run: node tools/check-size.mjs
       - name: Class names (no module takes over a core class)
         run: node tools/check-classes.mjs
+      - name: Sass and SCSS (tokens as variables, every file loads, no warnings)
+        run: node tools/check-sass.mjs
       - name: Built files match src/
         run: |
           bash build/rebuild_all.sh

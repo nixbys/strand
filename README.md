@@ -12,7 +12,7 @@ Live demo: https://nixbys.github.io/strand/ · Principles: https://nixbys.github
 
 ## Use it
 
-How to use Strand well (voice, colour, type, spacing, motion, privacy tools): `docs/DESIGN.md`. Using it with Laravel, React, Vue or Angular: `docs/FRAMEWORKS.md`. A blank page to start from: `templates/starter.html`.
+How to use Strand well (voice, colour, type, spacing, motion, privacy tools): `docs/DESIGN.md`. Using it with Laravel, React, Vue, Angular or Sass: `docs/FRAMEWORKS.md`. A blank page to start from: `templates/starter.html`.
 
 All documentation, by topic: [`docs/`](docs/README.md).
 
@@ -28,6 +28,8 @@ All documentation, by topic: [`docs/`](docs/README.md).
 Wrap your page in `class="st-stage"`. Every module requires core.
 
 Custom bundle: `node tools/strand-build.mjs --list` shows sizes; `node tools/strand-build.mjs core kanban theme` builds one file.
+
+With Sass, set your brand when you compile, as with Bootstrap: `@use "@nixbys/strand" with ($accent: #0b6e4f);`. Every token is a variable, and themes still switch in the browser.
 
 CSS and JavaScript together (`node tools/check-size.mjs --table` prints this table; the same script checks the budgets in CI):
 
@@ -47,10 +49,10 @@ Tier 1: iOS/Safari 15.4+, Chrome/Edge/Samsung 100+, Firefox 102+. Popover API is
 
 ## Develop
 
-CSS and JS sources are in `src/`: `src/core/` holds the core, and each module has its own folder in `src/modules/`. `build/rebuild_all.sh` rebuilds everything from them: `build/assemble.py` joins them into core + modules in `dist/`, esbuild minifies, and `orbit/src/` regenerates the Orbit demo in `orbit/site/`. All paths come from `build/paths.py`.
+CSS and JS sources are in `src/`: `src/core/` holds the core, and each module has its own folder in `src/modules/`. `build/rebuild_all.sh` rebuilds everything from them: `build/assemble.py` joins them into core + modules in `dist/`, `build/scss_gen.py` writes the Sass variables in `scss/` from `tokens.css`, esbuild minifies, and `orbit/src/` regenerates the Orbit demo in `orbit/site/`. All paths come from `build/paths.py`.
 
 ```bash
-npm ci --prefix build/mod                      # esbuild
+npm ci --prefix build/mod                      # esbuild and Dart Sass
 pip install playwright && playwright install chromium firefox webkit
 bash build/rebuild_all.sh
 node tools/check-size.mjs
@@ -58,11 +60,11 @@ python3 tests/itest.py                         # one of the checks; all of them 
 python3 tests/layout-check.py orbit/site
 ```
 
-CI runs every check and fails if the committed `dist/` or `demo/` differ from a fresh build.
+CI runs every check and fails if the committed `dist/`, `scss/` or `orbit/site/` differ from a fresh build.
 
 Layout rules and the checker: `docs/LAYOUT.md`, `tests/layout-check.py`. Performance audit: `docs/audits/performance.md`.
 
-Honest limits: tested on emulated devices and three engines, not real hardware or screen readers.
+Testing: every check runs in emulated devices across three engines in CI, and the demo has been walked through by hand on an iPhone (Safari, VoiceOver), an Android phone (Chrome, TalkBack) and a desktop screen reader ([docs/DEVICE-TESTING.md](docs/DEVICE-TESTING.md)).
 
 ## Roadmap
 

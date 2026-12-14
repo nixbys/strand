@@ -12,7 +12,7 @@ A row of slides. Load `strand.carousel` after core. Swiping and scrolling work w
     <button type="button" class="st-btn st-btn--icon" data-st-prev aria-label="Previous story"><i data-icon="chevron-left"></i></button>
     <span class="st-carousel-status">1 of 2</span>
     <button type="button" class="st-btn st-btn--icon" data-st-next aria-label="Next story"><i data-icon="chevron-right"></i></button>
-    <button type="button" class="st-btn st-btn--sm" data-st-carousel-play aria-pressed="false">Pause</button>
+    <button type="button" class="st-btn st-btn--sm" data-st-carousel-play>Pause</button>
   </div>
 </div>
 ```
@@ -20,7 +20,7 @@ A row of slides. Load `strand.carousel` after core. Swiping and scrolling work w
 - Each slide becomes a group labelled "2 of 4". The status announces the slide when it changes by hand, and stays quiet while autoplay runs.
 - Arrow keys move between slides when the track has focus (mirrored in right-to-left text). Next after the last slide goes back to the first.
 - `--slide` sets the slide width (default `100%`, so one at a time); `--gap` the space between.
-- **Autoplay** (`data-autoplay` in milliseconds) is off unless set. It pauses on hover and focus, never runs with reduced motion, and needs the pause button (WCAG 2.2.2). Prefer no autoplay: most visitors never see slide two either way, so put what matters first.
+- **Autoplay** (`data-autoplay` in milliseconds) is off unless set. It pauses while a mouse is over it, stops when keyboard focus moves into it, never runs with reduced motion, and needs the pause button (WCAG 2.2.2). The button says what it will do, Pause or Play, and Play starts the slides at once. Translate the words with `data-pause-label` and `data-play-label`; an icon-only button gets them as its `aria-label`. Prefer no autoplay: most visitors never see slide two either way, so put what matters first.
 - `st:change` fires with `detail.index`; `Strand.carousel(el)` sets up a carousel added later.
 
 <!-- reference:start -->

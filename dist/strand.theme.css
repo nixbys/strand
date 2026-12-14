@@ -10,7 +10,7 @@
 .st-tp-native { width: 36px; height: 36px; padding: 2px; border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; }
 .st-tp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .st-tp-lab { flex: 0 0 150px; font-size: 13px; color: var(--ink-muted); }
-.st-tp-sw { position: relative; inline-size: 32px; block-size: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; display: inline-grid; place-items: end center; font: 600 9px/1 var(--font-sans); }
+.st-tp-sw { position: relative; inline-size: 32px; block-size: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; display: inline-grid; place-items: end center; font: 600 11px/1 var(--font-sans); }
 .st-tp-sw span { padding-bottom: 3px; pointer-events: none; }
 .st-tp-sw:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
 .st-tp-sw:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -45,6 +45,7 @@
 .st-tp-bad { background: var(--danger-soft); color: var(--danger); }
 .st-tp input[type=range] { accent-color: var(--accent); inline-size: min(240px, 60%); vertical-align: middle; }
 .st-tp textarea { font: 12px/18px ui-monospace, SFMono-Regular, Menlo, monospace; }
+@media (pointer: coarse) { .st-tp textarea { font-size: 16px; } } /* under 16px, phones zoom in on focus */
 
 .st-tp-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .st-tp-theme { display: grid; gap: 6px; justify-items: start; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; font: 500 13px/1 var(--font-sans); text-align: start; }

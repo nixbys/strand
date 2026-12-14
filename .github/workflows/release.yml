@@ -1,0 +1,98 @@
+name: release
+
+# Pushing a tag vX.Y.Z publishes that version on GitHub: a zip of everything a site uses
+# (dist/, scss/, fonts/, templates/, the tokens), its SHA-256 checksum, the SRI hashes, and a
+# signed build attestation, so anyone can check a download came from this repository's CI.
+# The tag must match "version" in package.json, CHANGELOG.md must have a "## X.Y.Z" section
+# (it becomes the release notes), and a fresh build must match the tagged files.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # create the release
+      id-token: write       # sign the attestation (Sigstore)
+      attestations: write   # store the attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check the tag against package.json and the changelog
+        id: meta
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          declared="$(node -p 'require("./package.json").version')"
+          if [ "$declared" != "$version" ]; then
+            echo "::error::Tag $TAG doesn't match version $declared in package.json"
+            exit 1
+          fi
+          awk -v v="$version" '
+            $0 ~ "^## " v "( |$)" { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no '## $version' section"
+            exit 1
+          fi
+          cat >> "$RUNNER_TEMP/notes.md" <<EOF
+
+          Verify a download: \`sha256sum -c SHA256SUMS\` and \`gh attestation verify strand-$version.zip --repo $GITHUB_REPOSITORY\`. Upgrading from an earlier version: [UPGRADING.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/UPGRADING.md).
+          EOF
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: A fresh build matches the tagged files
+        run: |
+          npm ci --prefix build/mod
+          bash build/rebuild_all.sh
+          git diff --exit-code
+          node tools/check-size.mjs
+          node tools/check-sass.mjs
+
+      - name: Build the zip and checksums
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          name="strand-$VERSION"
+          git archive --format=zip --prefix="$name/" -o "$name.zip" "$TAG" -- \
+            dist scss fonts templates tokens.css tokens.json package.json LICENSE README.md CHANGELOG.md UPGRADING.md
+          sha256sum "$name.zip" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attest the build
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: strand-${{ steps.meta.outputs.version }}.zip
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "strand-$VERSION.zip" SHA256SUMS dist/integrity.json \
+            --title "Strand $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

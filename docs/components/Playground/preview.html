@@ -33,7 +33,7 @@ body.st-stage{padding:0;min-height:0}
   </header>
   <main class="content">
    <section data-pane="overview">
-    <div class="st-row" style="justify-content:space-between;margin-bottom:20px"><div><h1 class="st-h" style="font-size:28px;line-height:34px">Overview</h1><p class="st-muted" style="margin:4px 0 0">Your workspace across four layers.</p></div><button class="st-btn st-btn--primary" data-st-open="#newProject"><i data-icon="plus"></i>New project</button></div>
+    <div class="st-row" style="justify-content:space-between;margin-bottom:20px"><div><h2 class="st-h" style="font-size:28px;line-height:34px">Overview</h2><p class="st-muted" style="margin:4px 0 0">Your workspace across four layers.</p></div><button class="st-btn st-btn--primary" data-st-open="#newProject"><i data-icon="plus"></i>New project</button></div>
     <div class="st-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">
      <div class="st-card st-stat"><small>Score</small><b id="score">82</b><span class="st-badge st-badge--success"><i data-icon="arrow-up-right"></i>+6</span></div>
      <div class="st-card st-stat"><small>Open issues</small><b id="open">7</b><span class="st-badge st-badge--warning">2 high</span></div>
@@ -45,7 +45,7 @@ body.st-stage{padding:0;min-height:0}
     </div>
    </section>
    <section data-pane="projects" hidden>
-    <div class="st-row" style="justify-content:space-between;margin-bottom:20px"><div><h1 class="st-h" style="font-size:28px;line-height:34px">Projects</h1><p class="st-muted" style="margin:4px 0 0">Click a row for details.</p></div><button class="st-btn st-btn--primary" data-st-open="#newProject"><i data-icon="plus"></i>New project</button></div>
+    <div class="st-row" style="justify-content:space-between;margin-bottom:20px"><div><h2 class="st-h" style="font-size:28px;line-height:34px">Projects</h2><p class="st-muted" style="margin:4px 0 0">Click a row for details.</p></div><button class="st-btn st-btn--primary" data-st-open="#newProject"><i data-icon="plus"></i>New project</button></div>
     <div class="st-tablewrap" data-st-table data-page-size="6" id="tbl">
      <div class="st-tablebar"><div class="st-input-wrap" style="max-width:240px"><i data-icon="search"></i><input class="st-input" data-st-filter placeholder="Filter" aria-label="Filter projects"></div>
       <div class="st-bulk" data-st-bulk hidden><span><b data-st-count>0</b> selected</span><button class="st-btn st-btn--sm st-btn--danger" data-st-open="#confirm">Delete</button></div></div>
@@ -53,7 +53,7 @@ body.st-stage{padding:0;min-height:0}
      <div class="st-tablefoot"><span data-st-range></span><div class="st-pager" data-st-pager></div></div></div>
    </section>
    <section data-pane="docs" hidden>
-    <h1 class="st-h" style="font-size:28px;line-height:34px;margin-bottom:16px">Docs</h1>
+    <h2 class="st-h" style="font-size:28px;line-height:34px;margin-bottom:16px">Docs</h2>
     <div class="st-tabs" data-st-tabs><div role="tablist" aria-label="Layers"><button role="tab" id="pt1" aria-selected="true" aria-controls="pp1">Layer 1</button><button role="tab" id="pt2" aria-selected="false" aria-controls="pp2" tabindex="-1">Layer 2</button></div>
      <div role="tabpanel" id="pp1" aria-labelledby="pt1"><div class="st-acc"><details name="p" open><summary>Start with tokens<i data-icon="chevron-down"></i></summary><div>Define color, type and space once, then reuse them everywhere.</div></details><details name="p"><summary>Version your system<i data-icon="chevron-down"></i></summary><div>Tag releases and keep a changelog.</div></details></div></div>
      <div role="tabpanel" id="pp2" aria-labelledby="pt2" hidden><div class="st-code"><div class="st-code-head"><span>terminal</span><button class="st-btn st-btn--sm st-btn--ghost" data-st-copy="#pc"><i data-icon="copy"></i>Copy</button></div><pre id="pc">npm run build</pre></div></div></div>
@@ -86,7 +86,7 @@ body.st-stage{padding:0;min-height:0}
 <script>
 var rows=[['Homepage redesign','Ada Okafor',82,'Passed'],['Mobile app','Bo Lindqvist',64,'Review'],['Design tokens','Cyrus Rahimi',71,'Review'],['Docs site','Dee Marlowe',91,'Passed'],['Checkout flow','Eliot Banerjee',48,'Failed'],['Pricing page','Fay Nakamura',77,'Passed'],['Onboarding','Ada Okafor',55,'Review'],['Icon library','Bo Lindqvist',88,'Passed'],['Email templates','Cyrus Rahimi',60,'Review'],['Status page','Dee Marlowe',95,'Passed']];
 var tone={Passed:'success',Review:'warning',Failed:'danger'};
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};function tr(r){var t=document.createElement('tr');t.innerHTML='<td><label class="st-choice"><input type="checkbox" aria-label="Select '+esc(r[0])+'"></label></td><td><b style="font-weight:500">'+esc(r[0])+'</b></td><td class="st-muted">'+esc(r[1])+'</td><td class="num" data-v="'+r[2]+'">'+r[2]+'</td><td><span class="st-badge st-badge--'+tone[r[3]]+'">'+esc(r[3])+'</span></td>';return t;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};function tr(r){var t=document.createElement('tr');t.innerHTML='<td><label class="st-choice"><input type="checkbox" aria-label="Select '+esc(r[0])+'"></label></td><td><b data-st-style="font-weight:500">'+esc(r[0])+'</b></td><td class="st-muted">'+esc(r[1])+'</td><td class="num" data-v="'+r[2]+'">'+r[2]+'</td><td><span class="st-badge st-badge--'+tone[r[3]]+'">'+esc(r[3])+'</span></td>';return t;}
 var tb=document.getElementById('tb');rows.forEach(function(r){tb.appendChild(tr(r))});
 Strand.init();
 var tbl=document.getElementById('tbl'),cnt=document.getElementById('cnt');

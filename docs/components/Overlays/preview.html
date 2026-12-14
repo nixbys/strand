@@ -8,7 +8,7 @@
  <button class="st-btn" data-st-open="#fl">Open flyout</button>
  <button class="st-btn" data-tip="Appears on hover and keyboard focus">Tooltip</button>
  <button class="st-btn" popovertarget="po">Popover <i data-icon="chevron-down"></i></button>
- <div id="po" popover class="st-pop" style="width:280px"><div style="padding:16px"><b style="display:block;font:600 14px/20px var(--font-sans)">Share this review</b><p class="st-muted" style="margin:4px 0 12px">Anyone with the link sees the score, never the source.</p><div class="st-row"><button class="st-btn st-btn--solid st-btn--sm" data-st-toast="success|Link copied|Valid for 7 days.">Copy link</button><button class="st-btn st-btn--sm" onclick="this.closest('[popover]').hidePopover()">Cancel</button></div></div></div>
+ <div id="po" popover class="st-pop" style="width:280px"><div style="padding:16px"><b style="display:block;font:600 14px/20px var(--font-sans)">Share this review</b><p class="st-muted" style="margin:4px 0 12px">Anyone with the link sees the score, never the source.</p><div class="st-row"><button class="st-btn st-btn--solid st-btn--sm" data-st-toast="success|Link copied|Valid for 7 days.">Copy link</button><button class="st-btn st-btn--sm" popovertarget="po" popovertargetaction="hide">Cancel</button></div></div></div>
 </div>
 <dialog class="st-modal" id="md" aria-labelledby="mdt">
  <div class="st-modal-head"><h2 id="mdt">Delete this project?</h2><button class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-st-close aria-label="Close"><i data-icon="x"></i></button></div>

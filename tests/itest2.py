@@ -169,7 +169,19 @@ try:
     ck('carousel: slides are labelled',g.locator('.st-carousel-slide').first.get_attribute('aria-label')=='1 of 4')
     g.click('[data-st-next]'); g.wait_for_timeout(700); ck('carousel: Next moves to slide 2',st.inner_text()=='2 of 4')
     g.focus('.st-carousel-track'); g.keyboard.press('ArrowLeft'); g.wait_for_timeout(700); ck('carousel: arrow key moves back',st.inner_text()=='1 of 4')
-    pb=g.locator('[data-st-carousel-play]'); pb.click(); ck('carousel: pause button is pressed',pb.get_attribute('aria-pressed')=='true')
+    pb=g.locator('[data-st-carousel-play]'); pb.click(); ck('carousel: pause button now says Play',pb.inner_text()=='Play' and pb.get_attribute('aria-pressed') is None)
+    pb.click(); ck('carousel: and Pause again',pb.inner_text()=='Pause')
+    # Fast copy of the carousel: Play starts it even under the mouse; touch never holds it; keyboard focus stops it
+    g.evaluate("""(()=>{const o=document.querySelector('.st-carousel'),c=o.cloneNode(true);c.__st=0;c.id='car2';c.setAttribute('data-autoplay','500');
+      c.querySelector('.st-carousel-track').scrollLeft=0;o.after(c);const b=document.createElement('button');b.id='before2';b.textContent='before';c.before(b);Strand.carousel(c)})()""")
+    c2=g.locator('#car2'); s2=c2.locator('.st-carousel-status'); p2=c2.locator('[data-st-carousel-play]')
+    def moves(): a=s2.inner_text(); g.wait_for_timeout(1300); return s2.inner_text()!=a
+    p2.scroll_into_view_if_needed(); p2.hover(); ck('carousel: a mouse over it holds the slides',not moves())
+    p2.click(); p2.click(); ck('carousel: Play starts it while the mouse is still over it',p2.inner_text()=='Pause' and moves())
+    g.mouse.move(2,2); ck('carousel: plays once the mouse leaves',moves())
+    c2.evaluate("c=>c.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'touch'}))"); ck('carousel: a touch does not hold it',moves())
+    g.click('#before2'); g.keyboard.press('Tab'); ck('carousel: keyboard focus stops it and the button says Play',p2.inner_text()=='Play' and not moves())
+    p2.focus(); g.keyboard.press('Enter'); ck('carousel: Play from the keyboard starts it, focus still inside',moves())
     # tour module
     g=pg('admin.html'); sb=g.locator('[data-st-tour-start]'); sb.click(); g.wait_for_timeout(100)
     ck('tour: opens at step 1 with focus on Next',g.locator('.st-tour').is_visible() and '1 of 3' in g.inner_text('.st-tour') and g.evaluate("document.activeElement.dataset.tour==='next'"))

@@ -16,9 +16,53 @@ Widgets that draw their own content (calendar, messenger, kanban, charts) should
 
 ## Installing
 
-- **Copy a release**: download a [release](https://github.com/nixbys/strand/releases) and copy `tokens.css`, `dist/` and `fonts/` into your public folder.
+- **Copy a release**: download the zip from a [release](https://github.com/nixbys/strand/releases) and copy `tokens.css`, `dist/` and `fonts/` into your public folder. To check the download first, run `sha256sum -c SHA256SUMS` beside it, and `gh attestation verify strand-X.Y.Z.zip --repo nixbys/strand` to confirm it was built by this repository's CI.
 - **From GitHub with npm** (no registry package yet, see [#9](https://github.com/nixbys/strand/issues/9)): `npm install github:nixbys/strand#v0.2.0`. Bundlers such as Vite then resolve `@nixbys/strand/...` imports and copy the fonts.
 - A CDN such as jsDelivr also serves tagged releases, but every visitor then sends a request to a third party. Self-hosting avoids that.
+
+## Sass and SCSS
+
+Like Bootstrap, Strand ships its settings as Sass variables (`scss/`), so you can set your brand when you compile. Sass writes them out as the same CSS custom properties the components read, so dark mode and `Strand.theme` still change them in the browser.
+
+Every token in `tokens.css` has a variable with the same name: `--accent` is `$accent`. Dark theme values end in `-dark`: `$accent-dark`. `scss/_tokens.scss` lists them all with what each is for.
+
+```scss
+// All of Strand, in your brand
+@use "@nixbys/strand" with (
+  $accent: #0b6e4f,
+  $accent-dark: #3ddc97,
+  $radius-lg: 4px
+);
+```
+
+```scss
+// A smaller build: the tokens, core, and only the modules you use
+@use "@nixbys/strand/scss/tokens" with ($accent: #0b6e4f);
+@use "@nixbys/strand/dist/strand.core";
+@use "@nixbys/strand/dist/strand.kanban";
+```
+
+Numbers and colours are real Sass values, so you can use them in your own styles:
+
+```scss
+@use "sass:color";
+@use "@nixbys/strand/scss/tokens" as st;
+
+.promo {
+  padding: st.$space-4 * 2;
+  border-color: color.adjust(st.$accent, $lightness: -10%);
+}
+```
+
+In component styles, prefer `var(--accent)` to `st.$accent`: the custom property follows the visitor's theme, and the Sass variable is fixed when you compile.
+
+How to load it:
+
+- **Vite (Laravel, Vue, React, Svelte):** install `sass-embedded` and write the paths as above, with no configuration. Vite finds Strand's Sass entry through `package.json`, and copies and fingerprints the fonts.
+- **The Sass command line or JavaScript API:** add `pkg:` to the paths (`@use "pkg:@nixbys/strand"`) and turn on Sass's package importer: `sass --pkg-importer=node`, or `importers: [new NodePackageImporter()]`. This needs Dart Sass 1.71 or newer. Sass does not move fonts: the compiled CSS asks for `../fonts/`, so copy `node_modules/@nixbys/strand/fonts/` to the folder next to your CSS folder.
+- Changing colours is up to you to check. Strand's contrast checks cover its own colours; keep text at 4.5:1 on its background, for example `$on-accent` on `$accent`.
+
+Tested in CI with Dart Sass (`tools/check-sass.mjs`): a default build writes exactly the tokens in `tokens.css`, settings change them, the maths above works, and every file in `dist/` loads with no warnings. Vite 8 with `sass-embedded` was tested by hand on 2026-12-14.
 
 ## Laravel (Blade and Vite)
 
