@@ -34,7 +34,7 @@ async def main():
                 b = await getattr(p, eng).launch()
                 for theme in (('light', 'dark') if eng == 'chromium' else ('light',)):
                     ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, color_scheme=theme, reduced_motion='reduce')
-                    await ctx.add_init_script(f"try{{localStorage.setItem('orbit-theme','{theme}')}}catch(e){{}}")
+                    await ctx.add_init_script(f"try{{localStorage.setItem('st-scheme','{theme}')}}catch(e){{}}")
                     pg = await ctx.new_page(); errs = []
                     pg.on('console', lambda m: errs.append('console: ' + m.text[:120]) if m.type == 'error' else None)
                     pg.on('pageerror', lambda e: errs.append('exception: ' + str(e)[:120]))

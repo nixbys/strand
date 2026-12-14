@@ -48,7 +48,10 @@
 .st-countdown-part span { font: 500 12px/16px var(--font-sans); color: var(--ink-muted); }
 /* ribbon: a short label on the corner of a card */
 :where(:has(> .st-ribbon)) { position: relative; }   /* the ribbon sits on its own card, whatever the card is */
-.st-ribbon { position: absolute; inset-block-start: 12px; inset-inline-end: 0; z-index: 1; padding: 2px 10px; border-start-start-radius: var(--radius-xs); border-end-start-radius: var(--radius-xs); background: var(--accent); color: var(--on-accent); font: 600 12px/20px var(--font-sans); box-shadow: var(--shadow-xs); }
+.st-ribbon { position: absolute; inset-block-start: 12px; inset-inline-end: -6px; z-index: 1; padding: 3px 12px; border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); border-start-end-radius: 2px; background: var(--accent); color: var(--on-accent); font: 600 12px/18px var(--font-sans); letter-spacing: .01em; box-shadow: 0 2px 6px rgb(0 0 0 / .22); }
+.st-ribbon::after { content: ""; position: absolute; inset-block-start: 100%; inset-inline-end: 0; inline-size: 6px; block-size: 6px; background: color-mix(in srgb, var(--accent) 55%, #000); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.st-ribbon:dir(rtl)::after { clip-path: polygon(0 0, 100% 0, 100% 100%); }
 /* floating action button: the one main action on a screen */
 .st-fab { position: fixed; inset-inline-end: 24px; inset-block-end: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; min-width: 56px; height: 56px; justify-content: center; border-radius: var(--radius-pill); box-shadow: var(--shadow-lg); }
 @media print { .st-fab { display: none; } }
+@media (max-width: 640px) { body:has(.st-bottomnav) .st-fab { inset-block-end: calc(72px + env(safe-area-inset-bottom, 0px)); } } /* above the bottom bar */

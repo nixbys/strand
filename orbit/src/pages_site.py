@@ -107,7 +107,7 @@ def policy_page(path,title,kicker,lead,body,scripts=''):
 
 # ---------- Cookies ----------
 def cookies():
-    rows=[('orbit-theme','Remembers light or dark theme and your layout choices','Until you clear it','Preferences'),('orbit-consent','Remembers your cookie choices on this page','Until you clear it','Essential'),('st-alert-…','Remembers that you closed a site alert','Until you close the tab','Essential'),('orbit-data','Holds your answers while you request a copy of your data','Until you close the tab','Essential')]
+    rows=[('st-scheme','Remembers light, dark or system theme','Until you clear it','Preferences'),('orbit-shell','Remembers the admin layout you chose','Until you clear it','Preferences'),('st-consent','Remembers your cookie choices on this page','Until you clear it','Essential'),('st-alert-…','Remembers that you closed a site alert','Until you close the tab','Essential'),('orbit-data','Holds your answers while you request a copy of your data','Until you close the tab','Essential')]
     t=''.join(f'<tr><td data-label="Name"><code>{n}</code></td><td data-label="Purpose">{p}</td><td data-label="Kept">{k}</td><td data-label="Type">{c}</td></tr>' for n,p,k,c in rows)
     body=(f'<h2>What we store</h2><p>Orbit (demo) does not use tracking or advertising cookies. It keeps a few small items in your browser, listed below. None of them leave your device.</p>'
           f'<table class="st-table st-table--stack"><caption class="st-sr">Items Orbit keeps in your browser</caption><thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Kept</th><th scope="col">Type</th></tr></thead><tbody>{t}</tbody></table>'

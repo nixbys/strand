@@ -163,8 +163,9 @@ body { margin: 0; }
 dialog.st-cmd { width: min(560px, calc(100vw - 32px)); max-height: 70vh; margin: 12vh auto 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-lg); overflow: hidden; }
 dialog.st-cmd[open] { animation: st-pop .16s var(--st-ease); display: flex; flex-direction: column; }
 dialog::backdrop { background: var(--scrim); }
+.st-cmd-head, .st-cmd-foot { flex: none; }
 .st-cmd-head { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--line); color: var(--ink-subtle); }
-.st-cmd-input { flex: 1; align-self: stretch; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); }
+.st-cmd-input { flex: 1; align-self: stretch; block-size: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); }
 .st-cmd-input::placeholder { color: var(--ink-subtle); }
 .st-cmd-list { overflow: auto; padding: 8px; }
 .st-cmd-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: 500 13px/20px var(--font-sans); text-align: start; cursor: pointer; }
@@ -411,3 +412,4 @@ code.st-inline { padding: 1px 6px; border: 1px solid var(--line); border-radius:
 .st-no-popover [popover] { display: none; }
 .st-no-popover [popover][data-popover-open] { display: block; z-index: 80; animation: st-pop .14s var(--st-ease); }
 @media (pointer: coarse) { .st-cmd-input { font-size: 16px; } }
+.st-panel-head > a, .st-panel-head > button { display: inline-flex; align-items: center; min-height: 24px; } /* header actions are touch targets too */

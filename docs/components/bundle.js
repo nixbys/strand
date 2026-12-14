@@ -6,7 +6,7 @@
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function emit(el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); }
 
   /* ---------- icons (24px grid, 1.75 stroke, round caps) ---------- */
@@ -138,16 +138,25 @@
   }
 
   /* ---------- theme ---------- */
+  // light, dark or system; the mode is remembered in this browser only (with the consent module, only after consent to preferences)
+  var MQ = matchMedia('(prefers-color-scheme: dark)');
+  var MODE; try { MODE = localStorage.getItem('st-scheme'); } catch (e) { }
+  function themeMode() { return MODE || 'system'; }
   function setTheme(t) {
+    var c = W.Strand.consent;
+    if ((!c || c.allowed('preferences'))) try { localStorage.setItem('st-scheme', t); } catch (e) { }
+    MODE = t;
+    if (t === 'system') t = MQ.matches ? 'dark' : 'light';
     D.documentElement.setAttribute('data-theme', t);
     $$('[data-st-theme-toggle]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(t === 'dark'));
       var ic = $('.st-ico', b);
-      if (ic) { var tmp = D.createElement('div'); tmp.innerHTML = svg(t === 'dark' ? 'sun' : 'moon', ic.getAttribute('class').replace('st-ico', '').trim()); ic.parentNode.replaceChild(tmp.firstChild, ic); }
+      if (ic) ic.outerHTML = svg(t === 'dark' ? 'sun' : 'moon', ic.getAttribute('class').replace('st-ico', '').trim());
     });
-    emit(D.documentElement, 'st:theme', { theme: t });
+    emit(D.documentElement, 'st:theme', { theme: t, mode: MODE });
   }
   function theme() { return D.documentElement.getAttribute('data-theme') || 'light'; }
+  MQ.addEventListener('change', function () { if (themeMode() === 'system') setTheme('system'); });
 
   /* ---------- toast ---------- */
   function toast(o) {
@@ -523,6 +532,11 @@
   function fillSlider(s) { var p = (s.value - s.min) / (s.max - s.min) * 100; s.style.setProperty('--st-fill', p + '%'); var out = s.getAttribute('data-out'); if (out) { var o = $(out); if (o) o.textContent = s.value; } }
   // quiet: re-check while typing, without moving focus
   function desc(f, id, on) { var l = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== id; }); if (on) l.push(id); if (l.length) f.setAttribute('aria-describedby', l.join(' ')); else f.removeAttribute('aria-describedby'); }
+  // show msg in the error box, made after 'at' when there is none yet
+  function showErr(err, msg, id, at) {
+    if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = id; at.after(err); }
+    err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; return err;
+  }
   function validate(form, quiet) {
     var first = null, ok = true, errs = [];
     $$('input, textarea', form).forEach(function (f) {
@@ -537,16 +551,15 @@
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true'); errs.push({ f: f, msg: msg });
-        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
-        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(f, err.id, 1);
+        var at = f; while (at.parentNode !== box) at = at.parentNode;
+        desc(f, showErr(err, msg, (f.id || 'f') + '-err', at).id, 1);
       } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });
     $$('fieldset[data-st-required]', form).forEach(function (g) {   // a group needs one choice
       var f = $('input', g), err = $('.st-error', g), msg = g.getAttribute('data-error') || 'Select an option.';
       if (f && !$('input:checked', g)) {
         ok = false; first = first || f; errs.push({ f: f, msg: msg }); g.setAttribute('data-invalid', '');
-        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'g') + '-err'; ($('.st-help', g) || $('legend', g)).after(err); }
-        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(g, err.id, 1);
+        desc(g, showErr(err, msg, (f.id || 'g') + '-err', $('.st-help', g) || $('legend', g)).id, 1);
       } else if (err) { g.removeAttribute('data-invalid'); desc(g, err.id, 0); err.remove(); }
     });
     var sum = $('.st-error-summary', form) || (form.getAttribute('data-st-error-summary') && $(form.getAttribute('data-st-error-summary')));
@@ -582,8 +595,7 @@
       var t = e.target, el;
       if ((el = t.closest('[data-st-open]'))) { var d = $(el.getAttribute('data-st-open')); if (d) { if (d.stOpen) d.stOpen(); else open(d); } }
       if ((el = t.closest('[data-st-close]'))) { var dd = el.closest('dialog'); if (dd) dd.close(); }
-      if (t.tagName === 'DIALOG' && t.open && !t.classList.contains('st-cmd')) { var r = t.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close(); }
-      if (t.tagName === 'DIALOG' && t.classList.contains('st-cmd')) { var r2 = t.getBoundingClientRect(); if (e.clientY < r2.top || e.clientY > r2.bottom || e.clientX < r2.left || e.clientX > r2.right) t.close(); }
+      if (t.tagName === 'DIALOG' && t.open) { var r = t.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close(); }   // a click on the backdrop closes
       if ((el = t.closest('[data-st-theme-toggle]'))) setTheme(theme() === 'dark' ? 'light' : 'dark');
       if ((el = t.closest('[data-st-toast]'))) { var p = el.getAttribute('data-st-toast').split('|'); toast({ tone: p[0], title: p[1], text: p[2], action: p[3] }); }
       if ((el = t.closest('[data-st-copy]'))) copyText(el);
@@ -597,8 +609,8 @@
     });
     D.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { var c = $('dialog.st-cmd'); if (c && c.stOpen) { e.preventDefault(); c.open ? c.close() : c.stOpen(); } }
-      if (e.key === 'Escape') $$('[data-tip]:hover').concat(D.activeElement && D.activeElement.closest ? [D.activeElement.closest('[data-tip]')] : []).forEach(function (el) { if (el) el.setAttribute('data-tip-off', ''); });
-      if (e.key === 'Escape') { var mg = $$('.st-mega').filter(function (m) { return !m.hidden; })[0]; if (mg) { closeMegas(); var tr = $('[data-st-mega]'); if (tr) tr.focus(); } }
+      if (e.key === 'Escape') { $$('[data-tip]:hover').concat(D.activeElement && D.activeElement.closest ? [D.activeElement.closest('[data-tip]')] : []).forEach(function (el) { if (el) el.setAttribute('data-tip-off', ''); });
+        var mg = $$('.st-mega').filter(function (m) { return !m.hidden; })[0]; if (mg) { closeMegas(); var tr = $('[data-st-mega]'); if (tr) tr.focus(); } }
       var tab = e.target.closest && e.target.closest('[role="tab"]');
       if (tab && tab.closest('[data-st-tabs]')) {
         var tabs = $$('[role="tab"]', tab.closest('[role="tablist"]')), i = tabs.indexOf(tab), n = null;
@@ -608,13 +620,14 @@
       var mi = e.target.closest && e.target.closest('.st-menu');
       if (mi && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var its = $$('.st-menu-item', mi), j = its.indexOf(D.activeElement); its[(j + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus(); }
     });
-    D.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('input.st-slider')) fillSlider(e.target); });
     ['mouseout', 'focusout'].forEach(function (n) { D.addEventListener(n, function (e) { var el = e.target.closest && e.target.closest('[data-tip-off]'); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) el.removeAttribute('data-tip-off'); }); });
     D.addEventListener('submit', function (e) {
       var f = e.target; if (f.hasAttribute && f.hasAttribute('data-st-validate')) { e.preventDefault(); f.setAttribute('data-st-tried', '1'); if (validate(f)) emit(f, 'st:valid', {}); }
     });
-    D.addEventListener('input', function (e) { var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && (e.target.hasAttribute('aria-invalid') || e.target.closest('[data-invalid]'))) validate(f, true); });
-    var mq = D.documentElement; mq.addEventListener('st:theme', function () { });
+    D.addEventListener('input', function (e) {
+      if (e.target.matches && e.target.matches('input.st-slider')) fillSlider(e.target);
+      var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && (e.target.hasAttribute('aria-invalid') || e.target.closest('[data-invalid]'))) validate(f, true);
+    });
   }
   function selectTab(tab) {
     var list = tab.closest('[role="tablist"]');
@@ -626,17 +639,15 @@
   function watchStyles() { if (W.MutationObserver && !D.__stStyles) { D.__stStyles = true; new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) styles(n); }); }); }).observe(D.documentElement, { childList: true, subtree: true }); } }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); watchStyles(); }); else { init(); watchStyles(); }
 
-  W.Strand = { init: init, validate: validate, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
+  W.Strand = { u: { $: $, $$: $$, emit: emit, esc: esc }, init: init, validate: validate, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, themeMode: themeMode, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();
 
 /* ===== Strand core: layout, navigation and site behaviours ===== */
 (function () {
   'use strict';
+  var U = window.Strand.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   var D = document, W = window;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var S = W.Strand;
   // Reduced motion: the OS setting, or the site setting (data-st-motion="reduce" on <html>, saved as st-motion).
   // Hardened browsers (Tor Browser, Firefox resistFingerprinting) report no OS preference, so the site setting matters there.
@@ -800,10 +811,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
@@ -877,10 +886,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
@@ -938,10 +945,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
@@ -993,10 +998,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
@@ -1036,10 +1039,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
@@ -1065,10 +1066,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
@@ -1108,14 +1107,12 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   /* ---------- player ---------- */
@@ -1155,9 +1152,9 @@
       page = pg || 'main'; if (!menu) { menu = D.createElement('div'); menu.className = 'st-pl-menu'; menu.setAttribute('role', 'menu'); host.appendChild(menu); }
       var h = '', ck = function (c) { return c ? ' aria-checked="true"' : ' aria-checked="false"'; };
       if (page === 'main') h = (hasCap ? '<button data-sub="cc" role="menuitem">' + ic('type') + 'Subtitles <small>' + (capOn ? 'On' : 'Off') + '</small></button>' : '') + '<button data-sub="speed" role="menuitem">' + ic('clock') + 'Playback speed <small>' + (m.playbackRate === 1 ? 'Normal' : m.playbackRate + 'x') + '</small></button>' + (audio ? '' : '<button data-sub="quality" role="menuitem">' + ic('settings') + 'Quality <small>' + (host.__q || 'Auto') + '</small></button>');
-      else if (page === 'speed') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" data-st-style="width:28px;height:28px">' + ic('chevron-left') + '</button>Playback speed</div>' + SPEEDS.map(function (s) { return '<button role="menuitemradio" data-speed="' + s + '"' + ck(m.playbackRate === s) + '>' + (s === 1 ? 'Normal' : s + 'x') + '</button>'; }).join('');
-      else if (page === 'quality') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" data-st-style="width:28px;height:28px">' + ic('chevron-left') + '</button>Quality</div>' + ['Auto', '1080p', '720p', '480p', '360p'].map(function (q) { return '<button role="menuitemradio" data-q="' + q + '"' + ck((host.__q || 'Auto') === q) + '>' + q + '</button>'; }).join('');
-      else if (page === 'cc') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back" data-st-style="width:28px;height:28px">' + ic('chevron-left') + '</button>Subtitles</div><button role="menuitemradio" data-cc="0"' + ck(!capOn) + '>Off</button><button role="menuitemradio" data-cc="1"' + ck(capOn) + '>' + esc((tracks[0] && tracks[0].label) || 'English') + '</button>';
+      else if (page === 'speed') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back">' + ic('chevron-left') + '</button>Playback speed</div>' + SPEEDS.map(function (s) { return '<button role="menuitemradio" data-speed="' + s + '"' + ck(m.playbackRate === s) + '>' + (s === 1 ? 'Normal' : s + 'x') + '</button>'; }).join('');
+      else if (page === 'quality') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back">' + ic('chevron-left') + '</button>Quality</div>' + ['Auto', '1080p', '720p', '480p', '360p'].map(function (q) { return '<button role="menuitemradio" data-q="' + q + '"' + ck((host.__q || 'Auto') === q) + '>' + q + '</button>'; }).join('');
+      else if (page === 'cc') h = '<div class="st-pl-title"><button class="st-pl-btn" data-back aria-label="Back">' + ic('chevron-left') + '</button>Subtitles</div><button role="menuitemradio" data-cc="0"' + ck(!capOn) + '>Off</button><button role="menuitemradio" data-cc="1"' + ck(capOn) + '>' + esc((tracks[0] && tracks[0].label) || 'English') + '</button>';
       menu.innerHTML = h; var f = $('button', menu); if (f && pg) f.focus();
     }
     host.addEventListener('click', function (e) {
@@ -1200,14 +1197,12 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   /* ---------- hotkeys ---------- */
@@ -1268,14 +1263,12 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   /* ---------- OTP, strength, reveal, lightbox ---------- */
@@ -1300,14 +1293,12 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   D.addEventListener('click', function (e) {
@@ -1326,7 +1317,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
+  var U = S.u;
+  var $ = U.$;
 
   /* ---------- exit this page: a click, or Shift pressed three times within five seconds ---------- */
   function exitNow(link) {
@@ -1395,9 +1387,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit;
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
@@ -1492,7 +1483,7 @@
     var end = Date.parse(el.getAttribute('datetime')); if (el.__st || !isFinite(end)) return; el.__st = 1;
     var labels = (el.getAttribute('data-labels') || 'Days,Hours,Minutes,Seconds').split(','), sr = D.createElement('span'), vis = D.createElement('span'), lastMin = -1, timer;
     sr.className = 'st-sr'; vis.setAttribute('aria-hidden', 'true'); vis.style.display = 'contents';
-    vis.innerHTML = UNITS.map(function (u, i) { return '<span class="st-countdown-part"><b data-u="' + u[0] + '">0</b><span>' + labels[i] + '</span></span>'; }).join('');
+    UNITS.forEach(function (u, i) { var p = D.createElement('span'), b = D.createElement('b'), l = D.createElement('span'); p.className = 'st-countdown-part'; b.setAttribute('data-u', u[0]); b.textContent = '0'; l.textContent = labels[i] || ''; p.append(b, l); vis.appendChild(p); });
     el.replaceChildren(vis, sr);
     function tick() {
       var left = Math.max(0, Math.round((end - Date.now()) / 1000)), rest = left, parts = [];
@@ -1536,9 +1527,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit;
 
   /* ---------- consent: the banner, the preferences dialog and the stored choice ---------- */
   var banner = null, state = null;
@@ -1582,8 +1572,10 @@
   /* ---------- click-to-load embed (maps, video, social posts) ---------- */
   function load(box) {
     if (box.__st) return; box.__st = 1;
+    var u; try { u = new URL(box.getAttribute('data-src') || '', location.href); } catch (e) { return; }
+    if (!/^https?:$/.test(u.protocol)) return;   // only web pages load in the frame, never javascript: or data: URLs
     var f = D.createElement('iframe');
-    f.src = box.getAttribute('data-src'); f.title = box.getAttribute('data-title') || 'Embedded content';
+    f.src = u.href; f.title = box.getAttribute('data-title') || 'Embedded content';
     f.loading = 'lazy'; f.referrerPolicy = 'no-referrer';
     if (box.hasAttribute('data-sandbox')) f.setAttribute('sandbox', box.getAttribute('data-sandbox'));
     if (box.hasAttribute('data-allow')) f.setAttribute('allow', box.getAttribute('data-allow'));
@@ -1604,9 +1596,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit;
   function still() { return W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
@@ -1658,15 +1649,13 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function still() { return W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   /* Steps come from elements with data-st-tour="1", "2"... (title in data-st-tour-title, text in
      data-st-tour-text) or from Strand.tour([{ el, title, text }]). A tour starts only when asked. */
   var box = null, steps = [], at = 0, back = null;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fromPage() {
     return $$('[data-st-tour]').sort(function (a, b) { return parseFloat(a.getAttribute('data-st-tour')) - parseFloat(b.getAttribute('data-st-tour')); })
       .map(function (el) { return { el: el, title: el.getAttribute('data-st-tour-title'), text: el.getAttribute('data-st-tour-text') }; });
@@ -1712,8 +1701,9 @@
 /* ===== Strand nav module ===== */
 (function () {
   'use strict';
+  var U = window.Strand.u;
+  var $$ = U.$$;
   var D = document, S = window.Strand;
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   function slug(t) { return t.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'; }
 
@@ -1740,9 +1730,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit;
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function mins(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; }
@@ -1949,10 +1938,9 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, emit = U.emit, esc = U.esc;
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- diff view ---------- */
   function lines(a, b) {   // line diff from the longest common subsequence
@@ -1984,7 +1972,7 @@
 
   /* ---------- virtual list: Strand.vlist(el, { count, row, render(i) }) ---------- */
   function vlist(el, o) {
-    var row = o.row || 48, inner = D.createElement('div'), a = -1, b = -1, raf = 0;
+    var rh = function () { return (typeof o.row === 'function' ? o.row() : o.row) || 48; }, row = rh(), inner = D.createElement('div'), a = -1, b = -1, raf = 0;
     inner.className = 'st-vlist-inner'; inner.setAttribute('role', 'none'); el.replaceChildren(inner);
     if (!el.hasAttribute('role')) el.setAttribute('role', 'list');
     if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
@@ -2000,7 +1988,7 @@
       inner.replaceChildren(f); emit(el, 'st:range', { first: a, last: b - 1, count: o.count });
     }
     el.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { draw(); }); }, { passive: true });
-    if ('ResizeObserver' in W) new ResizeObserver(function () { draw(); }).observe(el);
+    if ('ResizeObserver' in W) new ResizeObserver(function () { var n = rh(); draw(n !== row && (row = n)); }).observe(el);
     draw(true);
     return { refresh: function (count) { if (count != null) o.count = count; draw(true); }, scrollTo: function (i) { el.scrollTop = i * row; draw(); } };
   }
@@ -2408,7 +2396,8 @@
     if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
     if (saved && parse(String(saved.accent || ''))) apply(saved, !!m);
   }
-  S.theme = { get: get, set: function (o) { return apply(o); }, personalities: PERSONAS, reset: reset, parse: parse, formats: formats, scale: scale, harmonies: harmonies, contrast: contrast, derive: derive, extract: extract, export: exportTheme, import: importTheme, mount: mount, presets: PRESETS, themes: THEMES, surprise: surprise, applyTheme: function (id) { var t = find(id); return t ? apply(themeState(t)) : null; }, scope: scope };
+  // Strand.theme() still returns the colour scheme in use; the theme API hangs off the same function
+  S.theme = Object.assign(function () { return D.documentElement.getAttribute('data-theme') || 'light'; }, { get: get, set: function (o) { return apply(o); }, personalities: PERSONAS, reset: reset, parse: parse, formats: formats, scale: scale, harmonies: harmonies, contrast: contrast, derive: derive, extract: extract, export: exportTheme, import: importTheme, mount: mount, presets: PRESETS, themes: THEMES, surprise: surprise, applyTheme: function (id) { var t = find(id); return t ? apply(themeState(t)) : null; }, scope: scope });
   boot();
   var hook = function () {
     Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-panel]'), function (el) { if (!el.__tp) { el.__tp = 1; mount(el); } });
@@ -2421,7 +2410,12 @@
     if (id) S.theme.applyTheme(id); else reset();
     Array.prototype.forEach.call(D.querySelectorAll('[data-st-apply-theme]'), function (x) { x.setAttribute('aria-pressed', String(x === b && !!id)); });
   });
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', hook); else hook();
+  // Light, dark or system buttons: data-st-theme-set="light|dark|system"; aria-pressed shows the choice
+  function sets(m) { Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-st-theme-set') === m)); }); }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-st-theme-set]'); if (b && S.setTheme) S.setTheme(b.getAttribute('data-st-theme-set')); });
+  D.addEventListener('st:theme', function (e) { sets(e.detail && e.detail.mode); });
+  function initSets() { if (S.themeMode) sets(S.themeMode()); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { hook(); initSets(); }); else { hook(); initSets(); }
 })();
 /* Strand motion: Strand.motion.{ring, stop, play, count, remove, stagger}. Declarative: [data-st-ring], [data-st-stagger]. */
 (function () {

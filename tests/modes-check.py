@@ -62,7 +62,7 @@ async def main():
 
             # print, in the dark theme
             ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, color_scheme='dark')
-            await ctx.add_init_script("try{localStorage.setItem('orbit-theme','dark')}catch(e){}")
+            await ctx.add_init_script("try{localStorage.setItem('st-scheme','dark')}catch(e){}")
             pg = await ctx.new_page(); await pg.emulate_media(media='print')
             for page, sel in (('index.html', '.st-sitehead'), ('feed.html', '.st-topbar')):
                 await pg.goto(base + page); await pg.wait_for_timeout(300)

@@ -6,7 +6,7 @@
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function emit(el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); }
 
   /* ---------- icons (24px grid, 1.75 stroke, round caps) ---------- */
@@ -138,16 +138,25 @@
   }
 
   /* ---------- theme ---------- */
+  // light, dark or system; the mode is remembered in this browser only (with the consent module, only after consent to preferences)
+  var MQ = matchMedia('(prefers-color-scheme: dark)');
+  var MODE; try { MODE = localStorage.getItem('st-scheme'); } catch (e) { }
+  function themeMode() { return MODE || 'system'; }
   function setTheme(t) {
+    var c = W.Strand.consent;
+    if ((!c || c.allowed('preferences'))) try { localStorage.setItem('st-scheme', t); } catch (e) { }
+    MODE = t;
+    if (t === 'system') t = MQ.matches ? 'dark' : 'light';
     D.documentElement.setAttribute('data-theme', t);
     $$('[data-st-theme-toggle]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(t === 'dark'));
       var ic = $('.st-ico', b);
-      if (ic) { var tmp = D.createElement('div'); tmp.innerHTML = svg(t === 'dark' ? 'sun' : 'moon', ic.getAttribute('class').replace('st-ico', '').trim()); ic.parentNode.replaceChild(tmp.firstChild, ic); }
+      if (ic) ic.outerHTML = svg(t === 'dark' ? 'sun' : 'moon', ic.getAttribute('class').replace('st-ico', '').trim());
     });
-    emit(D.documentElement, 'st:theme', { theme: t });
+    emit(D.documentElement, 'st:theme', { theme: t, mode: MODE });
   }
   function theme() { return D.documentElement.getAttribute('data-theme') || 'light'; }
+  MQ.addEventListener('change', function () { if (themeMode() === 'system') setTheme('system'); });
 
   /* ---------- toast ---------- */
   function toast(o) {
@@ -523,6 +532,11 @@
   function fillSlider(s) { var p = (s.value - s.min) / (s.max - s.min) * 100; s.style.setProperty('--st-fill', p + '%'); var out = s.getAttribute('data-out'); if (out) { var o = $(out); if (o) o.textContent = s.value; } }
   // quiet: re-check while typing, without moving focus
   function desc(f, id, on) { var l = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== id; }); if (on) l.push(id); if (l.length) f.setAttribute('aria-describedby', l.join(' ')); else f.removeAttribute('aria-describedby'); }
+  // show msg in the error box, made after 'at' when there is none yet
+  function showErr(err, msg, id, at) {
+    if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = id; at.after(err); }
+    err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; return err;
+  }
   function validate(form, quiet) {
     var first = null, ok = true, errs = [];
     $$('input, textarea', form).forEach(function (f) {
@@ -537,16 +551,15 @@
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true'); errs.push({ f: f, msg: msg });
-        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
-        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(f, err.id, 1);
+        var at = f; while (at.parentNode !== box) at = at.parentNode;
+        desc(f, showErr(err, msg, (f.id || 'f') + '-err', at).id, 1);
       } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });
     $$('fieldset[data-st-required]', form).forEach(function (g) {   // a group needs one choice
       var f = $('input', g), err = $('.st-error', g), msg = g.getAttribute('data-error') || 'Select an option.';
       if (f && !$('input:checked', g)) {
         ok = false; first = first || f; errs.push({ f: f, msg: msg }); g.setAttribute('data-invalid', '');
-        if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'g') + '-err'; ($('.st-help', g) || $('legend', g)).after(err); }
-        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(g, err.id, 1);
+        desc(g, showErr(err, msg, (f.id || 'g') + '-err', $('.st-help', g) || $('legend', g)).id, 1);
       } else if (err) { g.removeAttribute('data-invalid'); desc(g, err.id, 0); err.remove(); }
     });
     var sum = $('.st-error-summary', form) || (form.getAttribute('data-st-error-summary') && $(form.getAttribute('data-st-error-summary')));
@@ -582,8 +595,7 @@
       var t = e.target, el;
       if ((el = t.closest('[data-st-open]'))) { var d = $(el.getAttribute('data-st-open')); if (d) { if (d.stOpen) d.stOpen(); else open(d); } }
       if ((el = t.closest('[data-st-close]'))) { var dd = el.closest('dialog'); if (dd) dd.close(); }
-      if (t.tagName === 'DIALOG' && t.open && !t.classList.contains('st-cmd')) { var r = t.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close(); }
-      if (t.tagName === 'DIALOG' && t.classList.contains('st-cmd')) { var r2 = t.getBoundingClientRect(); if (e.clientY < r2.top || e.clientY > r2.bottom || e.clientX < r2.left || e.clientX > r2.right) t.close(); }
+      if (t.tagName === 'DIALOG' && t.open) { var r = t.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close(); }   // a click on the backdrop closes
       if ((el = t.closest('[data-st-theme-toggle]'))) setTheme(theme() === 'dark' ? 'light' : 'dark');
       if ((el = t.closest('[data-st-toast]'))) { var p = el.getAttribute('data-st-toast').split('|'); toast({ tone: p[0], title: p[1], text: p[2], action: p[3] }); }
       if ((el = t.closest('[data-st-copy]'))) copyText(el);
@@ -597,8 +609,8 @@
     });
     D.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { var c = $('dialog.st-cmd'); if (c && c.stOpen) { e.preventDefault(); c.open ? c.close() : c.stOpen(); } }
-      if (e.key === 'Escape') $$('[data-tip]:hover').concat(D.activeElement && D.activeElement.closest ? [D.activeElement.closest('[data-tip]')] : []).forEach(function (el) { if (el) el.setAttribute('data-tip-off', ''); });
-      if (e.key === 'Escape') { var mg = $$('.st-mega').filter(function (m) { return !m.hidden; })[0]; if (mg) { closeMegas(); var tr = $('[data-st-mega]'); if (tr) tr.focus(); } }
+      if (e.key === 'Escape') { $$('[data-tip]:hover').concat(D.activeElement && D.activeElement.closest ? [D.activeElement.closest('[data-tip]')] : []).forEach(function (el) { if (el) el.setAttribute('data-tip-off', ''); });
+        var mg = $$('.st-mega').filter(function (m) { return !m.hidden; })[0]; if (mg) { closeMegas(); var tr = $('[data-st-mega]'); if (tr) tr.focus(); } }
       var tab = e.target.closest && e.target.closest('[role="tab"]');
       if (tab && tab.closest('[data-st-tabs]')) {
         var tabs = $$('[role="tab"]', tab.closest('[role="tablist"]')), i = tabs.indexOf(tab), n = null;
@@ -608,13 +620,14 @@
       var mi = e.target.closest && e.target.closest('.st-menu');
       if (mi && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var its = $$('.st-menu-item', mi), j = its.indexOf(D.activeElement); its[(j + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length].focus(); }
     });
-    D.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('input.st-slider')) fillSlider(e.target); });
     ['mouseout', 'focusout'].forEach(function (n) { D.addEventListener(n, function (e) { var el = e.target.closest && e.target.closest('[data-tip-off]'); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) el.removeAttribute('data-tip-off'); }); });
     D.addEventListener('submit', function (e) {
       var f = e.target; if (f.hasAttribute && f.hasAttribute('data-st-validate')) { e.preventDefault(); f.setAttribute('data-st-tried', '1'); if (validate(f)) emit(f, 'st:valid', {}); }
     });
-    D.addEventListener('input', function (e) { var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && (e.target.hasAttribute('aria-invalid') || e.target.closest('[data-invalid]'))) validate(f, true); });
-    var mq = D.documentElement; mq.addEventListener('st:theme', function () { });
+    D.addEventListener('input', function (e) {
+      if (e.target.matches && e.target.matches('input.st-slider')) fillSlider(e.target);
+      var f = e.target.form; if (f && f.getAttribute && f.getAttribute('data-st-tried') && (e.target.hasAttribute('aria-invalid') || e.target.closest('[data-invalid]'))) validate(f, true);
+    });
   }
   function selectTab(tab) {
     var list = tab.closest('[role="tablist"]');
@@ -626,5 +639,5 @@
   function watchStyles() { if (W.MutationObserver && !D.__stStyles) { D.__stStyles = true; new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) styles(n); }); }); }).observe(D.documentElement, { childList: true, subtree: true }); } }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); watchStyles(); }); else { init(); watchStyles(); }
 
-  W.Strand = { init: init, validate: validate, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
+  W.Strand = { u: { $: $, $$: $$, emit: emit, esc: esc }, init: init, validate: validate, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, themeMode: themeMode, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();

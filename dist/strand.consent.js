@@ -2,9 +2,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit;
 
   /* ---------- consent: the banner, the preferences dialog and the stored choice ---------- */
   var banner = null, state = null;
@@ -48,8 +47,10 @@
   /* ---------- click-to-load embed (maps, video, social posts) ---------- */
   function load(box) {
     if (box.__st) return; box.__st = 1;
+    var u; try { u = new URL(box.getAttribute('data-src') || '', location.href); } catch (e) { return; }
+    if (!/^https?:$/.test(u.protocol)) return;   // only web pages load in the frame, never javascript: or data: URLs
     var f = D.createElement('iframe');
-    f.src = box.getAttribute('data-src'); f.title = box.getAttribute('data-title') || 'Embedded content';
+    f.src = u.href; f.title = box.getAttribute('data-title') || 'Embedded content';
     f.loading = 'lazy'; f.referrerPolicy = 'no-referrer';
     if (box.hasAttribute('data-sandbox')) f.setAttribute('sandbox', box.getAttribute('data-sandbox'));
     if (box.hasAttribute('data-allow')) f.setAttribute('allow', box.getAttribute('data-allow'));

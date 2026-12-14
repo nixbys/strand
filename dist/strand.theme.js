@@ -398,7 +398,8 @@
     if (!saved) try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
     if (saved && parse(String(saved.accent || ''))) apply(saved, !!m);
   }
-  S.theme = { get: get, set: function (o) { return apply(o); }, personalities: PERSONAS, reset: reset, parse: parse, formats: formats, scale: scale, harmonies: harmonies, contrast: contrast, derive: derive, extract: extract, export: exportTheme, import: importTheme, mount: mount, presets: PRESETS, themes: THEMES, surprise: surprise, applyTheme: function (id) { var t = find(id); return t ? apply(themeState(t)) : null; }, scope: scope };
+  // Strand.theme() still returns the colour scheme in use; the theme API hangs off the same function
+  S.theme = Object.assign(function () { return D.documentElement.getAttribute('data-theme') || 'light'; }, { get: get, set: function (o) { return apply(o); }, personalities: PERSONAS, reset: reset, parse: parse, formats: formats, scale: scale, harmonies: harmonies, contrast: contrast, derive: derive, extract: extract, export: exportTheme, import: importTheme, mount: mount, presets: PRESETS, themes: THEMES, surprise: surprise, applyTheme: function (id) { var t = find(id); return t ? apply(themeState(t)) : null; }, scope: scope });
   boot();
   var hook = function () {
     Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-panel]'), function (el) { if (!el.__tp) { el.__tp = 1; mount(el); } });
@@ -411,5 +412,10 @@
     if (id) S.theme.applyTheme(id); else reset();
     Array.prototype.forEach.call(D.querySelectorAll('[data-st-apply-theme]'), function (x) { x.setAttribute('aria-pressed', String(x === b && !!id)); });
   });
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', hook); else hook();
+  // Light, dark or system buttons: data-st-theme-set="light|dark|system"; aria-pressed shows the choice
+  function sets(m) { Array.prototype.forEach.call(D.querySelectorAll('[data-st-theme-set]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-st-theme-set') === m)); }); }
+  D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-st-theme-set]'); if (b && S.setTheme) S.setTheme(b.getAttribute('data-st-theme-set')); });
+  D.addEventListener('st:theme', function (e) { sets(e.detail && e.detail.mode); });
+  function initSets() { if (S.themeMode) sets(S.themeMode()); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { hook(); initSets(); }); else { hook(); initSets(); }
 })();

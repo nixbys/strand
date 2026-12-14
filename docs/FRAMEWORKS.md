@@ -2,7 +2,7 @@
 
 Strand is plain CSS and JavaScript with no runtime dependencies, so it works the same way in Laravel, React, Vue, Angular or a static site. You need three things on every page:
 
-1. `tokens.css`: the design tokens (colours, type, spacing). Dark mode is `data-theme="dark"` on `<html>`.
+1. `tokens.css`: the design tokens (colours, type, spacing). Dark mode is `data-theme="dark"` on `<html>`. To apply the visitor's light, dark or system choice before first paint, put the blocking snippet from `templates/starter.html` in your layout's `<head>` (Blade, React, Vue and Angular layouts alike), before the stylesheets.
 2. `dist/strand.core.min.css` and `dist/strand.core.min.js`: core components.
 3. Only the modules a page uses, for example `dist/strand.kanban.min.css` and `.js` (list them with `node tools/strand-build.mjs --list`).
 

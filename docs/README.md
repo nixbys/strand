@@ -32,7 +32,8 @@ Every check below runs in CI on each push. Each one takes a folder of HTML pages
 | `layout-check.py` | Content that spills, clips or overlaps from 320 to 1280 px; `--text-spacing` for WCAG 1.4.12, `--dir rtl` for right-to-left |
 | `align-check.py`, `icon-align-check.py` | Rows and icons out of line, and avatars or icons off the first line of the text beside them |
 | `mobile-check.py` | At 320 and 390 px on a touch screen: zoom allowed, no sideways scroll, touch targets, text at least 11px, fields at 16px, bars that cover too much |
-| `box-check.py` | A child that paints over a rounded corner, a table column that is empty in every row (every tab opened) |
+| `box-check.py` | A child or artwork that paints over a rounded corner or over its frame's border, a table column that is empty in every row (every tab opened) |
+| `open-check.py` | Everything that opens on a click (menus and submenus, popovers, dialogs, dropdowns, tooltips): squashed icons, small targets, clipped or overlapping text, rows whose text starts out of line, surfaces that open off screen |
 | `a11y-check.py` | axe WCAG 2.2 AA violations, runtime errors, focus that cannot be seen |
 | `hardened-check.py` | Breakage in a hardened browser: fingerprinting resistance, fonts or storage blocked |
 | `cls-check.py` | Layout shift over 0.1 while a slow phone loads the page |

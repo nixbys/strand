@@ -38,8 +38,6 @@ open(OUT+'/assets/orbit.css','w').write('''
 .stat-big{font:600 clamp(2.25rem,1.6rem+3vw,4rem)/1 var(--font-sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 ''')
 open(OUT+'/assets/orbit.js','w').write('''
-document.addEventListener('st:theme',function(e){try{localStorage.setItem('orbit-theme',(e.detail&&e.detail.theme)||document.documentElement.getAttribute('data-theme'))}catch(x){}});
-document.addEventListener('click',function(e){var b=e.target.closest('[data-st-theme-toggle]');if(b)setTimeout(function(){try{localStorage.setItem('orbit-theme',document.documentElement.getAttribute('data-theme'))}catch(x){}},0)});
 document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]');if(a)e.preventDefault()});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-demo]');if(!b)return;var a=b.getAttribute('data-demo');if(a==='shortcuts'&&window.Strand&&Strand.hotkeys)Strand.hotkeys.sheet();else if(a==='print')window.print();else if(a==='pick-file'){var i=document.querySelector('#dz input');if(i)i.click()}});
 document.addEventListener('st:command',function(e){var a=e.detail.action||'';if(a.indexOf('go:')===0)location.href=a.slice(3)});

@@ -3,14 +3,12 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function ic(n) { return S.icon(n); }
   // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
   function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
   function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   D.addEventListener('click', function (e) {

@@ -11,6 +11,7 @@ Changes so far that may need a markup update:
 | Before | After | Why |
 |---|---|---|
 | Step-by-step navigation `.st-steps` from the nav module | `.st-stepnav` | `.st-steps` is the core progress indicator |
-| Six classes defined differently by core and a module ([#16](https://github.com/nixbys/strand/issues/16)) | To be decided before 1.0 | One owner per class |
+| `.st-price` as the gallery's grid of plans | `.st-price-grid` | `.st-price` is the core pricing card; the old grid name works only when it wraps cards |
+| `.st-kbd` sized by the hotkeys module everywhere | Hotkeys sizing only inside `.st-keys` and the shortcuts sheet | One keycap style per class ([#16](https://github.com/nixbys/strand/issues/16)) |
 
 How to check a site: search your templates for the classes in the "Before" column, and run `tools/check-classes.mjs` if you extend Strand with your own modules.

@@ -55,7 +55,7 @@ async def main():
         b = await p.chromium.launch(args=['--no-sandbox'])
         for w in map(int, a.widths.split(',')):
             c = await b.new_context(viewport={'width': w, 'height': 640 if w <= 320 else 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
-            await c.add_init_script("try{localStorage.setItem('orbit-consent',JSON.stringify({cats:{},at:'check'}))}catch(e){}")
+            await c.add_init_script("try{localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'check'}))}catch(e){}")
             g = await c.new_page()
             for pg in pages:
                 await g.goto(f'http://localhost:{a.port}/{pg}'); await g.wait_for_timeout(250)

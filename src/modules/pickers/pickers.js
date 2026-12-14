@@ -2,9 +2,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit;
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function mins(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; }

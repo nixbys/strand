@@ -14,7 +14,8 @@
     "templates",
     "tokens.json",
     "tokens.css",
-    "tools"
+    "tools/strand-build.mjs",
+    "tools/modules.json"
   ],
   "style": "dist/strand.all.min.css",
   "main": "dist/strand.all.min.js",

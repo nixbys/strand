@@ -1,8 +1,9 @@
 /* ===== Strand nav module ===== */
 (function () {
   'use strict';
+  var U = window.Strand.u;
+  var $$ = U.$$;
   var D = document, S = window.Strand;
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   function slug(t) { return t.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'; }
 

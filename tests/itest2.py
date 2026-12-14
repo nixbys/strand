@@ -11,7 +11,7 @@ try:
     osm=[]
     def pg(path,w=1280,consent=True):
         c=b.new_context(viewport={'width':w,'height':900})
-        if consent: c.add_init_script("try{if(!localStorage.getItem('orbit-consent'))localStorage.setItem('orbit-consent',JSON.stringify({cats:{},at:'test'}))}catch(e){}")
+        if consent: c.add_init_script("try{if(!localStorage.getItem('st-consent'))localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'test'}))}catch(e){}")
         c.route('**/*openstreetmap.org/**',lambda r:(osm.append(r.request.url),r.fulfill(status=200,content_type='text/html',body='<p>map</p>')))
         g=c.new_page(); g.on('pageerror',lambda e:errs.append((path,str(e)))); g.on('response',lambda r:errs.append((path,'404 '+r.url)) if r.status==404 else None); g.on('console',lambda m:errs.append((path,m.text)) if m.type=='error' and 'status of 404' not in m.text and False else None) if False else g.on('console',lambda m:errs.append((path,m.text)) if m.type=='error' and 'ERR_' not in m.text and 'fonts.g' not in m.text else None)
         g.goto(U+path); g.wait_for_timeout(300); return g
@@ -22,6 +22,7 @@ try:
     ck('kanban drag moves card',cnt('todo')==a-1 and cnt('doing')==3)
     g.locator('.st-kcol[data-col=doing] .st-kcard').first.focus(); g.keyboard.press('Alt+ArrowRight'); g.wait_for_timeout(100); ck('kanban keyboard move',cnt('review')==2)
     g.locator('.st-kcol[data-col=done] .st-kadd').click(); g.fill('.st-kform textarea','Test card'); g.keyboard.press('Enter'); ck('kanban add card',cnt('done')==3)
+    g.locator('.st-kcol[data-col=done] .st-kadd').click(); g.fill('.st-kform textarea','<img src=x data-xss=1>'); g.keyboard.press('Enter'); ck('kanban: typed HTML stays text',g.locator('[data-xss]').count()==0 and '<img' in g.locator('.st-kcol[data-col=done]').inner_text())
     g.click('[data-st-view=list]'); ck('tasks list view',g.locator('#tlist tr').count()>=8)
     g.click('[data-st-view=board]'); g.locator('.st-kcard').first.click(); ck('task flyout opens',g.locator('#kf[open]').count()==1); g.keyboard.press('Escape')
     g.keyboard.press('n'); g.wait_for_timeout(150); ck('hotkey n adds card form',g.locator('.st-kform').count()==1)
@@ -32,6 +33,7 @@ try:
     g.fill('#et','Planning'); g.click('#evm .st-btn--primary'); g.wait_for_timeout(200); ck('event added',g.locator('.st-ev:has-text("Planning")').count()>=1)
     # messages
     g=pg('admin-messages.html'); n0=g.locator('.st-m').count(); g.fill('.st-msgr-form input','Hello team'); g.press('.st-msgr-form input','Enter'); ck('message sent',g.locator('.st-m').count()==n0+1)
+    g.fill('.st-msgr-form input','<img src=x data-xss=1>'); g.press('.st-msgr-form input','Enter'); ck('messenger: typed HTML stays text',g.locator('[data-xss]').count()==0)
     g.click('[data-ch=support]'); ck('channel switch + unread cleared',g.locator('.st-msgr-head b').inner_text().strip()=='# support' and g.locator('[data-ch=support] .st-badge').count()==0)
     g.click('[data-ch=general]'); g.locator('[data-rx]').first.click(); ck('reaction toggles',g.locator('.st-m-rx button[aria-pressed=true]').count()>=1)
     g.click('[data-ch=dm1]'); g.fill('.st-msgr-form input','ping'); g.press('.st-msgr-form input','Enter'); g.wait_for_timeout(1500); ck('dm auto reply',g.locator('.st-m').count()>=3)
@@ -65,6 +67,9 @@ try:
     g=pg('watch.html'); g.wait_for_timeout(500); g.focus('.st-player'); g.keyboard.press('k'); g.wait_for_timeout(500); ck('player k plays',g.evaluate("!document.querySelector('video').paused")); g.keyboard.press('k'); ck('player k pauses',g.evaluate("document.querySelector('video').paused"))
     g.keyboard.press('l'); ck('player l skips 10s',g.evaluate("document.querySelector('video').currentTime")>=9.5); g.keyboard.press('m'); ck('player m mutes',g.evaluate("document.querySelector('video').muted"))
     g.keyboard.press('c'); ck('player captions toggle',g.get_attribute('[data-a=cc]','aria-pressed')=='true'); g.keyboard.press('t'); ck('player theater mode',g.get_attribute('.st-watch','data-theater')=='true')
+    g.click('[data-a=settings]'); g.click('[data-sub=cc]'); g.wait_for_timeout(100)
+    ck('player submenu: back button is a full-size target and the title lines up with the items',g.evaluate("(()=>{const m=document.querySelector('.st-pl-menu'),bk=m.querySelector('[data-back]').getBoundingClientRect(),t=m.querySelector('.st-pl-title'),r=document.createRange();r.selectNodeContents(t.lastChild);const it=m.querySelector('[data-cc]'),r2=document.createRange();r2.selectNodeContents(it.lastChild);return bk.width>=24&&bk.height>=24&&Math.abs(r.getBoundingClientRect().left-r2.getBoundingClientRect().left)<=2})()"))
+    g.keyboard.press('Escape'); g.wait_for_timeout(100)
     g.click('[data-a=settings]'); g.click('[data-sub=speed]'); g.click('[data-speed="1.5"]'); ck('player speed 1.5',g.evaluate("document.querySelector('video').playbackRate")==1.5)
     sb=g.locator('.st-pl-seek').bounding_box(); g.mouse.click(sb['x']+sb['width']*0.8,sb['y']+sb['height']/2); ck('player seek by click',g.evaluate("document.querySelector('video').currentTime")>15)
     ck('player chapters rendered',g.locator('.st-pl-seg').count()==3)
@@ -120,7 +125,7 @@ try:
     g.focus('#rw'); g.keyboard.type('ABC'); g.wait_for_timeout(100); ck('exit: capital letters do not exit',g.url.endswith('safety.html'))
     hist=g.evaluate('history.length')
     for _ in range(3): g.keyboard.press('Shift')
-    g.wait_for_url('https://www.wikipedia.org/**',timeout=3000); ck('exit: Shift three times leaves the page',g.url.startswith('https://www.wikipedia.org'))
+    g.wait_for_url('https://www.wikipedia.org/**',timeout=3000); ck('exit: Shift three times leaves the page',__import__('urllib.parse').parse.urlsplit(g.url).hostname=='www.wikipedia.org')
     ck('exit: page replaced in history',g.evaluate('history.length')==hist)
     # controls module
     g=pg('admin-settings.html')
@@ -153,7 +158,7 @@ try:
     ck('consent: no map request before a choice',not osm and g.locator('[data-st-embed] iframe').count()==0)
     g.click('[data-st-consent-open]'); ck('consent: choices dialog opens with nothing ticked',g.locator('#cprefs').is_visible() and g.evaluate("[...document.querySelectorAll('#cprefs input[data-st-consent-cat]')].every(i=>!i.checked)"))
     g.locator('#cprefs [data-st-close]').click()
-    g.click('[data-st-consent-choice=reject]'); ck('consent: reject hides the banner and stores the choice',bn.is_hidden() and g.evaluate("JSON.parse(localStorage.getItem('orbit-consent')).cats.maps===false"))
+    g.click('[data-st-consent-choice=reject]'); ck('consent: reject hides the banner and stores the choice',bn.is_hidden() and g.evaluate("JSON.parse(localStorage.getItem('st-consent')).cats.maps===false"))
     g.reload(); g.wait_for_timeout(300); ck('consent: banner stays hidden after a choice',bn.is_hidden() and not osm)
     g.click('[data-st-embed-load]'); g.wait_for_timeout(300)
     fr=g.locator('[data-st-embed] iframe'); ck('embed: Load map creates the iframe without a referrer',fr.count()==1 and fr.get_attribute('referrerpolicy')=='no-referrer' and len(osm)==1)
@@ -237,7 +242,7 @@ try:
     g.check('#gv-private'); g.click('[data-st-wizard-next]'); g.wait_for_timeout(100); g.click('[data-st-wizard-done]'); g.wait_for_timeout(200)
     ck('multi-step form: last step submits',g.locator('#gdone').is_visible())
     g=pg('cookies.html'); g.check('#ck-form [data-st-consent-cat=maps]'); g.click('#ck-form [data-st-consent-choice=save]'); g.wait_for_timeout(100)
-    ck('cookies page: its own form saves the choice',g.evaluate("JSON.parse(localStorage.getItem('orbit-consent')).cats.maps")==True and g.locator('#ck-saved').is_visible())
+    ck('cookies page: its own form saves the choice',g.evaluate("JSON.parse(localStorage.getItem('st-consent')).cats.maps")==True and g.locator('#ck-saved').is_visible())
     g=pg('accessibility.html'); ck('accessibility statement: policies navigation marks it',g.get_attribute('.st-sidenav a[aria-current=page]','href')=='accessibility.html' and g.locator('.st-toc[data-st-toc] a').count()>=5)
     g=pg('admin-billing.html'); ck('billing: usage meters labelled',g.locator('.st-progress[role=progressbar][aria-label]').count()==3)
     g.click('[data-st-open="#cancel"]'); ck('billing: cancel asks first',g.locator('#cancel').is_visible())

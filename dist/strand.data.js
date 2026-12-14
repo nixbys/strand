@@ -2,10 +2,9 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, emit = U.emit, esc = U.esc;
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- diff view ---------- */
   function lines(a, b) {   // line diff from the longest common subsequence
@@ -37,7 +36,7 @@
 
   /* ---------- virtual list: Strand.vlist(el, { count, row, render(i) }) ---------- */
   function vlist(el, o) {
-    var row = o.row || 48, inner = D.createElement('div'), a = -1, b = -1, raf = 0;
+    var rh = function () { return (typeof o.row === 'function' ? o.row() : o.row) || 48; }, row = rh(), inner = D.createElement('div'), a = -1, b = -1, raf = 0;
     inner.className = 'st-vlist-inner'; inner.setAttribute('role', 'none'); el.replaceChildren(inner);
     if (!el.hasAttribute('role')) el.setAttribute('role', 'list');
     if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
@@ -53,7 +52,7 @@
       inner.replaceChildren(f); emit(el, 'st:range', { first: a, last: b - 1, count: o.count });
     }
     el.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { draw(); }); }, { passive: true });
-    if ('ResizeObserver' in W) new ResizeObserver(function () { draw(); }).observe(el);
+    if ('ResizeObserver' in W) new ResizeObserver(function () { var n = rh(); draw(n !== row && (row = n)); }).observe(el);
     draw(true);
     return { refresh: function (count) { if (count != null) o.count = count; draw(true); }, scrollTo: function (i) { el.scrollTop = i * row; draw(); } };
   }

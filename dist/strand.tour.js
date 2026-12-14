@@ -2,15 +2,13 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   function still() { return W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   /* Steps come from elements with data-st-tour="1", "2"... (title in data-st-tour-title, text in
      data-st-tour-text) or from Strand.tour([{ el, title, text }]). A tour starts only when asked. */
   var box = null, steps = [], at = 0, back = null;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fromPage() {
     return $$('[data-st-tour]').sort(function (a, b) { return parseFloat(a.getAttribute('data-st-tour')) - parseFloat(b.getAttribute('data-st-tour')); })
       .map(function (el) { return { el: el, title: el.getAttribute('data-st-tour-title'), text: el.getAttribute('data-st-tour-text') }; });

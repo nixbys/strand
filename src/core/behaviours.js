@@ -2,11 +2,9 @@
 /* ===== Strand core: layout, navigation and site behaviours ===== */
 (function () {
   'use strict';
+  var U = window.Strand.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
   var D = document, W = window;
-  function $(s, r) { return (r || D).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
-  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var S = W.Strand;
   // Reduced motion: the OS setting, or the site setting (data-st-motion="reduce" on <html>, saved as st-motion).
   // Hardened browsers (Tor Browser, Firefox resistFingerprinting) report no OS preference, so the site setting matters there.

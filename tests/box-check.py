@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Box audit. Two kinds of finding:
 corner: a child paints over a rounded corner of its parent (the parent does not clip, and the child is not
-rounded to match), so the corner looks square or cut. empty-col: a visible table column with no content in any row.
+rounded to match), so the corner looks square or cut. border: a picture or artwork (img, video, canvas, iframe or
+an svg that is not an icon) is drawn over its parent's border, so the edge looks broken. empty-col: a visible table column with no content in any row.
 Every tab of every tab list is opened in turn. Usage: box-check.py <folder> [--widths 390,1280]"""
 import sys, glob, os, argparse, collections
 from playwright.sync_api import sync_playwright
 JS = r"""
 () => {
   const res = [];
-  const vis = e => e.checkVisibility && e.checkVisibility({checkVisibilityCSS: true}) && !e.closest('svg,.st-sr,[inert]');
+  const vis = e => e.checkVisibility && e.checkVisibility({checkVisibilityCSS: true}) && !(e.parentElement && e.parentElement.closest('svg')) && !e.closest('.st-sr,[inert]');
+  const art = e => /^(img|video|canvas|iframe|picture)$/i.test(e.tagName) || (e.tagName.toLowerCase() === 'svg' && !e.matches('.st-ico') && e.getBoundingClientRect().width >= 24);
   const sig = e => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
   const px = v => parseFloat(v) || 0;
   // paints at the given corner: a background, a picture, or a border on one of the two sides that meet there
-  const paints = (e, cs, sides) => /^(img|video|canvas|iframe|picture)$/i.test(e.tagName) || cs.backgroundImage !== 'none'
+  const paints = (e, cs, sides) => art(e) || cs.backgroundImage !== 'none'
     || !/rgba\(.*, 0\)|transparent/.test(cs.backgroundColor)
     || sides.some(s => px(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
   const clipped = (d, el) => { for (let a = d.parentElement; a && a !== el; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowX !== 'visible' || s.overflowY !== 'visible') return true; } return false; };
@@ -38,6 +40,19 @@ JS = r"""
         res.push({kind: 'corner', parent: sig(el), child: sig(d), corner: c, radius: +rad.toFixed(1)});
         break;
       }
+    }
+  });
+  // artwork drawn over its parent's border: the parent shows a border and does not clip
+  document.querySelectorAll('body *').forEach(el => {
+    if (!vis(el)) return; const cs = getComputedStyle(el);
+    if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return;
+    const S = ['Top', 'Right', 'Bottom', 'Left'], bw = S.map(s => cs['border' + s + 'Style'] !== 'none' && !/rgba\(.*, 0\)|transparent/.test(cs['border' + s + 'Color']) ? px(cs['border' + s + 'Width']) : 0);
+    if (!bw.some(w => w > 0)) return;
+    const r = el.getBoundingClientRect(), inner = {t: r.top + bw[0], r: r.right - bw[1], b: r.bottom - bw[2], l: r.left + bw[3]};
+    for (const d of el.querySelectorAll('img,video,canvas,iframe,picture,svg')) {
+      if (!vis(d) || !art(d) || clipped(d, el)) continue; const dr = d.getBoundingClientRect();
+      const over = (bw[0] && dr.top < inner.t - .5 && dr.bottom > r.top) || (bw[1] && dr.right > inner.r + .5 && dr.left < r.right) || (bw[2] && dr.bottom > inner.b + .5 && dr.top < r.bottom) || (bw[3] && dr.left < inner.l - .5 && dr.right > r.left);
+      if (over) { res.push({kind: 'border', parent: sig(el), child: sig(d), corner: '-', radius: 0}); break; }
     }
   });
   document.querySelectorAll('table').forEach(t => {

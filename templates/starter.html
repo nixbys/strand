@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Page title</title>
   <meta name="description" content="One sentence about this page.">
-  <!-- Strand themes are set with data-theme="light" or "dark" on <html>. This line follows the
-       visitor's system setting; replace it to offer a choice (see the theme module). -->
-  <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'</script>
+  <!-- Theme before first paint: the visitor's choice (light, dark or system, saved by Strand.setTheme
+       as st-scheme in this browser), else the system setting. Under a strict CSP, allow this script by its hash. -->
+  <script>(function () { var m = 'system'; try { m = localStorage.getItem('st-scheme') || m } catch (e) {} if (m === 'system') m = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = m })()</script>
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">

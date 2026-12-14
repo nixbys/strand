@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
-  function $(s, r) { return (r || D).querySelector(s); }
+  var U = S.u;
+  var $ = U.$;
 
   /* ---------- exit this page: a click, or Shift pressed three times within five seconds ---------- */
   function exitNow(link) {

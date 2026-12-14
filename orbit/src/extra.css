@@ -7,3 +7,4 @@
 .orbit-persona { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
 .orbit-link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; min-height: 24px; }
 .orbit-built { white-space: nowrap; } .orbit-built img { display: inline-block; vertical-align: -3px; margin-inline-end: 4px; }
+@media (min-width: 641px) { .orbit-fab { display: none; } }
