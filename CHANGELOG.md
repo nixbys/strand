@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- New `consent` module: cookie banner with Reject all as easy as Accept all, a choices dialog with nothing ticked in advance, scripts that run only after consent (`<script type="text/plain" data-st-consent-run>`), and click-to-load embeds that contact the other site only when asked (`data-st-embed`, no referrer). The Orbit demo now uses it, with an OpenStreetMap map on the contact page.
+- New `carousel` module: scroll-snap slides with buttons, a slide count, arrow keys, and opt-in autoplay that pauses on hover and focus, has a pause button and never runs with reduced motion.
+- New `tour` module: a short guided tour from `data-st-tour` steps or `Strand.tour([...])`, started only by the visitor, with Skip, Back, Escape and focus return.
 - New `controls` module: button group and toggle buttons (`data-st-toggle`), toolbar with arrow-key movement, input prefix and suffix, number stepper, tree view, context menu (right-click, Menu key or Shift+F10), countdown (screen readers hear it once a minute), ribbon and floating action button. Demo: settings, files, pricing and shop use them.
 - Tooltips (`data-tip`) close with Escape until the pointer or focus moves away (WCAG 1.4.13), and `data-tip-pos="bottom"` places them below.
 - Error summary (core): a `data-st-validate` form with `<div class="st-error-summary" hidden>` lists every problem as a link to its field when a submit fails, takes focus, and updates as fields are fixed.

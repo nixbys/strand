@@ -1,5 +1,3 @@
-(function(){var c=document.getElementById('consent');try{if(c&&!localStorage.getItem('orbit-consent'))c.hidden=false}catch(e){}document.addEventListener('click',function(e){var b=e.target.closest('[data-consent]');if(b){try{localStorage.setItem('orbit-consent',b.dataset.consent)}catch(x){}document.getElementById('consent').hidden=true}})})();
-
 /* Bell: a new notification arrives once per session on the feed; the bell rings every 7s until it is opened. */
 (function(){var S=window.Strand;if(!S||!S.motion)return;var bells=[].slice.call(document.querySelectorAll('[data-st-ring-group="bell"]'));if(!bells.length)return;
 function g(k){try{return sessionStorage.getItem(k)}catch(e){return null}}function s(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}

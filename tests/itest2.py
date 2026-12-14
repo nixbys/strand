@@ -8,8 +8,11 @@ def ck(n,c): res.append((n,bool(c))); (None if c else print('FAIL',n))
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-    def pg(path,w=1280):
-        c=b.new_context(viewport={'width':w,'height':900}); c.add_init_script("try{localStorage.setItem('orbit-consent','yes')}catch(e){}")
+    osm=[]
+    def pg(path,w=1280,consent=True):
+        c=b.new_context(viewport={'width':w,'height':900})
+        if consent: c.add_init_script("try{if(!localStorage.getItem('orbit-consent'))localStorage.setItem('orbit-consent',JSON.stringify({cats:{},at:'test'}))}catch(e){}")
+        c.route('**/*openstreetmap.org/**',lambda r:(osm.append(r.request.url),r.fulfill(status=200,content_type='text/html',body='<p>map</p>')))
         g=c.new_page(); g.on('pageerror',lambda e:errs.append((path,str(e)))); g.on('response',lambda r:errs.append((path,'404 '+r.url)) if r.status==404 else None); g.on('console',lambda m:errs.append((path,m.text)) if m.type=='error' and 'status of 404' not in m.text and False else None) if False else g.on('console',lambda m:errs.append((path,m.text)) if m.type=='error' and 'ERR_' not in m.text and 'fonts.g' not in m.text else None)
         g.goto(U+path); g.wait_for_timeout(300); return g
     # tasks
@@ -86,7 +89,6 @@ try:
     g=pg('changelog.html'); g.click('#cf button:has-text("Fix")'); ck('changelog filter',g.locator('.tl-v:visible').count()==1)
     g=pg('status.html'); ck('status bars',g.locator('.status-bar i').count()==240)
     g=pg('videos.html'); ck('video grid',g.locator('.st-vcard').count()==6)
-    c=b.new_context(viewport={'width':1280,'height':800}); g=c.new_page(); g.goto(U+'index.html'); ck('consent banner shows',g.locator('#consent').is_visible()); g.click('[data-consent=yes]'); ck('consent dismisses',g.locator('#consent').is_hidden())
     g=pg('index.html')
     cv="(e,n)=>getComputedStyle(e).getPropertyValue(n).trim()"
     pv=lambda sel,n: g.locator(sel).evaluate(cv,n)
@@ -143,6 +145,31 @@ try:
     g=pg('admin-settings.html'); tipb=g.locator('.st-stepper [data-tip]').first
     tipb.focus(); g.keyboard.press('Escape'); ck('tooltip: Escape hides it',tipb.get_attribute('data-tip-off') is not None)
     g.focus('#so'); ck('tooltip: shows again after focus moves away',tipb.get_attribute('data-tip-off') is None)
+    # consent module
+    g=pg('contact.html',consent=False); bn=g.locator('[data-st-consent]')
+    ck('consent: banner shows before a choice',bn.is_visible())
+    ra=g.locator('[data-st-consent-choice=reject]').first.bounding_box(); aa=g.locator('[data-st-consent-choice=accept]').first.bounding_box()
+    ck('consent: Reject all is as prominent as Accept all',abs(ra['height']-aa['height'])<1 and g.evaluate("(()=>{const r=getComputedStyle(document.querySelector('[data-st-consent-choice=reject]')),a=getComputedStyle(document.querySelector('[data-st-consent-choice=accept]'));return r.backgroundColor===a.backgroundColor&&r.color===a.color})()"))
+    ck('consent: no map request before a choice',not osm and g.locator('[data-st-embed] iframe').count()==0)
+    g.click('[data-st-consent-open]'); ck('consent: choices dialog opens with nothing ticked',g.locator('#cprefs').is_visible() and g.evaluate("[...document.querySelectorAll('#cprefs input[data-st-consent-cat]')].every(i=>!i.checked)"))
+    g.locator('#cprefs [data-st-close]').click()
+    g.click('[data-st-consent-choice=reject]'); ck('consent: reject hides the banner and stores the choice',bn.is_hidden() and g.evaluate("JSON.parse(localStorage.getItem('orbit-consent')).cats.maps===false"))
+    g.reload(); g.wait_for_timeout(300); ck('consent: banner stays hidden after a choice',bn.is_hidden() and not osm)
+    g.click('[data-st-embed-load]'); g.wait_for_timeout(300)
+    fr=g.locator('[data-st-embed] iframe'); ck('embed: Load map creates the iframe without a referrer',fr.count()==1 and fr.get_attribute('referrerpolicy')=='no-referrer' and len(osm)==1)
+    g=pg('contact.html',consent=False); g.click('[data-st-consent-choice=accept]'); g.wait_for_timeout(300)
+    ck('consent: Accept all loads the map',g.locator('[data-st-embed] iframe').count()==1)
+    # carousel module
+    g=pg('about.html'); st=g.locator('.st-carousel-status')
+    ck('carousel: slides are labelled',g.locator('.st-carousel-slide').first.get_attribute('aria-label')=='1 of 4')
+    g.click('[data-st-next]'); g.wait_for_timeout(700); ck('carousel: Next moves to slide 2',st.inner_text()=='2 of 4')
+    g.focus('.st-carousel-track'); g.keyboard.press('ArrowLeft'); g.wait_for_timeout(700); ck('carousel: arrow key moves back',st.inner_text()=='1 of 4')
+    pb=g.locator('[data-st-carousel-play]'); pb.click(); ck('carousel: pause button is pressed',pb.get_attribute('aria-pressed')=='true')
+    # tour module
+    g=pg('admin.html'); sb=g.locator('[data-st-tour-start]'); sb.click(); g.wait_for_timeout(100)
+    ck('tour: opens at step 1 with focus on Next',g.locator('.st-tour').is_visible() and '1 of 3' in g.inner_text('.st-tour') and g.evaluate("document.activeElement.dataset.tour==='next'"))
+    g.keyboard.press('Enter'); g.wait_for_timeout(100); ck('tour: Next shows step 2 and marks its element',  '2 of 3' in g.inner_text('.st-tour') and g.locator('.st-tour-target').count()==1)
+    g.keyboard.press('Escape'); g.wait_for_timeout(100); ck('tour: Escape ends it and returns focus',g.locator('.st-tour').count()==0 and g.locator('.st-tour-target').count()==0 and g.evaluate("document.activeElement.hasAttribute('data-st-tour-start')"))
     b.close()
 finally: srv.terminate()
 ok=sum(1 for _,c in res if c); print(f'{ok}/{len(res)} passed'); print('console/page errors:',errs[:8]); raise SystemExit(ok != len(res) or bool(errs))
