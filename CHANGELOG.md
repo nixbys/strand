@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: the ribbon now sits on its own card whatever the card is, and its text uses `--on-accent`, so it reads on the accent colour.
 - New `consent` module: cookie banner with Reject all as easy as Accept all, a choices dialog with nothing ticked in advance, scripts that run only after consent (`<script type="text/plain" data-st-consent-run>`), and click-to-load embeds that contact the other site only when asked (`data-st-embed`, no referrer). The Orbit demo now uses it, with an OpenStreetMap map on the contact page.
 - New `carousel` module: scroll-snap slides with buttons, a slide count, arrow keys, and opt-in autoplay that pauses on hover and focus, has a pause button and never runs with reduced motion.
 - New `tour` module: a short guided tour from `data-st-tour` steps or `Strand.tour([...])`, started only by the visitor, with Skip, Back, Escape and focus return.
