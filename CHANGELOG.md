@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- New `qr` module: QR codes as SVG from any text or link, without another library; always dark on white.
+- New `data` module: diff view (added and removed lines in words as well as colour) and a virtual list for very long lists.
+- `motion` module: marquee with a pause button; it stays still and wraps under reduced motion.
 - New `pickers` module: time picker (a searchable list of times in the visitor's format), date range with the length between the dates, colour input with a hex field, styled file input with a size check, and a signature pad with a typed alternative.
 - Core validation reports `min` and `max` and errors set with `setCustomValidity()`.
 - New `nav` module: side navigation, in-page navigation built from the page's headings (`data-st-toc`), language selector, and step-by-step navigation.

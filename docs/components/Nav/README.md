@@ -43,10 +43,10 @@ Name each language in that language, with `lang` so screen readers pronounce it,
 ## Step-by-step navigation
 
 ```html
-<ol class="st-steps">
-  <li><span class="st-step-num" aria-hidden="true">1</span>
+<ol class="st-stepnav">
+  <li><span class="st-stepnav-num" aria-hidden="true">1</span>
     <details><summary>Check you can apply</summary><p>...</p><ul><li><a href="/rules">Read the rules</a></li></ul></details></li>
-  <li><span class="st-step-num" aria-hidden="true">2</span>
+  <li><span class="st-stepnav-num" aria-hidden="true">2</span>
     <details><summary>Apply</summary>...</details></li>
 </ol>
 ```

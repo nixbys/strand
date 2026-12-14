@@ -1,0 +1,6 @@
+/* ===== Strand qr module ===== */
+/* always dark on white, whatever the theme: some scanners cannot read light-on-dark codes */
+.st-qr { display: grid; gap: 8px; justify-items: start; }
+.st-qr-code { display: block; inline-size: var(--qr-size, 176px); block-size: auto; border-radius: var(--radius-sm); }
+.st-qr[data-error]::after { content: attr(data-error); font: 400 13px/20px var(--font-sans); color: var(--danger); }
+@media (forced-colors: active) { .st-qr-code { forced-color-adjust: none; } }

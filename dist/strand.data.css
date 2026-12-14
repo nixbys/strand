@@ -1,0 +1,18 @@
+/* ===== Strand data module: diff view, virtual list ===== */
+/* diff view: added and removed lines say so in words as well as colour */
+.st-diff { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: auto; background: var(--surface); }
+.st-diff table { inline-size: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-mono); }
+.st-diff caption { padding: 8px 12px; text-align: start; font: 500 13px/20px var(--font-sans); color: var(--ink-muted); border-block-end: 1px solid var(--line); }
+.st-diff td { padding: 0 8px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-diff .st-diff-n { inline-size: 1%; min-inline-size: 4ch; text-align: end; color: var(--ink-subtle); user-select: none; white-space: nowrap; }
+.st-diff .st-diff-s { inline-size: 1%; text-align: center; user-select: none; }
+.st-diff tr.st-diff-add { background: var(--success-soft); } .st-diff tr.st-diff-del { background: var(--danger-soft); }
+.st-diff ins, .st-diff del { text-decoration: none; }
+.st-diff tr.st-diff-skip td { padding-block: 4px; text-align: center; color: var(--ink-muted); font-family: var(--font-sans); background: var(--canvas-subtle); }
+@media (forced-colors: active) { .st-diff tr.st-diff-add td:nth-child(3), .st-diff tr.st-diff-del td:nth-child(3) { font-weight: 700; } }
+/* virtual list: only the rows in view exist, so very long lists stay fast */
+.st-vlist { position: relative; overflow-y: auto; overscroll-behavior: contain; block-size: var(--vlist-h, 480px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.st-vlist:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.st-vlist-inner { position: relative; }
+.st-vlist-meta { margin-inline-start: auto; font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.st-vlist-row { position: absolute; inset-inline: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 2px 12px; padding-inline: 16px; border-block-end: 1px solid var(--line); font: 400 14px/20px var(--font-sans); overflow: hidden; }

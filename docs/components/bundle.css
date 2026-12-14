@@ -1059,17 +1059,17 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-lang .st-menu-item[aria-current] { font-weight: 600; }
 .st-lang .st-menu-item[aria-current]::after { content: ''; margin-inline-start: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 /* step-by-step navigation: numbered stages of a task, each with its own links */
-.st-steps { list-style: none; margin: 0; padding: 0; }
-.st-steps > li { position: relative; padding-inline-start: 44px; padding-block-end: 24px; }
-.st-steps > li::before { content: ''; position: absolute; inset-inline-start: 15px; inset-block: 32px 0; border-inline-start: 2px solid var(--line); }
-.st-steps > li:last-child::before { display: none; }
-.st-step-num { position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface); font: 600 13px/1 var(--font-sans); color: var(--ink); }
-.st-steps details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 32px; cursor: pointer; list-style: none; font: 600 17px/24px var(--font-sans); }
-.st-steps details > summary::-webkit-details-marker { display: none; }
-.st-steps details > summary::after { content: 'Show'; font: 400 13px/20px var(--font-sans); color: var(--accent-ink); text-decoration: underline; }
-.st-steps details[open] > summary::after { content: 'Hide'; }
-.st-steps details > :not(summary) { margin-block: 8px 0; }
-.st-steps-or { display: block; margin: 0 0 16px; padding-inline-start: 44px; font: 600 13px/20px var(--font-sans); color: var(--ink-muted); }
+.st-stepnav { list-style: none; margin: 0; padding: 0; }
+.st-stepnav > li { position: relative; padding-inline-start: 44px; padding-block-end: 24px; }
+.st-stepnav > li::before { content: ''; position: absolute; inset-inline-start: 15px; inset-block: 32px 0; border-inline-start: 2px solid var(--line); }
+.st-stepnav > li:last-child::before { display: none; }
+.st-stepnav-num { position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface); font: 600 13px/1 var(--font-sans); color: var(--ink); }
+.st-stepnav details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 32px; cursor: pointer; list-style: none; font: 600 17px/24px var(--font-sans); }
+.st-stepnav details > summary::-webkit-details-marker { display: none; }
+.st-stepnav details > summary::after { content: 'Show'; font: 400 13px/20px var(--font-sans); color: var(--accent-ink); text-decoration: underline; }
+.st-stepnav details[open] > summary::after { content: 'Hide'; }
+.st-stepnav details > :not(summary) { margin-block: 8px 0; }
+.st-stepnav-or { display: block; margin: 0 0 16px; padding-inline-start: 44px; font: 600 13px/20px var(--font-sans); color: var(--ink-muted); }
 /* ===== Strand layout module: switcher, sidebar, frame, reel, imposter (after Every Layout) ===== */
 /* switcher: side by side while there is room for all of them at --threshold, otherwise one under another */
 .st-switcher { display: flex; flex-wrap: wrap; gap: var(--gap, 16px); }
@@ -1119,6 +1119,30 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-signature[data-signed] canvas { border-style: solid; }
 .st-signature-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
 @media (forced-colors: active) { .st-signature canvas { forced-color-adjust: none; } }
+/* ===== Strand qr module ===== */
+/* always dark on white, whatever the theme: some scanners cannot read light-on-dark codes */
+.st-qr { display: grid; gap: 8px; justify-items: start; }
+.st-qr-code { display: block; inline-size: var(--qr-size, 176px); block-size: auto; border-radius: var(--radius-sm); }
+.st-qr[data-error]::after { content: attr(data-error); font: 400 13px/20px var(--font-sans); color: var(--danger); }
+@media (forced-colors: active) { .st-qr-code { forced-color-adjust: none; } }
+/* ===== Strand data module: diff view, virtual list ===== */
+/* diff view: added and removed lines say so in words as well as colour */
+.st-diff { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: auto; background: var(--surface); }
+.st-diff table { inline-size: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-mono); }
+.st-diff caption { padding: 8px 12px; text-align: start; font: 500 13px/20px var(--font-sans); color: var(--ink-muted); border-block-end: 1px solid var(--line); }
+.st-diff td { padding: 0 8px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-diff .st-diff-n { inline-size: 1%; min-inline-size: 4ch; text-align: end; color: var(--ink-subtle); user-select: none; white-space: nowrap; }
+.st-diff .st-diff-s { inline-size: 1%; text-align: center; user-select: none; }
+.st-diff tr.st-diff-add { background: var(--success-soft); } .st-diff tr.st-diff-del { background: var(--danger-soft); }
+.st-diff ins, .st-diff del { text-decoration: none; }
+.st-diff tr.st-diff-skip td { padding-block: 4px; text-align: center; color: var(--ink-muted); font-family: var(--font-sans); background: var(--canvas-subtle); }
+@media (forced-colors: active) { .st-diff tr.st-diff-add td:nth-child(3), .st-diff tr.st-diff-del td:nth-child(3) { font-weight: 700; } }
+/* virtual list: only the rows in view exist, so very long lists stay fast */
+.st-vlist { position: relative; overflow-y: auto; overscroll-behavior: contain; block-size: var(--vlist-h, 480px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.st-vlist:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.st-vlist-inner { position: relative; }
+.st-vlist-meta { margin-inline-start: auto; font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.st-vlist-row { position: absolute; inset-inline: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 2px 12px; padding-inline: 16px; border-block-end: 1px solid var(--line); font: 400 14px/20px var(--font-sans); overflow: hidden; }
 /* theme */
 .st-tp, .st-tp-sec { grid-template-columns: minmax(0, 1fr); }
 .st-tp-sec > * { min-width: 0; }
@@ -1270,3 +1294,16 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
   /* I. Success callouts confirm with a single bump of their icon */
   .st-callout--success > :is(svg, i):first-child { animation: st-bump .5s var(--st-spring) .1s backwards; }
 }
+/* marquee: a slow loop with a pause button; still, and wrapped onto lines, under reduced motion */
+.st-marquee { display: grid; gap: 8px; }
+.st-marquee [data-st-marquee-toggle] { order: -1; justify-self: end; }
+.st-marquee-view { min-inline-size: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.st-marquee-track { display: flex; inline-size: max-content; gap: var(--gap, 32px); }
+.st-marquee-track > ul { display: flex; gap: var(--gap, 32px); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-marquee[data-on] .st-marquee-track { animation: st-marquee var(--marquee-time, 40s) linear infinite; }
+  .st-marquee[data-paused] .st-marquee-track, .st-marquee:hover .st-marquee-track, .st-marquee:focus-within .st-marquee-track { animation-play-state: paused; }
+}
+@keyframes st-marquee { to { transform: translateX(calc(-50% - var(--gap, 32px) / 2)); } }
+[dir="rtl"] .st-marquee-track { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .st-marquee-view { mask-image: none; } .st-marquee-track, .st-marquee-track > ul { inline-size: auto; flex-wrap: wrap; white-space: normal; } .st-marquee-track > [aria-hidden] , .st-marquee [data-st-marquee-toggle] { display: none; } }

@@ -27,6 +27,8 @@ jobs:
         run: "! git grep -nIE 'fonts\\.(googleapis|gstatic)\\.com' -- src dist orbit/site docs/components"
       - name: Size budget
         run: node tools/check-size.mjs
+      - name: Class names (no module takes over a core class)
+        run: node tools/check-classes.mjs
       - name: Built files match src/
         run: |
           bash build/rebuild_all.sh

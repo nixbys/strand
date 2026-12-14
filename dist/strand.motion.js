@@ -79,4 +79,15 @@
   S.motion = { ring: ring, stop: stop, play: play, count: count, remove: remove, stagger: stagger, waitInView: waitInView, reduced: function () { return rm.matches; } };
   var b = S.init; S.init = function (r) { if (b) b(r); auto(r || D); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { auto(D); }); else auto(D);
+  /* marquee: <div class="st-marquee" data-st-marquee><div class="st-marquee-view"><div class="st-marquee-track"><ul>...</ul></div></div>
+     <button data-st-marquee-toggle aria-pressed="false">Pause</button></div>. The copy that makes the loop seamless is hidden from screen readers. */
+  function marquee(m) {
+    if (m.__stm) return; m.__stm = 1;
+    var tr = m.querySelector('.st-marquee-track'), ul = tr && tr.querySelector('ul'), b = m.querySelector('[data-st-marquee-toggle]'); if (!ul) return;
+    var c = ul.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.inert = true; tr.appendChild(c); m.setAttribute('data-on', '');
+    if (b) b.addEventListener('click', function () { var p = !m.hasAttribute('data-paused'); m.toggleAttribute('data-paused', p); b.setAttribute('aria-pressed', String(p)); b.textContent = p ? 'Play' : 'Pause'; });
+  }
+  function marquees(r) { Array.prototype.forEach.call((r || document).querySelectorAll('[data-st-marquee]'), marquee); }
+  var _init = window.Strand.init; window.Strand.init = function (r) { _init(r); marquees(r); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { marquees(); }); else marquees();
 })();

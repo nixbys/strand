@@ -91,3 +91,16 @@
   /* I. Success callouts confirm with a single bump of their icon */
   .st-callout--success > :is(svg, i):first-child { animation: st-bump .5s var(--st-spring) .1s backwards; }
 }
+/* marquee: a slow loop with a pause button; still, and wrapped onto lines, under reduced motion */
+.st-marquee { display: grid; gap: 8px; }
+.st-marquee [data-st-marquee-toggle] { order: -1; justify-self: end; }
+.st-marquee-view { min-inline-size: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.st-marquee-track { display: flex; inline-size: max-content; gap: var(--gap, 32px); }
+.st-marquee-track > ul { display: flex; gap: var(--gap, 32px); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-marquee[data-on] .st-marquee-track { animation: st-marquee var(--marquee-time, 40s) linear infinite; }
+  .st-marquee[data-paused] .st-marquee-track, .st-marquee:hover .st-marquee-track, .st-marquee:focus-within .st-marquee-track { animation-play-state: paused; }
+}
+@keyframes st-marquee { to { transform: translateX(calc(-50% - var(--gap, 32px) / 2)); } }
+[dir="rtl"] .st-marquee-track { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .st-marquee-view { mask-image: none; } .st-marquee-track, .st-marquee-track > ul { inline-size: auto; flex-wrap: wrap; white-space: normal; } .st-marquee-track > [aria-hidden] , .st-marquee [data-st-marquee-toggle] { display: none; } }
