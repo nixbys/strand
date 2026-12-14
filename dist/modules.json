@@ -21,6 +21,7 @@
     "auth": "OTP input, password strength and reveal, split auth layout",
     "gallery": "Image gallery with lightbox, pricing cards",
     "service": "Public-service patterns: summary list, date input, back link, inset and warning text, notification and phase banners, task list, exit this page (Strand.exitPage)",
+    "controls": "Button group, toolbar (arrow keys), input prefix and suffix, number stepper, tree view, context menu, countdown (Strand.countdown), ribbon, floating action button",
     "theme": "Theme builder: accent from hex/RGB/HSL/name or an eyedropper, shades and harmonies, contrast-safe light and dark tokens, corner radius, density, heading type, four personalities, scoped themes, save/share/import (Strand.theme)",
     "motion": "Intentional micro-interactions: bell ring until clicked, count bump, row removal, stagger, shake on invalid, press feedback, cross-page fade (Strand.motion). Respects prefers-reduced-motion"
   },

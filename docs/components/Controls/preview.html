@@ -1,0 +1,16 @@
+<!-- @dsCard group="Actions" height=560 subtitle="Button group, toolbar, addons, stepper, tree, countdown, ribbon" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Controls preview</title></head>
+<body class="st-stage">
+
+<div class="st-col" style="gap:24px;max-width:640px">
+ <div class="st-btn-group" role="group" aria-label="Alignment"><button class="st-btn" data-st-toggle="one" aria-pressed="true">Left</button><button class="st-btn" data-st-toggle="one" aria-pressed="false">Centre</button><button class="st-btn" data-st-toggle="one" aria-pressed="false">Right</button></div>
+ <div class="st-toolbar" role="toolbar" aria-label="Formatting"><button class="st-btn st-btn--icon st-btn--ghost" data-st-toggle aria-pressed="false" aria-label="Bold" data-tip="Bold"><i data-icon="bold"></i></button><button class="st-btn st-btn--icon st-btn--ghost" data-st-toggle aria-pressed="false" aria-label="Italic" data-tip="Italic"><i data-icon="italic"></i></button><span class="st-toolbar-sep"></span><button class="st-btn st-btn--icon st-btn--ghost" aria-label="Link" data-tip="Link"><i data-icon="link"></i></button></div>
+ <div class="st-field"><label class="st-label" for="pp">Price, in dollars</label><div class="st-addon"><span class="st-addon-text" aria-hidden="true">$</span><input id="pp" class="st-input" inputmode="decimal" value="24.00"><span class="st-addon-text" aria-hidden="true">per item</span></div></div>
+ <div class="st-field"><label class="st-label" for="pg">Guests</label><div class="st-stepper" data-min="1" data-max="12"><button aria-label="Decrease">&minus;</button><input id="pg" class="st-input" inputmode="numeric" value="2"><button aria-label="Increase">+</button></div></div>
+ <ul class="st-tree" role="tree" aria-label="Folders"><li role="treeitem" aria-expanded="true" aria-selected="false"><span class="st-tree-label">Projects</span><ul role="group"><li role="treeitem" aria-selected="true"><span class="st-tree-label">Launch</span></li><li role="treeitem" aria-selected="false"><span class="st-tree-label">Research</span></li></ul></li><li role="treeitem" aria-selected="false"><span class="st-tree-label">Brand</span></li></ul>
+ <time class="st-countdown" datetime="2030-01-01T00:00:00Z" data-st-countdown></time>
+ <div style="position:relative;height:96px;border:1px solid var(--line);border-radius:var(--radius-lg)"><span class="st-ribbon">New</span></div>
+</div>
+
+</body></html>

@@ -252,6 +252,8 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 [data-tip] { position: relative; }
 [data-tip]::after { content: attr(data-tip); position: absolute; z-index: 60; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 3px); padding: 4px 8px; border-radius: var(--radius-sm); background: var(--inverse); color: var(--ink-inverse); font: 500 12px/16px var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--st-fast), transform var(--st-fast); }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+[data-tip-pos="bottom"]::after { bottom: auto; top: calc(100% + 8px); }
+[data-tip][data-tip-off]::after { opacity: 0; } /* Escape hides it until the pointer or focus leaves */
 
 .st-toasts { position: fixed; z-index: 100; inset-inline-end: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px)); }
 .st-toast { position: relative; display: flex; gap: 12px; padding: 12px 14px; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: st-in .22s var(--st-ease); }

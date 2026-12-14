@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- New `controls` module: button group and toggle buttons (`data-st-toggle`), toolbar with arrow-key movement, input prefix and suffix, number stepper, tree view, context menu (right-click, Menu key or Shift+F10), countdown (screen readers hear it once a minute), ribbon and floating action button. Demo: settings, files, pricing and shop use them.
+- Tooltips (`data-tip`) close with Escape until the pointer or focus moves away (WCAG 1.4.13), and `data-tip-pos="bottom"` places them below.
 - Error summary (core): a `data-st-validate` form with `<div class="st-error-summary" hidden>` lists every problem as a link to its field when a submit fails, takes focus, and updates as fields are fixed.
 - Fixed: after a failed submit, fixing one field moved focus back to the first invalid field while typing.
 - New `service` module, after GOV.UK and USWDS: summary list, date input, back link, inset text, warning text, notification and phase banners, task list, and exit this page (button or Shift three times; replaces the page in history). Demo: a Report harassment page uses all of them; the contact form has an error summary.
