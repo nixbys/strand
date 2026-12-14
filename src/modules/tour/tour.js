@@ -32,7 +32,7 @@
   function end(done) {
     if (!box) return;
     $$('.st-tour-target').forEach(function (t) { t.classList.remove('st-tour-target'); });
-    box.remove(); box = null; W.removeEventListener('resize', onResize);
+    box.remove(); box = null; W.removeEventListener('resize', onResize); D.removeEventListener('scroll', onResize, true);
     if (back && back.focus) back.focus();
     emit(D, 'st:tourend', { completed: !!done, step: at });
   }
@@ -46,7 +46,7 @@
       if (a === 'end') end(false); else if (a === 'back') { at--; draw(); } else if (at === steps.length - 1) end(true); else { at++; draw(); }
     });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); end(false); } });
-    D.body.appendChild(box); W.addEventListener('resize', onResize); draw();
+    D.body.appendChild(box); W.addEventListener('resize', onResize); D.addEventListener('scroll', onResize, { capture: true, passive: true }); draw();   // any scrolling box can move the target
   }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-st-tour-start]'); if (b) tour(); });
   S.tour = tour; S.tour.end = function () { end(false); };

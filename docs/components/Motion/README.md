@@ -33,11 +33,11 @@ Module size: about 1.5 KB gzipped. Load after core. Everything degrades to a sta
 ```html
 <div class="st-marquee" data-st-marquee>
   <div class="st-marquee-view"><div class="st-marquee-track"><ul><li>Running club</li><li>Book circle</li>...</ul></div></div>
-  <button type="button" class="st-btn st-btn--sm st-btn--ghost" data-st-marquee-toggle aria-pressed="false">Pause</button>
+  <button type="button" class="st-btn st-btn--sm st-btn--ghost" data-st-marquee-toggle>Pause</button>
 </div>
 ```
 
-A slow, endless row of short items, such as names or logos. Anything that moves for more than five seconds needs a way to stop it (WCAG 2.2.2), so the pause button is required. It also pauses on hover and keyboard focus. With reduced motion it does not move at all: the items wrap onto lines instead. The copy that makes the loop seamless is hidden from screen readers and keyboards. `--marquee-time` sets the time for one loop (40s). Never put anything people must read in a marquee.
+A slow, endless row of short items, such as names or logos. Anything that moves for more than five seconds needs a way to stop it (WCAG 2.2.2), so the pause button is required. It says what it will do (Pause or Play); `data-pause-label` and `data-play-label` translate it. It also pauses on hover and keyboard focus. With reduced motion it does not move at all: the items wrap onto lines instead. The copy that makes the loop seamless is hidden from screen readers and keyboards. `--marquee-time` sets the time for one loop (40s). Never put anything people must read in a marquee.
 
 <!-- reference:start -->
 ## Reference

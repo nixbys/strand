@@ -48,7 +48,7 @@
       var ch = t.closest('.st-chathead');
       if (ch) { var w = ch.closest('.st-chatwin'); w.dataset.min = w.dataset.min !== 'true'; return; }
       var tg = t.closest('.st-tag button');
-      if (tg) { tg.closest('.st-tag').remove(); return; }
+      if (tg) { var tw = tg.closest('.st-tags'); tg.closest('.st-tag').remove(); if (tw) $('input', tw).focus(); return; }
       var sv = t.closest('[data-st-save]');
       if (sv) { var on = sv.getAttribute('aria-pressed') !== 'true'; sv.setAttribute('aria-pressed', on); if (S) S.toast({ tone: 'info', title: on ? 'Saved' : 'Removed from saved' }); return; }
       var pb = t.closest('[data-st-post]');

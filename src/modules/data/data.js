@@ -7,21 +7,27 @@
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
 
   /* ---------- diff view ---------- */
-  function lines(a, b) {   // line diff from the longest common subsequence
-    var n = a.length, m = b.length, t = [], i, j, out = [];
+  function lines(A, B) {   // line diff from the longest common subsequence
+    // lines that match at the start and end are kept as they are, so the table only covers the changed middle
+    var p = 0, s = 0, t = [], i, j, out = [];
+    while (p < A.length && p < B.length && A[p] === B[p]) { out.push([' ', A[p], p + 1, p + 1]); p++; }
+    while (s < A.length - p && s < B.length - p && A[A.length - 1 - s] === B[B.length - 1 - s]) s++;
+    var a = A.slice(p, A.length - s), b = B.slice(p, B.length - s), n = a.length, m = b.length;
     for (i = 0; i <= n; i++) { t.push(new Array(m + 1).fill(0)); }
     for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
     for (i = 0, j = 0; i < n || j < m;) {
-      if (i < n && j < m && a[i] === b[j]) { out.push([' ', a[i], i + 1, j + 1]); i++; j++; }
-      else if (j < m && (i >= n || t[i][j + 1] >= t[i + 1][j])) { out.push(['+', b[j], '', j + 1]); j++; }
-      else { out.push(['-', a[i], i + 1, '']); i++; }
+      if (i < n && j < m && a[i] === b[j]) { out.push([' ', a[i], p + i + 1, p + j + 1]); i++; j++; }
+      else if (j < m && (i >= n || t[i][j + 1] >= t[i + 1][j])) { out.push(['+', b[j], '', p + j + 1]); j++; }
+      else { out.push(['-', a[i], p + i + 1, '']); i++; }
     }
+    for (i = s; i > 0; i--) out.push([' ', A[A.length - i], A.length - i + 1, B.length - i + 1]);
     return out;
   }
   function diff(el) {
     if (el.__st) return; el.__st = 1;
     function src(k) { var s = el.getAttribute('data-' + k), t = s ? $(s) : $('template[data-' + k + ']', el); return t ? (t.content ? t.content.textContent : t.textContent).replace(/^\n/, '').replace(/\s+$/, '') : ''; }
-    var d = lines(src('before').split('\n'), src('after').split('\n')), ctx = +(el.getAttribute('data-context') || 3), add = 0, del = 0, rows = '', keep = d.map(function () { return false; });
+    var d = lines(src('before').split('\n'), src('after').split('\n')), ctx = parseInt(el.getAttribute('data-context'), 10), add = 0, del = 0, rows = '', keep = d.map(function () { return false; });
+    if (!(ctx >= 0)) ctx = 3;   // missing, negative or not a number
     d.forEach(function (r, i) { if (r[0] !== ' ') { if (r[0] === '+') add++; else del++; for (var k = Math.max(0, i - ctx); k <= Math.min(d.length - 1, i + ctx); k++) keep[k] = true; } });
     for (var i = 0; i < d.length; i++) {
       if (!keep[i]) { var s = i; while (i < d.length && !keep[i]) i++; rows += '<tr class="st-diff-skip"><td colspan="4">' + (i - s) + ' unchanged line' + (i - s === 1 ? '' : 's') + '</td></tr>'; i--; continue; }

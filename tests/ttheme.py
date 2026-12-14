@@ -8,7 +8,9 @@ def ck(n,ok,x=''): R.append(ok); print(('PASS ' if ok else 'FAIL ')+n,x)
 async def main():
   async with async_playwright() as p:
     for bt in ('chromium','webkit','firefox'):
-      b=await getattr(p,bt).launch(); c=await b.new_context(viewport={'width':1280,'height':900}); pg=await c.new_page(); errs=[]
+      b=await getattr(p,bt).launch(); c=await b.new_context(viewport={'width':1280,'height':900})
+      # the visitor has allowed preferences, so the theme is remembered (without consent it is not: tests/regress.py)
+      await c.add_init_script("localStorage.getItem('st-consent')||localStorage.setItem('st-consent',JSON.stringify({cats:{preferences:true},at:'t'}))"); pg=await c.new_page(); errs=[]
       pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
       await pg.goto('http://localhost:8771/settings.html#ap'); await pg.wait_for_selector('.st-tp-sec')
       ck(bt+' tab opens from hash',await pg.is_visible('#ap'))

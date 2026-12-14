@@ -26,6 +26,7 @@ Every check below runs in CI on each push. Each one takes a folder of HTML pages
 | Check | What fails it |
 |---|---|
 | `itest.py`, `itest2.py` | A demo interaction that stops working (menus, forms, tabs, kanban, player and more) |
+| `regress.py` | A fixed bug that comes back; each check loads `dist/strand.all` into a small page |
 | `ttheme.py` | The theme module in Chromium, Firefox or WebKit |
 | `motion-check.py`, `motion-map-check.py` | Animations that do not run as docs/MOTION.md describes, in all three engines |
 | `site-check.py` | Broken links, assets or anchors, duplicate ids, a missing title, not exactly one h1 |

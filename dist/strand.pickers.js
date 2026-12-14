@@ -13,7 +13,7 @@
   function time(h) {
     if (h.__st) return; h.__st = 1;
     var lo = mins(h.getAttribute('data-min')), hi = mins(h.getAttribute('data-max')), step = +h.getAttribute('data-step') || 30, o = [];
-    if (lo == null) lo = 0; if (hi == null) hi = 1439;
+    if (lo == null) lo = 0; if (hi == null) hi = 1439; if (!(step > 0)) step = 30;   // a step of 0 or less would never end
     var loc = h.closest('[lang]'); loc = loc && loc.getAttribute('lang') || undefined;
     for (var m = lo; m <= hi; m += step) o.push({ value: pad(m / 60 | 0) + ':' + pad(m % 60), label: new Date(2000, 0, 1, m / 60 | 0, m % 60).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }) });
     h.setAttribute('data-options', JSON.stringify(o)); h.setAttribute('data-st-combo', 'search');
@@ -79,9 +79,11 @@
     }
     setup(); if ('ResizeObserver' in W) new ResizeObserver(function () { if (!on) setup(); }).observe(cv);
     function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    // the pad draws in the text colour, which is light in dark mode; the saved image is always black ink
+    function ink() { var c = D.createElement('canvas'), x = c.getContext('2d'); c.width = cv.width; c.height = cv.height; x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); return c.toDataURL('image/png'); }
     function save() {
       var t = typed ? typed.value.trim() : '';
-      if (out) out.value = drawn ? cv.toDataURL('image/png') : t ? 'typed:' + t : '';
+      if (out) out.value = drawn ? ink() : t ? 'typed:' + t : '';
       s.toggleAttribute('data-signed', drawn || !!t);
       emit(s, 'st:change', { drawn: drawn, typed: t });
     }

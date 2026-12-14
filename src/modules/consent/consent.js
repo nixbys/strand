@@ -34,7 +34,7 @@
   }
   function start() {
     banner = $('[data-st-consent]'); state = read(); sync();
-    if (banner) banner.hidden = !!state;
+    if (banner) banner.hidden = !!state && !state.partial;   // "Always load" on one embed does not answer the banner
     run();
   }
   D.addEventListener('click', function (e) {
@@ -60,10 +60,12 @@
     var b = e.target.closest && e.target.closest('[data-st-embed-load]'); if (!b) return;
     var box = b.closest('[data-st-embed]'); if (!box) return;
     var always = $('input[data-st-embed-always]', box), cat = box.getAttribute('data-st-consent-cat');
-    if (always && always.checked && cat) { if (!state) state = { cats: {}, at: new Date().toISOString() }; state.cats[cat] = true; store(); sync(); }
+    if (always && always.checked && cat) { if (!state) state = { cats: {}, at: new Date().toISOString(), partial: true }; state.cats[cat] = true; store(); sync(); run(); emit(D, 'st:consent', { cats: state.cats }); }   // other embeds of this kind load too
     load(box); var f = $('iframe', box); if (f) f.focus();
   });
 
+  // Strand.init(root) after a page swap (Livewire, Turbo) finds the new banner and embeds
+  var b0 = S.init; S.init = function (r) { b0(r); start(); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
   S.consent = { allowed: allowed, choice: function () { return state ? JSON.parse(JSON.stringify(state.cats)) : null; }, set: save };
 })();

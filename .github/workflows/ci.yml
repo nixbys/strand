@@ -39,6 +39,7 @@ jobs:
         run: |
           python tests/itest.py
           python tests/itest2.py
+          python tests/regress.py
       - name: Theme module (3 engines)
         run: python tests/ttheme.py
       - name: Site structure (links, anchors, titles, headings)

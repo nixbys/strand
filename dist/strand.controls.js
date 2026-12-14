@@ -107,7 +107,7 @@
       if (min !== lastMin) { lastMin = min; sr.textContent = left ? (parts.join(', ') || 'Less than a minute') + ' left' : (el.getAttribute('data-done') || 'Time is up'); }  // screen readers: once a minute, not every second
       if (!left) { clearInterval(timer); el.setAttribute('data-ended', ''); emit(el, 'st:done', {}); }
     }
-    tick(); timer = setInterval(tick, 1000);
+    tick(); timer = setInterval(function () { if (el.isConnected) tick(); else clearInterval(timer); }, 1000);   // removed from the page: stop
   }
 
   hook(function (r) { $$('[role="toolbar"]', r).forEach(toolbar); $$('.st-stepper', r).forEach(stepper); $$('.st-tree', r).forEach(tree); $$('[data-st-countdown]', r).forEach(countdown); });
@@ -127,7 +127,6 @@
     if (inp.__stm) return; inp.__stm = 1;
     var m = inp.getAttribute('data-st-mask');
     if (!inp.hasAttribute('inputmode') && !/[A*]/.test(m)) inp.inputMode = 'numeric';
-    if (!inp.hasAttribute('maxlength')) inp.maxLength = m.length;
     inp.addEventListener('input', function (e) {
       if (e.inputType && e.inputType.indexOf('delete') === 0) return;   // let people delete freely
       var end = inp.selectionStart === inp.value.length, v = fmt(inp.value, m);

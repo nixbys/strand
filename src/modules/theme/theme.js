@@ -181,7 +181,8 @@
       el.textContent = text;
     }
     D.dispatchEvent(new CustomEvent('st:accent', { detail: get() }));
-    if (persist !== false) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
+    // like the colour scheme: with the consent module, remembered only once the visitor allows preferences
+    if (persist !== false && (!S.consent || S.consent.allowed('preferences'))) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
     return get();
   }
   function get() { var o = clone(state); o.tokens = derive(state); return o; }
@@ -418,4 +419,5 @@
   D.addEventListener('st:theme', function (e) { sets(e.detail && e.detail.mode); });
   function initSets() { if (S.themeMode) sets(S.themeMode()); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { hook(); initSets(); }); else { hook(); initSets(); }
+  var b0 = S.init; S.init = function (r) { b0(r); hook(); initSets(); };
 })();

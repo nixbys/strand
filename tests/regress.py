@@ -1,0 +1,113 @@
+# Regression checks for fixed bugs: each loads dist/strand.all into a small page and checks one behaviour.
+import os, subprocess, sys, time
+from playwright.sync_api import sync_playwright
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8766', '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U = 'http://localhost:8766/'; res = []; errs = []
+def ck(n, c): res.append((n, bool(c))); (None if c else print('FAIL', n))
+HEAD = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>t</title><link rel="stylesheet" href="/dist/strand.all.min.css"></head><body>'
+try:
+  with sync_playwright() as p:
+    b = p.chromium.launch(args=['--no-sandbox'])
+    def pg(body, consent=True, scheme='light'):
+        c = b.new_context(viewport={'width': 1000, 'height': 700}, color_scheme=scheme)
+        if consent: c.add_init_script("localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))")
+        html = HEAD + body + '<script src="/dist/strand.all.min.js"></script></body></html>'
+        c.route(U + 't.html', lambda r: r.fulfill(status=200, content_type='text/html', body=html))
+        g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(U + 't.html'); g.wait_for_timeout(150); return g
+
+    # auth: a code from a text message lands in the first box all at once
+    g = pg('<div class="st-otp" data-len="6"></div>')
+    g.evaluate("document.querySelector('.st-otp').addEventListener('st:otp',e=>window.got=e.detail.value)")
+    ck('otp: no maxlength on the boxes', g.locator('.st-otp input[maxlength]').count() == 0)
+    g.fill('.st-otp input >> nth=0', '123456')
+    ck('otp: autofill spreads over the boxes', g.evaluate("[...document.querySelectorAll('.st-otp input')].map(i=>i.value).join('')") == '123456' and g.evaluate('window.got') == '123456')
+    g.locator('.st-otp input').nth(1).fill('7'); ck('otp: typing one digit still works', g.locator('.st-otp input').nth(1).input_value() == '7')
+    # auth: the reveal button keeps its name and says pressed
+    g = pg('<input id="pw" type="password" aria-label="Password"><button type="button" data-st-password="#pw" aria-pressed="false" aria-label="Show password">o</button>')
+    g.click('[data-st-password]')
+    ck('reveal: name stays, pressed changes', g.get_attribute('#pw', 'type') == 'text' and g.get_attribute('[data-st-password]', 'aria-label') == 'Show password' and g.get_attribute('[data-st-password]', 'aria-pressed') == 'true')
+
+    # Strand.init on new content: wizard, site alert, consent banner, hotkeys
+    g = pg('<div id="host"></div>', consent=False)
+    g.evaluate("sessionStorage.setItem('st-alert-a1','1')")
+    g.evaluate("""document.getElementById('host').innerHTML='<div class="st-site-alert" data-st-alert-id="a1">Note</div><div data-st-consent hidden>Cookies?</div>'
+      +'<form data-st-wizard data-st-validate novalidate id="wz"><p data-st-wizard-status></p><section data-st-step><h2>One</h2><input id="f1" required aria-label="Name"></section>'
+      +'<section data-st-step hidden><h2>Two</h2><input id="f2" aria-label="More"></section><button type="button" data-st-wizard-next>Next</button><button data-st-wizard-done hidden>Send</button></form>';
+      document.getElementById('wz').addEventListener('st:valid',()=>window.sent=1); Strand.init(document.getElementById('host'))""")
+    ck('init: new wizard set up', g.inner_text('[data-st-wizard-status]') == 'Step 1 of 2')
+    ck('init: dismissed site alert stays hidden', g.locator('.st-site-alert').is_hidden())
+    ck('init: new consent banner shows when no choice is stored', g.locator('[data-st-consent]').is_visible())
+    g.fill('#f1', 'Ann'); g.press('#f1', 'Enter'); g.wait_for_timeout(100)
+    ck('wizard: Enter before the last step goes to the next step', g.locator('#f2').is_visible() and not g.evaluate('window.sent'))
+    g.press('#f2', 'Enter'); g.wait_for_timeout(100); ck('wizard: Enter on the last step sends', g.evaluate('window.sent') == 1)
+
+    g = pg('<div id="h"></div>')
+    g.evaluate("""const h=document.getElementById('h');h.innerHTML='<button data-st-hotkey="q" onclick="window.a=(window.a||0)+1">Old</button>';Strand.init(h);
+      h.innerHTML='<button data-st-hotkey="q" onclick="window.b=(window.b||0)+1">New</button>';Strand.init(h)""")
+    g.mouse.click(500, 600); g.keyboard.press('q')
+    ck('hotkeys: a swapped-out element gives up its shortcut', g.evaluate('window.b') == 1 and not g.evaluate('window.a') and g.evaluate("Strand.hotkeys.list().filter(h=>h.keys==='q').length") == 1)
+
+    # consent: "Always load" on one embed loads the others of that kind and leaves the banner up
+    E='<div data-st-embed data-st-consent-cat="maps" data-src="'+U+'blank"><label><input type="checkbox" data-st-embed-always checked> Always</label><button type="button" data-st-embed-load>Load</button></div>'
+    g = pg('<div data-st-consent>Cookies?</div>'+E+E, consent=False)
+    g.locator('[data-st-embed-load]').first.click(); g.wait_for_timeout(100)
+    ck('consent: always load loads every embed of the kind', g.locator('[data-st-embed] iframe').count() == 2)
+    ck('consent: the banner still asks', g.locator('[data-st-consent]').is_visible())
+    g.reload(); g.wait_for_timeout(150)
+    ck('consent: after reload embeds load and the banner still asks', g.locator('[data-st-embed] iframe').count() == 2 and g.locator('[data-st-consent]').is_visible())
+    # pickers: a bad step does not hang; signature saves black ink in dark mode
+    g = pg('<div data-st-time data-step="-15" data-min="09:00" data-max="10:00" data-name="t"></div>')
+    ck('time picker: step of 0 or less falls back to 30 minutes', g.evaluate("JSON.parse(document.querySelector('[data-st-time]').getAttribute('data-options')).length") == 3)
+    g = pg('<div class="st-signature" data-st-signature style="color:#fff;background:#111"><canvas style="width:300px;height:120px;display:block"></canvas><input type="hidden" name="sig"></div>', scheme='dark')
+    bx = g.locator('canvas').bounding_box(); g.mouse.move(bx['x'] + 20, bx['y'] + 60); g.mouse.down(); g.mouse.move(bx['x'] + 200, bx['y'] + 62, steps=8); g.mouse.up(); g.wait_for_timeout(100)
+    ink = g.evaluate("""new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);
+      const d=x.getImageData(0,0,c.width,c.height).data;let max=0;for(let k=0;k<d.length;k+=4)if(d[k+3]>200)max=Math.max(max,d[k],d[k+1],d[k+2]);ok(max)};i.src=document.querySelector('input[name=sig]').value})""")
+    ck('signature: saved strokes are black even on a dark pad', ink == 0)
+
+    # gallery: arrow keys keep working after the first one
+    A='<button aria-label="%s"><span class="st-art"></span></button>'
+    g = pg('<div class="st-gallery">'+A%'One'+A%'Two'+A%'Three'+'</div>')
+    g.click('.st-gallery button >> nth=0'); g.keyboard.press('ArrowRight'); g.keyboard.press('ArrowRight')
+    ck('gallery: two arrow presses move two pictures', g.inner_text('.st-lb-cap') == 'Three')
+    # charts: all-zero data, labels as text, no shared ids, radar label escaped
+    g = pg('<div id="a"></div><div id="b"></div><div id="c"></div><div id="d"></div><div id="e"></div><div id="f"></div>')
+    g.evaluate("""Strand.hbar(a,{items:[{name:'x',value:0}]});Strand.donut(b,{items:[{name:'x',value:0}]});Strand.funnel(c,{steps:[{name:'x',value:0}]});
+      Strand.heatmap(d,{cols:['<b data-xss>'],rows:['r'],values:[[0]]});Strand.line(e,{labels:['a','b'],series:[{name:'s',values:[1,2]}]});Strand.line(f,{labels:['a','b'],series:[{name:'t',values:[1,2]}]})""")
+    ck('charts: all-zero data draws no NaN', 'NaN' not in g.evaluate("a.innerHTML+b.innerHTML+c.innerHTML+d.innerHTML") and '>0<' in g.inner_html('#b'))
+    ck('charts: heatmap labels are text', g.locator('[data-xss]').count() == 0)
+    ck('charts: two line charts share no ids', g.evaluate("document.querySelectorAll('[id=cr],[id=dots]').length") == 0)
+    g.evaluate("""Strand.radar(a,{axes:['x','y','z'],series:[{name:'q"><i data-xss2>',values:[1,2,3]}]})""")
+    ck('radar: names stay inside the label', g.locator('[data-xss2]').count() == 0 and 'q">' in g.get_attribute('#a svg', 'aria-label'))
+    # theme panel accent: with the consent module, remembered only after consent to preferences
+    g = pg('<div data-st-consent hidden><input type="checkbox" data-st-consent-cat="preferences" aria-label="Preferences"></div>', consent=False)
+    g.evaluate("Strand.theme.set({accent:'#0b6e4f'})")
+    ck('theme: accent not stored before consent', g.evaluate("localStorage.getItem('st-theme')") is None)
+    g.evaluate("Strand.consent.set('accept')"); g.evaluate("Strand.theme.set({accent:'#0b6e4f'})")
+    ck('theme: accent stored after consent', g.evaluate("localStorage.getItem('st-theme')") is not None)
+    # tags: removing one keeps focus in the field
+    g = pg('<div class="st-tags"><input aria-label="Tags"></div>')
+    g.fill('.st-tags input', 'red'); g.press('.st-tags input', 'Enter'); g.click('.st-tag button')
+    ck('tags: focus returns to the field after removing a tag', g.evaluate("document.activeElement.matches('.st-tags input')") and g.locator('.st-tag').count() == 0)
+    # motion
+    g = pg('<span id="c" class="st-badge">1</span><div class="st-marquee" data-st-marquee><div class="st-marquee-view"><div class="st-marquee-track"><ul><li>A</li></ul></div></div><button type="button" data-st-marquee-toggle data-play-label="Lecture">Pause</button></div>')
+    g.evaluate("Strand.motion.count(document.getElementById('c'),0);Strand.motion.count(document.getElementById('c'),3)"); g.wait_for_timeout(350)
+    ck('count: a new number cancels the hide', g.locator('#c').is_visible() and g.inner_text('#c') == '3')
+    g.click('[data-st-marquee-toggle]')
+    ck('marquee: button says what it will do, no aria-pressed', g.inner_text('[data-st-marquee-toggle]') == 'Lecture' and g.get_attribute('[data-st-marquee-toggle]', 'aria-pressed') is None)
+
+    # controls
+    g = pg('<input id="m" data-st-mask="(999) 999-9999" aria-label="Phone"><time id="cd" data-st-countdown datetime="2999-01-01T00:00:00Z"></time>')
+    g.fill('#m', '555 123 4567 '); g.dispatch_event('#m', 'blur')
+    ck('mask: no maxlength cut, value formats', g.evaluate("document.getElementById('m').maxLength") == -1 and g.input_value('#m') == '(555) 123-4567')
+    g.evaluate("window.n=0;const ci=window.clearInterval;window.clearInterval=function(t){window.n++;return ci(t)};document.getElementById('cd').remove()"); g.wait_for_timeout(1300)
+    ck('countdown: stops once removed from the page', g.evaluate('window.n') >= 1)
+
+    # data: diff keeps line numbers with the shared start and end trimmed; a long file is quick
+    r = g.evaluate("Strand.diff.lines(['a','b','c','d'],['a','x','c','d'])")
+    ck('diff: rows and line numbers', r == [[' ', 'a', 1, 1], ['+', 'x', '', 2], ['-', 'b', 2, ''], [' ', 'c', 3, 3], [' ', 'd', 4, 4]])
+    ms = g.evaluate("(()=>{const a=Array.from({length:8000},(_,i)=>'line '+i),b=a.slice();b[4000]='changed';const t=performance.now();const r=Strand.diff.lines(a,b);return [performance.now()-t,r.length]})()")
+    ck(f'diff: 8000 lines with one change is quick ({ms[0]:.0f} ms)', ms[0] < 200 and ms[1] == 8001)
+    b.close()
+finally: srv.terminate()
+ok = sum(1 for _, c in res if c); print(f'{ok}/{len(res)} passed'); print('page errors:', errs[:8]); raise SystemExit(ok != len(res) or bool(errs))

@@ -9,7 +9,8 @@
   function play(el, name, ms) {
     if (!el || rm.matches) return;
     var c = 'st-' + name; el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
-    setTimeout(function () { el.classList.remove(c); }, ms || 1900);
+    var t = el.__stT || (el.__stT = {}); clearTimeout(t[c]);   // played again before it ended: the newer one decides when it stops
+    t[c] = setTimeout(function () { el.classList.remove(c); }, ms || 1900);
   }
 
   /* Swing an element every `every` ms until it is activated, or `max` swings have played (WCAG 2.2.2: nothing runs forever). */
@@ -38,8 +39,9 @@
   /* Update a count badge: bump on change, shrink away at zero, pop back in when it returns. */
   function count(el, n) {
     if (!el) return; n = Math.max(0, n | 0);
-    if (!n) { el.classList.add('st-out'); setTimeout(function () { el.hidden = true; el.classList.remove('st-out'); el.textContent = '0'; }, rm.matches ? 0 : 200); return; }
-    el.hidden = false; el.textContent = n > 99 ? '99+' : String(n); play(el, 'bump', 400);
+    clearTimeout(el.__stOut);
+    if (!n) { el.classList.add('st-out'); el.__stOut = setTimeout(function () { el.hidden = true; el.classList.remove('st-out'); el.textContent = '0'; }, rm.matches ? 0 : 200); return; }
+    el.classList.remove('st-out'); el.hidden = false; el.textContent = n > 99 ? '99+' : String(n); play(el, 'bump', 400);
   }
 
   function remove(el, cb) {
@@ -80,12 +82,13 @@
   var b = S.init; S.init = function (r) { if (b) b(r); auto(r || D); };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { auto(D); }); else auto(D);
   /* marquee: <div class="st-marquee" data-st-marquee><div class="st-marquee-view"><div class="st-marquee-track"><ul>...</ul></div></div>
-     <button data-st-marquee-toggle aria-pressed="false">Pause</button></div>. The copy that makes the loop seamless is hidden from screen readers. */
+     <button data-st-marquee-toggle>Pause</button></div>. The copy that makes the loop seamless is hidden from screen readers. */
   function marquee(m) {
     if (m.__stm) return; m.__stm = 1;
     var tr = m.querySelector('.st-marquee-track'), ul = tr && tr.querySelector('ul'), b = m.querySelector('[data-st-marquee-toggle]'); if (!ul) return;
     var c = ul.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.inert = true; tr.appendChild(c); m.setAttribute('data-on', '');
-    if (b) b.addEventListener('click', function () { var p = !m.hasAttribute('data-paused'); m.toggleAttribute('data-paused', p); b.setAttribute('aria-pressed', String(p)); b.textContent = p ? 'Play' : 'Pause'; });
+    // the button says what it will do, like the carousel; data-play-label and data-pause-label translate it
+    if (b) { b.removeAttribute('aria-pressed'); b.addEventListener('click', function () { var p = !m.hasAttribute('data-paused'); m.toggleAttribute('data-paused', p); var t = p ? (b.getAttribute('data-play-label') || 'Play') : (b.getAttribute('data-pause-label') || 'Pause'); if (b.children.length) b.setAttribute('aria-label', t); else b.textContent = t; }); }
   }
   function marquees(r) { Array.prototype.forEach.call((r || document).querySelectorAll('[data-st-marquee]'), marquee); }
   var _init = window.Strand.init; window.Strand.init = function (r) { _init(r); marquees(r); };

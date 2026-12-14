@@ -61,10 +61,14 @@
       w.dispatchEvent(new CustomEvent('st:step', { bubbles: true, detail: { step: i, total: steps.length } }));
     }
     if (next) next.addEventListener('click', function () { if (S.validate(steps[at])) show(at + 1, true); });
+    // Enter in a field submits the form: before the last step that means Next, not sending half the answers
+    w.addEventListener('submit', function (e) { if (at < steps.length - 1) { e.preventDefault(); e.stopImmediatePropagation(); if (next) next.click(); } }, true);
     if (back) back.addEventListener('click', function () { show(at - 1, true); });
     show(0);
   }
   function wizards(r) { Array.prototype.forEach.call((r || D).querySelectorAll('[data-st-wizard]'), wizard); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { wizards(); }); else wizards();
+  // Strand.init(root) after a page swap (Livewire, Turbo) sets up new alerts and wizards
+  var b0 = S.init; S.init = function (r) { b0(r); alerts(r); wizards(r); };
   S.exitPage = exitNow;
 })();
