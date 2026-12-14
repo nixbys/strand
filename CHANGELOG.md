@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- CI installs its Python test tools from a hash-pinned list (`tests/requirements.txt`). SECURITY.md links straight to private reporting and states response times.
 - Docs: a compatibility policy (`docs/COMPATIBILITY.md`) defines the public interface and how renamed features keep working; the dated audit reports moved to `docs/audits/`. `package.json` gains `repository`, `bugs` and `exports`; `templates/site/` gains `.nojekyll`.
 - Fixed: `strand.all.js` (the package `main`) left out the gallery script, so its lightbox did nothing; it has been missing since 0.1.0.
 - Sources are reorganised: `src/core/` holds the core in named files and each module has its own folder in `src/modules/`. `build/assemble.py` joins them in the order `tools/modules.json` gives, replacing the script that cut three catch-all files apart at comment markers. Published file names in `dist/` do not change.

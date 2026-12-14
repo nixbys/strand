@@ -21,7 +21,7 @@ jobs:
       - name: Install tools
         run: |
           npm ci --prefix build/mod
-          pip install playwright==1.66.0
+          pip install --require-hashes -r tests/requirements.txt
           playwright install --with-deps chromium firefox webkit
       - name: No third-party font or CDN requests
         run: "! git grep -nIE 'fonts\\.(googleapis|gstatic)\\.com' -- src dist orbit/site docs/components"
