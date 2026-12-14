@@ -17,7 +17,7 @@ Widgets that draw their own content (calendar, messenger, kanban, charts) should
 ## Installing
 
 - **Copy a release**: download the zip from a [release](https://github.com/nixbys/strand/releases) and copy `tokens.css`, `dist/` and `fonts/` into your public folder. To check the download first, run `sha256sum -c SHA256SUMS` beside it, and `gh attestation verify strand-X.Y.Z.zip --repo nixbys/strand` to confirm it was built by this repository's CI.
-- **From GitHub with npm** (no registry package yet, see [#9](https://github.com/nixbys/strand/issues/9)): `npm install github:nixbys/strand#v0.2.0`. Bundlers such as Vite then resolve `@nixbys/strand/...` imports and copy the fonts.
+- **From GitHub with npm** (no registry package yet, see [#9](https://github.com/nixbys/strand/issues/9)): `npm install github:nixbys/strand#v1.0.0`. Bundlers such as Vite then resolve `@nixbys/strand/...` imports and copy the fonts.
 - A CDN such as jsDelivr also serves tagged releases, but every visitor then sends a request to a third party. Self-hosting avoids that.
 
 ## Sass and SCSS
