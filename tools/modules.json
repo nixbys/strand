@@ -27,6 +27,7 @@
     "tour": "Guided tour of a screen from data-st-tour steps or Strand.tour([...]), started only by the visitor",
     "nav": "Side navigation, in-page navigation built from headings (data-st-toc), language selector, step-by-step navigation",
     "layout": "Layout primitives: switcher, sidebar, frame, reel, imposter (CSS only)",
+    "pickers": "Time picker, date range, colour input with hex field, styled file input with size check, signature pad with a typed alternative",
     "theme": "Theme builder: accent from hex/RGB/HSL/name or an eyedropper, shades and harmonies, contrast-safe light and dark tokens, corner radius, density, heading type, four personalities, scoped themes, save/share/import (Strand.theme)",
     "motion": "Intentional micro-interactions: bell ring until clicked, count bump, row removal, stagger, shake on invalid, press feedback, cross-page fade (Strand.motion). Respects prefers-reduced-motion"
   },

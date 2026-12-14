@@ -7,3 +7,7 @@ Add `<div class="st-error-summary" hidden></div>` at the top of a `data-st-valid
 ## Pattern and hint
 
 Core validation checks `pattern` and uses the field's `data-error` as the message. Hints stay connected: the error is added to the field's `aria-describedby` next to the hint, and removed again once fixed.
+
+## Ranges and custom errors
+
+Core validation also reports `min` and `max` (with `data-error` as the message, or "Enter a later ..." / "Enter an earlier ...") and any message set with `setCustomValidity()`, such as the file size check in [Pickers](../Pickers/README.md).

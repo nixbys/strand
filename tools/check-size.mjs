@@ -1,6 +1,6 @@
 // Fails if gzip size budgets are exceeded.
 import fs from 'node:fs'; import zlib from 'node:zlib';
-const budget = { 'strand.core.min.css': 13, 'strand.core.min.js': 17, 'strand.all.min.css': 30, 'strand.all.min.js': 47 }; // KB gzip. Core stays fixed; 'all' grows as opt-in modules are added (40 -> 44 on 2026-12-13 for theme personalities and scoping; 44 -> 47 on 2026-12-13 for the consent, carousel and tour modules). Core CSS 12 -> 13 on 2026-12-13 for base details (sanitize.css / HTML5 Boilerplate parity).
+const budget = { 'strand.core.min.css': 13, 'strand.core.min.js': 17, 'strand.all.min.css': 30, 'strand.all.min.js': 50 }; // KB gzip. Core stays fixed; 'all' grows as opt-in modules are added (40 -> 44 on 2026-12-13 for theme personalities and scoping; 44 -> 47 on 2026-12-13 for the consent, carousel and tour modules; 47 -> 50 on 2026-12-14 for the nav, pickers and later modules). Core CSS 12 -> 13 on 2026-12-13 for base details (sanitize.css / HTML5 Boilerplate parity).
 let bad = 0;
 for (const [f, kb] of Object.entries(budget)) {
   const n = zlib.gzipSync(fs.readFileSync(new URL('../dist/' + f, import.meta.url))).length / 1024;

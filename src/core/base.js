@@ -531,6 +531,8 @@
       if (f.required && !v) msg = 'Enter ' + name.toLowerCase() + '.';
       else if (v && f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) msg = 'Enter a valid email address.';
       else if (v && f.minLength > 0 && v.length < f.minLength) msg = 'Use at least ' + f.minLength + ' characters.';
+      else if (v && (f.validity.rangeUnderflow || f.validity.rangeOverflow)) msg = f.getAttribute('data-error') || 'Enter ' + (f.validity.rangeUnderflow ? 'a later ' : 'an earlier ') + name.toLowerCase() + '.';
+      else if (f.validity.customError) msg = f.validationMessage;
       else if (v && f.pattern && !new RegExp('^(?:' + f.pattern + ')$').test(v)) msg = f.getAttribute('data-error') || 'Check the format of ' + name.toLowerCase() + '.';
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {

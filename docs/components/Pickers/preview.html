@@ -1,0 +1,12 @@
+<!-- @dsCard group="Forms" height=620 subtitle="Time, date range, colour, file and signature" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pickers preview</title></head>
+<body class="st-stage">
+<div class="st-col" style="gap:20px;max-width:520px">
+ <div class="st-field"><label class="st-label" for="t1">From</label><div data-st-time data-input-id="t1" data-min="07:00" data-max="22:00" data-step="30" data-value="09:00"></div></div>
+ <fieldset class="st-daterange" data-st-range data-unit="nights" data-one="1 night"><legend class="st-label">Your stay</legend><div class="st-field"><label class="st-label" for="d1">Check in</label><input id="d1" class="st-input" type="date" data-st-range-start value="2026-12-20"></div><div class="st-field"><label class="st-label" for="d2">Check out</label><input id="d2" class="st-input" type="date" data-st-range-end value="2026-12-23"></div><output data-st-range-out aria-live="polite"></output></fieldset>
+ <div class="st-field"><label class="st-label" for="c1">Brand colour</label><div class="st-color"><input type="color" value="#3366cc" aria-label="Pick a colour"><input id="c1" class="st-input" value="#3366cc"></div></div>
+ <div class="st-field"><label class="st-label" for="f1">Screenshot</label><input id="f1" type="file" class="st-file-input" data-st-files="#fl" data-max-size="5"><ul class="st-file-list" id="fl"></ul></div>
+ <div class="st-signature" data-st-signature><b id="sl">Sign here</b><canvas role="img" aria-labelledby="sl"></canvas><div class="st-signature-foot"><span>Or type your name below.</span><button type="button" class="st-btn st-btn--ghost st-btn--sm" data-st-sig-clear>Clear</button></div><input type="hidden" name="signature"></div>
+</div>
+</body></html>

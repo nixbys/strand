@@ -1,0 +1,27 @@
+/* ===== Strand pickers module: time, date range, colour, file, signature ===== */
+/* colour: the native picker next to a hex field, so the value can be typed and read */
+.st-color { display: flex; gap: 8px; align-items: center; }
+.st-color input[type="color"] { flex: none; inline-size: var(--control-h, 40px); block-size: var(--control-h, 40px); padding: 3px; border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; }
+.st-color input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.st-color input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--radius-sm); }
+.st-color input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--radius-sm); }
+.st-color .st-input { max-inline-size: 12ch; font-family: var(--font-mono); text-transform: lowercase; }
+/* file input: the native control, its button styled like the others */
+.st-file-input { display: block; inline-size: 100%; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); }
+.st-file-input::file-selector-button { margin-inline-end: 12px; min-block-size: var(--control-h, 40px); padding: 0 14px; border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 500 14px/20px var(--font-sans); cursor: pointer; }
+.st-file-input:hover::file-selector-button { background: var(--canvas-subtle); }
+.st-file-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-md); }
+.st-file-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font: 400 13px/20px var(--font-sans); }
+.st-file-list:empty { display: none; }
+.st-file-list li { display: flex; gap: 8px; } .st-file-list small { color: var(--ink-muted); }
+/* date range: two dates side by side, with the length between them */
+.st-daterange { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.st-daterange .st-field { flex: 1 1 160px; }
+.st-daterange output { flex-basis: 100%; font: 500 13px/20px var(--font-sans); color: var(--ink-muted); }
+.st-daterange output:empty { display: none; }
+/* signature pad: draw, or type a name instead */
+.st-signature { display: grid; gap: 8px; }
+.st-signature canvas { display: block; inline-size: 100%; block-size: var(--sig-h, 160px); border: 1.5px dashed var(--line-control); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); touch-action: none; cursor: crosshair; }
+.st-signature[data-signed] canvas { border-style: solid; }
+.st-signature-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
+@media (forced-colors: active) { .st-signature canvas { forced-color-adjust: none; } }
