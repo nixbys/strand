@@ -53,3 +53,34 @@
 .st-exit > * { pointer-events: auto; }
 .st-sitehead ~ * .st-exit { --st-exit-top: 65px; } /* below a sticky site header */
 [data-st-exiting] .st-stage { visibility: hidden; }
+/* site alert: a message for the whole site, above the header; dismissible ones stay closed for the visit */
+.st-site-alert { background: var(--info-soft); border-block-end: 1px solid var(--line); color: var(--ink); font: 400 14px/20px var(--font-sans); }
+.st-site-alert > div { display: flex; align-items: center; gap: 12px; padding-block: 12px; border-inline-start: 4px solid var(--info); padding-inline-start: 12px; }
+.st-site-alert p { margin: 0; flex: 1; }
+.st-site-alert b { margin-inline-end: 4px; }
+.st-site-alert--emergency { background: var(--danger); color: #fff; }
+.st-site-alert--emergency > div { border-inline-start-color: #fff; }
+.st-site-alert--emergency a { color: inherit; }
+.st-site-alert [data-st-alert-close] { flex: none; margin-block: -4px; color: inherit; }
+/* process list: numbered steps of what happens next */
+.st-process { list-style: none; margin: 0; padding: 0; counter-reset: st-process; }
+.st-process > li { position: relative; counter-increment: st-process; padding-inline-start: 48px; padding-block-end: 24px; }
+.st-process > li::before { content: counter(st-process); position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); font: 600 14px/1 var(--font-sans); }
+.st-process > li::after { content: ''; position: absolute; inset-inline-start: 15px; inset-block: 36px 4px; border-inline-start: 2px solid var(--line); }
+.st-process > li:last-child { padding-block-end: 0; } .st-process > li:last-child::after { display: none; }
+.st-process-heading { display: block; margin: 0 0 4px; min-height: 32px; padding-block-start: 5px; font: 600 16px/22px var(--font-sans); }
+.st-process p { margin: 0; color: var(--ink-muted); }
+/* icon list: short points, each led by an icon that adds meaning, not decoration only */
+.st-icon-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.st-icon-list > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; line-height: 24px; }
+.st-icon-list .st-ico { width: 20px; height: 20px; margin-block-start: 2px; color: var(--accent-ink); }
+.st-icon-list--success .st-ico { color: var(--success); } .st-icon-list--danger .st-ico { color: var(--danger); }
+/* collection: a list of articles, news or events with a heading link, a summary and details */
+.st-collection { list-style: none; margin: 0; padding: 0; }
+.st-collection > li { display: flex; gap: 16px; padding-block: 16px; border-block-end: 1px solid var(--line); }
+.st-collection > li:first-child { border-block-start: 1px solid var(--line); }
+.st-collection-img { flex: none; width: 120px; aspect-ratio: 3 / 2; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-sunken); }
+.st-collection-heading { margin: 0 0 4px; font: 600 16px/22px var(--font-sans); }
+.st-collection p { margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.st-collection-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 8px 0 0; padding: 0; font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
+@media (max-width: 480px) { .st-collection-img { display: none; } }

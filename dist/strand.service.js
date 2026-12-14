@@ -28,5 +28,19 @@
   // a page restored from the back-forward cache must not stay hidden
   W.addEventListener('pageshow', function () { D.documentElement.removeAttribute('data-st-exiting'); });
 
+  // site alert: <div class="st-site-alert" data-st-alert-id="maint-1220"> ... <button data-st-alert-close aria-label="Dismiss">
+  function alerts(r) {
+    Array.prototype.forEach.call((r || D).querySelectorAll('[data-st-alert-id]'), function (a) {
+      try { if (sessionStorage.getItem('st-alert-' + a.getAttribute('data-st-alert-id'))) a.hidden = true; } catch (e) { }
+    });
+  }
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-st-alert-close]'); if (!b) return;
+    var a = b.closest('.st-site-alert'); if (!a) return;
+    a.hidden = true; var id = a.getAttribute('data-st-alert-id');
+    if (id) try { sessionStorage.setItem('st-alert-' + id, '1'); } catch (e2) { }
+    var m = D.getElementById('main') || D.querySelector('main'); if (m) { if (!m.hasAttribute('tabindex')) m.tabIndex = -1; m.focus(); }
+  });
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { alerts(); }); else alerts();
   S.exitPage = exitNow;
 })();

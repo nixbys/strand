@@ -6,3 +6,28 @@ Fluid layout primitives. Use these instead of per-device breakpoints.
 - `st-with-aside` is a main column plus aside (`--aside`) that stacks below 960px. `st-three` is nav, feed and rail; the rails drop out in order at 1100px and 760px.
 - Type classes `st-display`, `st-h1`, `st-h2`, `st-h3` and `st-lead` use `--fs-*` clamp tokens. Wrap blocks in `st-cq` to respond to their container instead of the viewport with `@container`.
 - Set body to `st-stage st-flush` for full-bleed pages.
+
+## Layout primitives (layout module)
+
+Load `strand.layout` for the [Every Layout](https://every-layout.dev/) primitives the core does not have. CSS only. Each one adapts to the space it has rather than to the screen width, so it works inside cards and columns too.
+
+| Class | What it does | Settings |
+|---|---|---|
+| `.st-switcher` | children side by side while the row is wider than `--threshold`, otherwise stacked | `--threshold` (640px), `--gap` |
+| `.st-with-sidebar` | first child is a sidebar of `--side`, the last takes the rest; stacks once the content would be narrower than `--content-min` | `--side` (240px), `--content-min` (60%), `--gap`; `--end` puts the sidebar last |
+| `.st-frame` | crops an image, video or SVG to `--ratio` | `--ratio` (16 / 9) |
+| `.st-reel` | a row that scrolls sideways | `--item` (240px), `--gap` |
+| `.st-imposter` | centred over its parent, never larger than it | `--margin` (16px); `--fixed` centres it on the screen |
+
+```html
+<div class="st-with-sidebar" style="--side:220px">
+  <nav class="st-sidenav">...</nav>
+  <article>...</article>
+</div>
+
+<div class="st-reel" tabindex="0" role="region" aria-label="Recently viewed">
+  <a class="st-card" href="...">...</a> ...
+</div>
+```
+
+Give a reel `tabindex="0"`, a role and a label, so people using a keyboard can scroll it.

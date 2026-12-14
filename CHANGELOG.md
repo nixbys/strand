@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- New `nav` module: side navigation, in-page navigation built from the page's headings (`data-st-toc`), language selector, and step-by-step navigation.
+- New `layout` module (CSS only): switcher, sidebar, frame, reel and imposter primitives.
+- `service` module: site alert (dismissed for the visit with `data-st-alert-id`), process list, icon list and collection.
+- `controls` module: input mask (`data-st-mask`) that formats as people type and never blocks pasting or deleting.
+- Core validation checks `pattern` with a `data-error` message, and keeps the hint in `aria-describedby` when an error is shown (it replaced it before).
 - Fixed: the ribbon now sits on its own card whatever the card is, and its text uses `--on-accent`, so it reads on the accent colour.
 - New `consent` module: cookie banner with Reject all as easy as Accept all, a choices dialog with nothing ticked in advance, scripts that run only after consent (`<script type="text/plain" data-st-consent-run>`), and click-to-load embeds that contact the other site only when asked (`data-st-embed`, no referrer). The Orbit demo now uses it, with an OpenStreetMap map on the contact page.
 - New `carousel` module: scroll-snap slides with buttons, a slide count, arrow keys, and opt-in autoplay that pauses on hover and focus, has a pause button and never runs with reduced motion.

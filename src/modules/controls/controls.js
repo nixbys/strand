@@ -112,5 +112,30 @@
   }
 
   hook(function (r) { $$('[role="toolbar"]', r).forEach(toolbar); $$('.st-stepper', r).forEach(stepper); $$('.st-tree', r).forEach(tree); $$('[data-st-countdown]', r).forEach(countdown); });
+  /* input mask: data-st-mask="ORB-9999-9999" (9 a digit, A a letter, * either; anything else is typed for you).
+     It formats as people type and never blocks pasting. Show the format in the hint as well. */
+  function ok(t, c) { return t === '9' ? /\d/.test(c) : t === 'A' ? /[a-z]/i.test(c) : /[a-z\d]/i.test(c); }
+  function fmt(v, m) {
+    var out = '', i = 0;
+    for (var j = 0; j < m.length && i < v.length; j++) {
+      var t = m[j];
+      if (t === '9' || t === 'A' || t === '*') { while (i < v.length && !ok(t, v[i])) i++; if (i >= v.length) break; out += t === '9' ? v[i] : v[i].toUpperCase(); i++; }
+      else { out += t; if (v[i] && v[i].toUpperCase() === t.toUpperCase()) i++; }
+    }
+    return out;
+  }
+  function mask(inp) {
+    if (inp.__stm) return; inp.__stm = 1;
+    var m = inp.getAttribute('data-st-mask');
+    if (!inp.hasAttribute('inputmode') && !/[A*]/.test(m)) inp.inputMode = 'numeric';
+    if (!inp.hasAttribute('maxlength')) inp.maxLength = m.length;
+    inp.addEventListener('input', function (e) {
+      if (e.inputType && e.inputType.indexOf('delete') === 0) return;   // let people delete freely
+      var end = inp.selectionStart === inp.value.length, v = fmt(inp.value, m);
+      if (v !== inp.value) { var p = inp.selectionStart; inp.value = v; if (!end) inp.setSelectionRange(p, p); }
+    });
+    inp.addEventListener('blur', function () { var v = fmt(inp.value, m); if (v !== inp.value) inp.value = v; });
+  }
+  hook(function (r) { $$('input[data-st-mask]', r).forEach(mask); });
   S.countdown = countdown;
 })();

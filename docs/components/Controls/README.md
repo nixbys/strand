@@ -86,3 +86,16 @@ A short label on the corner of a card or image. The parent needs `position: rela
 ```
 
 For the one main action on a screen, mostly on phones. It stays clear of the home indicator and is hidden in print. Add a text label for anything less obvious than "new".
+
+## Input mask
+
+```html
+<label class="st-label" for="order">Order number (optional)</label>
+<div class="st-help" id="order-hint">Starts with ORB, for example ORB-1234-5678</div>
+<input id="order" class="st-input" data-st-mask="ORB-9999-9999" pattern="ORB-[0-9]{4}-[0-9]{4}" aria-describedby="order-hint"
+       data-error="Enter the order number as it appears on your receipt, like ORB-1234-5678">
+```
+
+In the mask, `9` is a digit, `A` a letter (made upper case) and `*` either; anything else is added for you. Typing `12345678` gives `ORB-1234-5678`. Pasting works, deleting is never blocked, and a numbers-only mask brings up the number keyboard.
+
+Use masks only for formats you control, such as your own order numbers. Not for names, phone numbers or addresses: these vary too much between countries. Always show the format in the hint, because the mask alone is not announced. `pattern` and `data-error` give the error message (core validation).

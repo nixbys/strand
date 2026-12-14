@@ -89,3 +89,54 @@ This does not clear browser history or cookies, and a person can still find the 
 ## Error summary (core)
 
 See Forms: the summary lives in core because form validation does.
+
+## Site alert
+
+```html
+<div class="st-site-alert" data-st-alert-id="maint-1220" role="region" aria-label="Site alert">
+  <div class="st-container">
+    <p><b>Planned maintenance.</b>The site will be read-only on Saturday from 02:00 to 03:00 UTC.</p>
+    <button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-st-alert-close aria-label="Dismiss alert"><i data-icon="x"></i></button>
+  </div>
+</div>
+```
+
+A message for the whole site, at the very top of the page or of `main`. `--emergency` is for urgent, safety-related messages. With `data-st-alert-id`, a dismissed alert stays closed for the rest of the visit (session storage, so nothing outlives the tab); change the id for a new message. Focus moves to `main` after dismissing.
+
+## Process list
+
+```html
+<ol class="st-process">
+  <li><span class="st-process-heading">We read your report</span><p>Usually within a day.</p></li>
+  <li><span class="st-process-heading">We look into it</span><p>...</p></li>
+</ol>
+```
+
+What happens next, in order. Use a heading element instead of the span if each step needs to appear in the page outline.
+
+## Icon list
+
+```html
+<ul class="st-icon-list">
+  <li><i data-icon="shield"></i><span>The person you report is never told who reported them.</span></li>
+</ul>
+```
+
+Short points led by an icon. The text must stand on its own: icons are hidden from screen readers. `--success` and `--danger` colour the icons for do and do-not lists.
+
+## Collection
+
+```html
+<ul class="st-collection">
+  <li>
+    <div class="st-collection-img"><img src="..." alt=""></div>
+    <div>
+      <h3 class="st-collection-heading"><a href="...">Privacy and terms</a></h3>
+      <p>What we collect, why, and how long we keep it.</p>
+      <ul class="st-collection-meta"><li>Policy</li><li><time datetime="2026-12-01">1 December 2026</time></li></ul>
+    </div>
+  </li>
+</ul>
+```
+
+A list of articles, news or events. The image is optional and hides on small screens.

@@ -3,3 +3,7 @@ Form building blocks beyond single inputs. `st-fieldset` is an auto-fit grid (us
 ## Error summary
 
 Add `<div class="st-error-summary" hidden></div>` at the top of a `data-st-validate` form (or point to one elsewhere with `data-st-error-summary="#id"`). When a submit fails, it lists every problem as a link to its field, takes focus so screen readers announce it, and each link moves focus to its field. It updates as fields are fixed and hides when none are left. The title defaults to "There is a problem"; set `data-title` to change it.
+
+## Pattern and hint
+
+Core validation checks `pattern` and uses the field's `data-error` as the message. Hints stay connected: the error is added to the field's `aria-describedby` next to the hint, and removed again once fixed.

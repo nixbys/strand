@@ -522,6 +522,7 @@
   function progress(el, v) { el.style.setProperty('--v', v + '%'); el.setAttribute('aria-valuenow', v); }
   function fillSlider(s) { var p = (s.value - s.min) / (s.max - s.min) * 100; s.style.setProperty('--st-fill', p + '%'); var out = s.getAttribute('data-out'); if (out) { var o = $(out); if (o) o.textContent = s.value; } }
   // quiet: re-check while typing, without moving focus
+  function desc(f, id, on) { var l = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== id; }); if (on) l.push(id); if (l.length) f.setAttribute('aria-describedby', l.join(' ')); else f.removeAttribute('aria-describedby'); }
   function validate(form, quiet) {
     var first = null, ok = true, errs = [];
     $$('input, textarea', form).forEach(function (f) {
@@ -530,12 +531,13 @@
       if (f.required && !v) msg = 'Enter ' + name.toLowerCase() + '.';
       else if (v && f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) msg = 'Enter a valid email address.';
       else if (v && f.minLength > 0 && v.length < f.minLength) msg = 'Use at least ' + f.minLength + ' characters.';
+      else if (v && f.pattern && !new RegExp('^(?:' + f.pattern + ')$').test(v)) msg = f.getAttribute('data-error') || 'Check the format of ' + name.toLowerCase() + '.';
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true'); errs.push({ f: f, msg: msg });
         if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
-        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; f.setAttribute('aria-describedby', err.id);
-      } else { f.removeAttribute('aria-invalid'); if (err) err.remove(); }
+        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(f, err.id, 1);
+      } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });
     var sum = $('.st-error-summary', form) || (form.getAttribute('data-st-error-summary') && $(form.getAttribute('data-st-error-summary')));
     if (sum) errorSummary(sum, errs);

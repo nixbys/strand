@@ -522,6 +522,7 @@
   function progress(el, v) { el.style.setProperty('--v', v + '%'); el.setAttribute('aria-valuenow', v); }
   function fillSlider(s) { var p = (s.value - s.min) / (s.max - s.min) * 100; s.style.setProperty('--st-fill', p + '%'); var out = s.getAttribute('data-out'); if (out) { var o = $(out); if (o) o.textContent = s.value; } }
   // quiet: re-check while typing, without moving focus
+  function desc(f, id, on) { var l = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== id; }); if (on) l.push(id); if (l.length) f.setAttribute('aria-describedby', l.join(' ')); else f.removeAttribute('aria-describedby'); }
   function validate(form, quiet) {
     var first = null, ok = true, errs = [];
     $$('input, textarea', form).forEach(function (f) {
@@ -530,12 +531,13 @@
       if (f.required && !v) msg = 'Enter ' + name.toLowerCase() + '.';
       else if (v && f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) msg = 'Enter a valid email address.';
       else if (v && f.minLength > 0 && v.length < f.minLength) msg = 'Use at least ' + f.minLength + ' characters.';
+      else if (v && f.pattern && !new RegExp('^(?:' + f.pattern + ')$').test(v)) msg = f.getAttribute('data-error') || 'Check the format of ' + name.toLowerCase() + '.';
       var box = f.closest('.st-field'), err = box && $('.st-error', box);
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true'); errs.push({ f: f, msg: msg });
         if (!err) { err = D.createElement('div'); err.className = 'st-error'; err.id = (f.id || 'f') + '-err'; var at = f; while (at.parentNode !== box) at = at.parentNode; at.after(err); }
-        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; f.setAttribute('aria-describedby', err.id);
-      } else { f.removeAttribute('aria-invalid'); if (err) err.remove(); }
+        err.innerHTML = svg('alert-circle') + '<span></span>'; $('span', err).textContent = msg; desc(f, err.id, 1);
+      } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });
     var sum = $('.st-error-summary', form) || (form.getAttribute('data-st-error-summary') && $(form.getAttribute('data-st-error-summary')));
     if (sum) errorSummary(sum, errs);
@@ -1340,6 +1342,20 @@
   // a page restored from the back-forward cache must not stay hidden
   W.addEventListener('pageshow', function () { D.documentElement.removeAttribute('data-st-exiting'); });
 
+  // site alert: <div class="st-site-alert" data-st-alert-id="maint-1220"> ... <button data-st-alert-close aria-label="Dismiss">
+  function alerts(r) {
+    Array.prototype.forEach.call((r || D).querySelectorAll('[data-st-alert-id]'), function (a) {
+      try { if (sessionStorage.getItem('st-alert-' + a.getAttribute('data-st-alert-id'))) a.hidden = true; } catch (e) { }
+    });
+  }
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-st-alert-close]'); if (!b) return;
+    var a = b.closest('.st-site-alert'); if (!a) return;
+    a.hidden = true; var id = a.getAttribute('data-st-alert-id');
+    if (id) try { sessionStorage.setItem('st-alert-' + id, '1'); } catch (e2) { }
+    var m = D.getElementById('main') || D.querySelector('main'); if (m) { if (!m.hasAttribute('tabindex')) m.tabIndex = -1; m.focus(); }
+  });
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { alerts(); }); else alerts();
   S.exitPage = exitNow;
 })();
 /* ===== Strand controls module ===== */
@@ -1456,6 +1472,31 @@
   }
 
   hook(function (r) { $$('[role="toolbar"]', r).forEach(toolbar); $$('.st-stepper', r).forEach(stepper); $$('.st-tree', r).forEach(tree); $$('[data-st-countdown]', r).forEach(countdown); });
+  /* input mask: data-st-mask="ORB-9999-9999" (9 a digit, A a letter, * either; anything else is typed for you).
+     It formats as people type and never blocks pasting. Show the format in the hint as well. */
+  function ok(t, c) { return t === '9' ? /\d/.test(c) : t === 'A' ? /[a-z]/i.test(c) : /[a-z\d]/i.test(c); }
+  function fmt(v, m) {
+    var out = '', i = 0;
+    for (var j = 0; j < m.length && i < v.length; j++) {
+      var t = m[j];
+      if (t === '9' || t === 'A' || t === '*') { while (i < v.length && !ok(t, v[i])) i++; if (i >= v.length) break; out += t === '9' ? v[i] : v[i].toUpperCase(); i++; }
+      else { out += t; if (v[i] && v[i].toUpperCase() === t.toUpperCase()) i++; }
+    }
+    return out;
+  }
+  function mask(inp) {
+    if (inp.__stm) return; inp.__stm = 1;
+    var m = inp.getAttribute('data-st-mask');
+    if (!inp.hasAttribute('inputmode') && !/[A*]/.test(m)) inp.inputMode = 'numeric';
+    if (!inp.hasAttribute('maxlength')) inp.maxLength = m.length;
+    inp.addEventListener('input', function (e) {
+      if (e.inputType && e.inputType.indexOf('delete') === 0) return;   // let people delete freely
+      var end = inp.selectionStart === inp.value.length, v = fmt(inp.value, m);
+      if (v !== inp.value) { var p = inp.selectionStart; inp.value = v; if (!end) inp.setSelectionRange(p, p); }
+    });
+    inp.addEventListener('blur', function () { var v = fmt(inp.value, m); if (v !== inp.value) inp.value = v; });
+  }
+  hook(function (r) { $$('input[data-st-mask]', r).forEach(mask); });
   S.countdown = countdown;
 })();
 /* ===== Strand consent module ===== */
@@ -1634,6 +1675,33 @@
   }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-st-tour-start]'); if (b) tour(); });
   S.tour = tour; S.tour.end = function () { end(false); };
+})();
+/* ===== Strand nav module ===== */
+(function () {
+  'use strict';
+  var D = document, S = window.Strand;
+  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+  function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
+  function slug(t) { return t.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'; }
+
+  /* in-page navigation: <nav class="st-toc" data-st-toc="article" data-levels="h2,h3"> lists the headings
+     of that element (main by default) and gives any heading without an id one. Core marks the current one. */
+  function toc(nav) {
+    if (nav.__st) return; nav.__st = 1;
+    var root = D.querySelector(nav.getAttribute('data-st-toc') || 'main') || D.body, lv = (nav.getAttribute('data-levels') || 'h2').toLowerCase();
+    var hs = $$(lv, root).filter(function (h) { return !nav.contains(h) && !h.closest('[hidden],dialog,.st-sr') && h.textContent.trim(); });
+    if (hs.length < 2) return;
+    var top = lv.split(',')[0].trim(), ol = D.createElement('ol'), sub = null;
+    hs.forEach(function (h) {
+      if (!h.id) { var b = slug(h.textContent), id = b, n = 2; while (D.getElementById(id)) id = b + '-' + n++; h.id = id; }
+      var li = D.createElement('li'), a = D.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.trim(); li.appendChild(a);
+      if (h.tagName.toLowerCase() === top || !ol.lastElementChild) { ol.appendChild(li); sub = null; }
+      else { if (!sub) { sub = D.createElement('ol'); ol.lastElementChild.appendChild(sub); } sub.appendChild(li); }
+    });
+    nav.appendChild(ol); S.init(nav);
+  }
+  hook(function (r) { $$('[data-st-toc]', r).forEach(toc); });
+  S.toc = toc;
 })();
 /* Strand theme module: accent colour from hex/RGB/HSL, image, screen or palette.
    Generates contrast-safe light and dark tokens, persists them, exports and imports. */
