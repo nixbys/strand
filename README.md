@@ -43,7 +43,7 @@ CSS and JavaScript together, measured 2026-12-13 (`node tools/check-size.mjs` ch
 
 ## Browser support
 
-Tier 1: iOS/Safari 15.4+, Chrome/Edge/Samsung 100+, Firefox 102+. Popover API is polyfilled. Details and known gaps: `docs/polish-audit.md`.
+Tier 1: iOS/Safari 15.4+, Chrome/Edge/Samsung 100+, Firefox 102+. Popover API is polyfilled. Details and known gaps: `docs/audits/polish.md`.
 
 ## Develop
 
@@ -60,7 +60,7 @@ python3 tests/layout-check.py orbit/site
 
 CI runs every check and fails if the committed `dist/` or `demo/` differ from a fresh build.
 
-Layout rules and the checker: `docs/LAYOUT.md`, `tests/layout-check.py`. Performance audit: `docs/performance.md`.
+Layout rules and the checker: `docs/LAYOUT.md`, `tests/layout-check.py`. Performance audit: `docs/audits/performance.md`.
 
 Honest limits: tested on emulated devices and three engines, not real hardware or screen readers.
 

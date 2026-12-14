@@ -15,6 +15,7 @@ Copy what your site needs to its web root and replace `example.com`, names and d
 | `humans.txt` | Who made the site. Optional. |
 | `llms.txt` | A plain summary of the site for AI tools and readers. Optional. |
 | `_headers` | Security and cache headers for Netlify and Cloudflare Pages. |
+| `.nojekyll` | Empty file. On GitHub Pages published from a branch, it stops Jekyll from hiding files and folders that start with `_`. |
 | `sw.js` | Service worker: shows `offline.html` when there is no connection. Optional. |
 | `structured-data.html` | JSON-LD examples (organisation, article, breadcrumbs, product) to paste into a page head. |
 

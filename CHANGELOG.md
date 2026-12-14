@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Docs: a compatibility policy (`docs/COMPATIBILITY.md`) defines the public interface and how renamed features keep working; the dated audit reports moved to `docs/audits/`. `package.json` gains `repository`, `bugs` and `exports`; `templates/site/` gains `.nojekyll`.
 - Fixed: `strand.all.js` (the package `main`) left out the gallery script, so its lightbox did nothing; it has been missing since 0.1.0.
 - Sources are reorganised: `src/core/` holds the core in named files and each module has its own folder in `src/modules/`. `build/assemble.py` joins them in the order `tools/modules.json` gives, replacing the script that cut three catch-all files apart at comment markers. Published file names in `dist/` do not change.
 - The Orbit demo now lives in `orbit/` (generators in `orbit/src/`, built site in `orbit/site/`), apart from the pack. It uses only what any site would (`dist/`, `tokens.css`, `fonts/`) and has its own favicon; CI fails if the pack mentions it.

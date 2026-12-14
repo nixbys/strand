@@ -3,6 +3,11 @@
   "version": "0.2.0",
   "description": "One design pack for any brand, framework or product: tokens, accessible components and themes that change colour, corners, density and type. No dependencies, no tracking.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nixbys/strand.git"
+  },
+  "bugs": "https://github.com/nixbys/strand/issues",
   "files": [
     "dist",
     "fonts",
@@ -13,6 +18,18 @@
   ],
   "style": "dist/strand.all.min.css",
   "main": "dist/strand.all.min.js",
+  "exports": {
+    ".": {
+      "style": "./dist/strand.all.min.css",
+      "default": "./dist/strand.all.min.js"
+    },
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json",
+    "./dist/*": "./dist/*",
+    "./fonts/*": "./fonts/*",
+    "./templates/*": "./templates/*",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "size": "node tools/check-size.mjs",
     "list": "node tools/strand-build.mjs --list"

@@ -40,9 +40,12 @@ Every check below runs in CI on each push. Each one takes a folder of HTML pages
 
 `tools/check-size.mjs` holds the gzip size budgets.
 
+## Versions
+- [Compatibility policy](COMPATIBILITY.md): what the public interface is and how it changes between versions
+- [Changelog](../CHANGELOG.md)
+
 ## Audits and status
 - [Testing on real devices](DEVICE-TESTING.md): phones and screen readers, the checks emulation cannot do
-- [Performance audit](performance.md)
-- [Polish and cross-platform audit](polish-audit.md)
+- [Performance audit](audits/performance.md), 2026-12
+- [Polish and cross-platform audit](audits/polish.md), 2026-12
 - [Open items](OPEN-ITEMS.md): what is planned, parked, or not yet verified
-- [Changelog](../CHANGELOG.md)
