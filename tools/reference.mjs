@@ -9,7 +9,7 @@ const write = process.argv.includes('--write');
 const START = '<!-- reference:start -->', END = '<!-- reference:end -->';
 const dist = readdirSync('dist').filter((f) => /\.(css|js)$/.test(f) && !f.includes('.min.')).map((f) => readFileSync('dist/' + f, 'utf8')).join('\n');
 const has = {
-  class: (n) => new RegExp('\\.' + n.replace(/-/g, '\\-') + '(?![\\w-])').test(dist) || dist.includes("'" + n) || dist.includes('"' + n) || dist.includes(' ' + n + "'") || dist.includes(' ' + n + '"'),
+  class: (n) => new RegExp('\\.' + n.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&') + '(?![\\w-])').test(dist) || dist.includes("'" + n) || dist.includes('"' + n) || dist.includes(' ' + n + "'") || dist.includes(' ' + n + '"'),
   attribute: (n) => dist.includes(n),
   event: (n) => dist.includes("'" + n + "'") || dist.includes(n.replace(/^st:/, "'st:")),
   JS: (n) => { const k = n.split('.').pop(); return [k + ':', '.' + k + ' =', k + ' = function'].some((x) => dist.includes(x)); },
