@@ -1,5 +1,5 @@
 
-/* ===== Strand v2 behaviours ===== */
+/* ===== Strand core: layout, navigation and site behaviours ===== */
 (function () {
   'use strict';
   var D = document, W = window;

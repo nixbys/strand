@@ -408,7 +408,7 @@ code.st-inline { padding: 1px 6px; border: 1px solid var(--line); border-radius:
 .st-no-popover [popover] { display: none; }
 .st-no-popover [popover][data-popover-open] { display: block; z-index: 80; animation: st-pop .14s var(--st-ease); }
 
-/* ===== Strand v2: motion, fluid layout, and site-wide patterns ===== */
+/* ===== Strand core: motion tokens and fluid layout ===== */
 :root {
   --dur-instant: 80ms; --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms; --dur-page: 420ms;
   --ease-standard: cubic-bezier(.2, .7, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); --ease-out: cubic-bezier(0, 0, .2, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1);

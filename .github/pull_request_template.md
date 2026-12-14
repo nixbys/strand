@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] Edited `src/` (not `dist/` or `demo/`) and ran `bash build/rebuild_all.sh`
+- [ ] Edited `src/` (not `dist/` or `orbit/site/`) and ran `bash build/rebuild_all.sh`
 - [ ] Tests pass: `itest`, `itest2`, `ttheme`, `motion-check`, `motion-map-check`, `layout-check`, `align-check`
 - [ ] `node tools/check-size.mjs` stays inside the budget
 - [ ] Keyboard support, visible focus and 4.5:1 text contrast in light and dark

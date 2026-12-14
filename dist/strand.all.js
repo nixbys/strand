@@ -599,7 +599,7 @@
   W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();
 
-/* ===== Strand v2 behaviours ===== */
+/* ===== Strand core: layout, navigation and site behaviours ===== */
 (function () {
   'use strict';
   var D = document, W = window;
@@ -766,7 +766,7 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
 })();
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand kanban module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -843,7 +843,7 @@
   S.kanban = kanban; hook(function (r) { $$('.st-kanban', r).forEach(kanban); });
 })();
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand calendar module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -904,7 +904,7 @@
   S.fullCal = fullCal;
 })();
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand messenger module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -959,7 +959,7 @@
   S.messenger = messenger;
 })();
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand mail module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1002,7 +1002,7 @@
   S.mail = mail;
 })();
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand charts module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1031,7 +1031,7 @@
   S.donut = donut; S.gauge = gauge; S.funnel = funnel; S.hbar = hbar; S.heatmap = heatmap;
 })();
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand adminkit module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1074,7 +1074,7 @@
   hook(init);
 })();
 
-/* ===== Strand v3b behaviours: media player, hotkeys, OTP, strength, lightbox ===== */
+/* ===== Strand player module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1166,7 +1166,7 @@
   S.player = player; hook(function (r) { $$('[data-st-player]', r).forEach(player); });
 })();
 
-/* ===== Strand v3b behaviours: media player, hotkeys, OTP, strength, lightbox ===== */
+/* ===== Strand hotkeys module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1234,7 +1234,7 @@
   S.hotkeys = hotkeys; hook(declarative);
 })();
 
-/* ===== Strand v3b behaviours: media player, hotkeys, OTP, strength, lightbox ===== */
+/* ===== Strand auth module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1264,6 +1264,33 @@
     var r = e.target.closest('[data-st-password], [data-st-reveal^="#"]'); if (r) { var i = $(r.dataset.stPassword || r.dataset.stReveal); if (i) { var show = i.type === 'password'; i.type = show ? 'text' : 'password'; r.setAttribute('aria-pressed', show); r.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); } return; }
   });
   hook(function (r) { $$('.st-otp', r).forEach(otp); });
+})();
+
+/* ===== Strand gallery module ===== */
+(function () {
+  'use strict';
+  var D = document, W = window, S = W.Strand;
+  function $(s, r) { return (r || D).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+  function emit(el, n, d) { el.dispatchEvent(new CustomEvent(n, { bubbles: true, detail: d })); }
+  function ic(n) { return S.icon(n); }
+  // Arrow keys follow the reading direction: in right-to-left text the next item is on the left
+  function key(e) { var k = e.key; return (k === 'ArrowLeft' || k === 'ArrowRight') && getComputedStyle(e.target).direction === 'rtl' ? (k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft') : k; }
+  function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
+  D.addEventListener('click', function (e) {
+    var g = e.target.closest('.st-gallery button'); if (g) { lightbox(g.closest('.st-gallery'), $$('button', g.closest('.st-gallery')).indexOf(g)); }
+  });
+  function lightbox(gal, idx) {
+    var items = $$('button', gal), dlg = $('#st-lb'); if (!dlg) { dlg = D.createElement('dialog'); dlg.id = 'st-lb'; dlg.className = 'st-lightbox'; dlg.setAttribute('aria-label', 'Image viewer'); D.body.appendChild(dlg); }
+    function draw() { var b = items[idx]; dlg.innerHTML = '<div class="st-lb-top"><span>' + (idx + 1) + ' / ' + items.length + '</span><button class="st-btn st-btn--icon st-btn--ghost" data-st-style="color:#fff" data-lb-close aria-label="Close">' + ic('x') + '</button></div><div class="st-lb-stage">' + $('.st-art', b).outerHTML + '</div><div class="st-lb-cap"><span>' + esc(b.getAttribute('aria-label') || '') + '</span></div><button class="st-btn st-btn--icon st-lb-nav" data-st-style="color:#fff" data-dir="-1" aria-label="Previous">' + ic('chevron-left') + '</button><button class="st-btn st-btn--icon st-lb-nav" data-st-style="color:#fff" data-dir="1" aria-label="Next">' + ic('chevron-right') + '</button>'; }
+    dlg.onclick = function (e) { var n = e.target.closest('[data-dir]'); if (n) { idx = (idx + +n.dataset.dir + items.length) % items.length; draw(); $('[data-dir="' + n.dataset.dir + '"]', dlg).focus(); } else if (e.target.closest('[data-lb-close]') || e.target === dlg) dlg.close(); };
+    dlg.onkeydown = function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { idx = (idx + (key(e) === 'ArrowRight' ? 1 : -1) + items.length) % items.length; draw(); } };
+    draw(); dlg.showModal();
+  }
+
 })();
 /* Strand theme module: accent colour from hex/RGB/HSL, image, screen or palette.
    Generates contrast-safe light and dark tokens, persists them, exports and imports. */

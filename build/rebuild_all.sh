@@ -1,7 +1,7 @@
 set -e
 B="$(cd "$(dirname "$0")" && pwd)"; R="$(dirname "$B")"
-bash "$B/bundle.sh"
-cd "$B/mod" && python3 split.py
+python3 "$B/assemble.py"
+node --check "$R/dist/strand.all.js"
 cd "$R/dist"
 E="$B/mod/node_modules/.bin/esbuild"
 for f in strand.*.js; do case $f in *.min.js) continue;; esac; $E $f --minify --outfile=${f%.js}.min.js --log-level=error; done

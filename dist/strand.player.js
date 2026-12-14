@@ -1,5 +1,5 @@
 
-/* ===== Strand v3b behaviours: media player, hotkeys, OTP, strength, lightbox ===== */
+/* ===== Strand player module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;

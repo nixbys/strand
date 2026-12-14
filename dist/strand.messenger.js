@@ -1,5 +1,5 @@
 
-/* ===== Strand v3 behaviours: kanban, calendar, messenger, mail, charts, misc ===== */
+/* ===== Strand messenger module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;

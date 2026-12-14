@@ -1,0 +1,33 @@
+/* responsive app shell (Adobe-style: slim top bar, collapsible rail, content region) */
+.st-app { display: grid; grid-template-columns: var(--side-w, 248px) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; background: var(--canvas-subtle); color: var(--ink); font: 400 14px/20px var(--font-sans); }
+.st-app > .st-side { position: sticky; top: 0; height: 100vh; height: 100dvh; width: auto; overflow-y: auto; }
+.st-app-main { min-width: 0; display: flex; flex-direction: column; }
+.st-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 var(--gutter); background: color-mix(in srgb, var(--canvas) 86%, transparent); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+.st-topbar .st-input-wrap { flex: 1; max-width: 420px; }
+.st-page { padding: clamp(16px, 3vw, 32px) var(--gutter) 56px; width: 100%; max-width: 1280px; margin-inline: auto; }
+.st-page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+.st-drawer-btn { display: none; }
+.st-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
+@media (max-width: 743px) {
+  .st-app { grid-template-columns: minmax(0, 1fr); }
+  .st-app > .st-side { position: fixed; z-index: 40; inset-block: 0; inset-inline: 0 auto; width: min(300px, 86vw); transform: translateX(calc(-102% * var(--st-x, 1))); transition: transform var(--dur-slow) var(--ease-standard); box-shadow: var(--shadow-lg); }
+  .st-app[data-drawer="open"] > .st-side { transform: none; } .st-app[data-drawer="open"] .st-scrim { opacity: 1; pointer-events: auto; }
+  .st-drawer-btn { display: inline-flex; }
+}
+/* tablet (744 to 1199 px): the sidebar becomes a 64 px icon rail, so navigation stays visible and content keeps its width */
+@media (min-width: 744px) and (max-width: 1199px) {
+  .st-app { --side-w: 64px; }
+  .st-app > .st-side { padding: 12px 8px; overflow-x: hidden; }
+  .st-app > .st-side .st-side-item { justify-content: center; position: relative; padding: 9px 0; }
+  .st-app > .st-side .st-side-label, .st-app > .st-side .st-side-group, .st-app > .st-side .st-brand .st-badge { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .st-app > .st-side .st-side-item .st-badge { position: absolute; top: 6px; inset-inline-end: 8px; width: 8px; min-width: 0; height: 8px; margin: 0; padding: 0; border: 0; border-radius: 50%; font-size: 0; background: var(--accent); }
+  .st-app > .st-side .st-brand { justify-content: center; gap: 0; font-size: 0; padding: 8px 0 14px !important; }
+}
+.st-bottomnav { display: none; }
+@media (max-width: 640px) {
+  .st-bottomnav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; z-index: 25; inset: auto 0 0 0; box-sizing: border-box; height: calc(56px + env(safe-area-inset-bottom, 0px)); padding-top: 4px; background: var(--canvas); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .st-bottomnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 10px/12px var(--font-sans); color: var(--ink-muted); text-decoration: none; position: relative; }
+  .st-bottomnav a[aria-current="page"] { color: var(--ink); } .st-bottomnav .st-badge { position: absolute; top: 4px; inset-inline-start: 54%; }
+  .st-has-bottomnav { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}
+

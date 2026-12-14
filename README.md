@@ -33,8 +33,8 @@ CSS and JavaScript together, measured 2026-12-13 (`node tools/check-size.mjs` ch
 
 | Bundle | min | gzip |
 |---|---|---|
-| core | 108 KB | 27 KB |
-| everything | 246 KB | 62 KB |
+| core | 110 KB | 28 KB |
+| everything | 251 KB | 64 KB |
 | theme module | 31 KB | 11 KB |
 
 ## Theme picker
@@ -47,7 +47,7 @@ Tier 1: iOS/Safari 15.4+, Chrome/Edge/Samsung 100+, Firefox 102+. Popover API is
 
 ## Develop
 
-CSS and JS sources are in `src/`. `build/rebuild_all.sh` rebuilds everything from them: `build/mod/split.py` splits them into core + modules in `dist/`, esbuild minifies, and `orbit/src/` regenerates the Orbit demo in `orbit/site/`. All paths come from `build/paths.py`.
+CSS and JS sources are in `src/`: `src/core/` holds the core, and each module has its own folder in `src/modules/`. `build/rebuild_all.sh` rebuilds everything from them: `build/assemble.py` joins them into core + modules in `dist/`, esbuild minifies, and `orbit/src/` regenerates the Orbit demo in `orbit/site/`. All paths come from `build/paths.py`.
 
 ```bash
 npm ci --prefix build/mod                      # esbuild

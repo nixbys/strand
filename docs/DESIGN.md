@@ -148,6 +148,6 @@ Some visitors run Tor Browser, Firefox with "resist fingerprinting", Brave shiel
 
 Error pages (`templates/errors/`) follow the same rule as the "can't load" notice: say what happened, why, and what the visitor can do, in plain words and without technical details. They need no JavaScript and no inline styles, so they work in every browser setting.
 
-Strand also follows the display preferences people set for comfort or need: Windows contrast themes (`forced-colors`), more contrast, reduced transparency, reduced motion and print. The rules are in `src/prefs.css` and `tests/modes-check.py` checks them.
+Strand also follows the display preferences people set for comfort or need: Windows contrast themes (`forced-colors`), more contrast, reduced transparency, reduced motion and print. The rules are in `src/core/prefs.css` and `tests/modes-check.py` checks them.
 
 `tests/hardened-check.py` runs the demo in Firefox with fingerprinting resistance, page fonts blocked and storage blocked, and fails if, with JavaScript off, an icon is blank or an empty box has no notice.

@@ -1,5 +1,5 @@
 
-/* ===== Strand v3b behaviours: media player, hotkeys, OTP, strength, lightbox ===== */
+/* ===== Strand player module ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -12,57 +12,7 @@
   function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* ---------- hotkeys ---------- */
-  var HK = { list: [], seq: '', seqT: 0, enabled: true };
-  try { HK.enabled = localStorage.getItem('st-hotkeys') !== 'off'; } catch (e) { }
-  function norm(k) { return k.toLowerCase().replace(/\s+/g, ' ').replace('ctrl', 'mod').replace('cmd', 'mod').replace('meta', 'mod'); }
-  function typing(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !/^(checkbox|radio|button|range)$/.test(t.type || '')); }
-  function pretty(k) { var mac = /Mac|iPhone|iPad/.test(navigator.platform); return k.split(' ').map(function (c) { return c.split('+').map(function (p) { return p === 'mod' ? (mac ? '⌘' : 'Ctrl') : p === 'shift' ? 'Shift' : p === 'alt' ? (mac ? '⌥' : 'Alt') : p === 'esc' ? 'Esc' : p.length === 1 ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1); }); }); }
-  function kbd(k) { return '<span class="st-keys">' + pretty(k).map(function (c, i) { return (i ? '<span>then</span>' : '') + c.map(function (p) { return '<kbd class="st-kbd">' + esc(p) + '</kbd>'; }).join('<span>+</span>'); }).join('') + '</span>'; }
-  function combo(e) { var k = e.key; if (k === ' ') k = 'space'; k = k.length === 1 ? k.toLowerCase() : k.toLowerCase().replace('arrow', '').replace('escape', 'esc'); var p = []; if (e.ctrlKey || e.metaKey) p.push('mod'); if (e.altKey) p.push('alt'); if (e.shiftKey && (k.length > 1 || p.length || /[a-z]/.test(k))) p.push('shift'); p.push(k); return p.join('+'); }
-  function hint(t) { var h = D.createElement('div'); h.className = 'st-hk-hint'; h.setAttribute('role', 'status'); h.textContent = t; D.body.appendChild(h); setTimeout(function () { h.remove(); }, 1400); }
-  var hotkeys = {
-    register: function (o) { o.keys = norm(o.keys); HK.list.push(o); return function () { HK.list = HK.list.filter(function (x) { return x !== o; }); }; },
-    enabled: function (v) { if (v === undefined) return HK.enabled; HK.enabled = !!v; try { localStorage.setItem('st-hotkeys', v ? 'on' : 'off'); } catch (e) { } emit(D, 'st:hotkeys', { enabled: HK.enabled }); },
-    list: function () { return HK.list.slice(); },
-    sheet: function () {
-      var g = {}; HK.list.forEach(function (h) { if (h.desc) (g[h.group || 'General'] = g[h.group || 'General'] || []).push(h); });
-      var html = '<div class="st-hk-sheet">' + Object.keys(g).map(function (k) { return '<div><h4>' + esc(k) + '</h4>' + g[k].map(function (h) { return '<div class="st-hk-row"><span>' + esc(h.desc) + '</span>' + kbd(h.keys) + '</div>'; }).join('') + '</div>'; }).join('') + '</div>';
-      var dlg = $('#st-hk-dialog'); if (!dlg) { dlg = D.createElement('dialog'); dlg.id = 'st-hk-dialog'; dlg.className = 'st-modal'; dlg.setAttribute('aria-label', 'Keyboard shortcuts'); D.body.appendChild(dlg); }
-      dlg.innerHTML = '<div class="st-modal-head"><h2 class="st-h3" data-st-style="margin:0">Keyboard shortcuts</h2><button class="st-btn st-btn--icon st-btn--ghost" data-st-close aria-label="Close">' + ic('x') + '</button></div><div class="st-modal-body"><label class="st-switch" data-st-style="margin-bottom:16px"><input type="checkbox" role="switch" data-st-hk-toggle' + (HK.enabled ? ' checked' : '') + '><span>Single-key shortcuts</span></label>' + html + '</div>'; if (!dlg.open) dlg.showModal();
-    }
-  };
-  D.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-st-hk-toggle]')) hotkeys.enabled(e.target.checked); });
-  function syncHk() { D.querySelectorAll('[data-st-hk-toggle]').forEach(function (i) { i.checked = HK.enabled; }); }
-  D.addEventListener('st:hotkeys', syncHk); if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', syncHk); else syncHk();
-  D.addEventListener('keydown', function (e) {
-    if (e.defaultPrevented || e.isComposing) return; var c = combo(e), t = e.target, single = !/mod|alt/.test(c);
-    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
-    if (typing(t) && (single || c === 'mod+k' && false) && c !== 'esc') return;
-    if (single && !HK.enabled) return;
-    if (t.closest && t.closest('[data-st-player]') && single && /^(space|k|j|l|m|f|c|t|i|left|right|up|down|[0-9]|<|>|,|\.)$/.test(c)) return;
-    var now = Date.now(), seq = HK.seq && now - HK.seqT < 1200 ? HK.seq + ' ' + c : c;
-    var hit = HK.list.filter(function (h) { return h.keys === seq && (!h.when || h.when()); })[0], pre = !hit && HK.list.some(function (h) { return h.keys.indexOf(seq + ' ') === 0; });
-    if (!hit && seq !== c) { seq = c; hit = HK.list.filter(function (h) { return h.keys === c && (!h.when || h.when()); })[0]; pre = !hit && HK.list.some(function (h) { return h.keys.indexOf(c + ' ') === 0; }); }
-    if (hit) { HK.seq = ''; if (hit.prevent !== false) e.preventDefault(); hit.run(e); if (hit.toast) hint(hit.toast); return; }
-    if (pre) { HK.seq = seq; HK.seqT = now; hint(pretty(seq)[0].join('+') + ' ...'); e.preventDefault(); } else HK.seq = '';
-  });
-  function declarative(root) {
-    $$('[data-st-hotkey]', root || D).forEach(function (el) {
-      if (el.__hk) return; el.__hk = 1; var k = el.dataset.stHotkey; el.setAttribute('aria-keyshortcuts', k.replace(/mod/i, 'Control'));
-      hotkeys.register({ keys: k, desc: el.dataset.stHotkeyLabel || el.getAttribute('aria-label') || el.textContent.trim().slice(0, 40), group: el.dataset.stHotkeyGroup || 'Navigate', run: function () { if (el.matches('input,textarea')) el.focus(); else if (el.tagName === 'A' || el.tagName === 'BUTTON') el.click(); else el.focus(); } });
-    });
-  }
-  /* default global set; pages can add more */
-  var defaults = [
-    { keys: '?', desc: 'Show keyboard shortcuts', group: 'General', run: function () { hotkeys.sheet(); } },
-    { keys: 'mod+k', desc: 'Open command palette', group: 'General', run: function () { var d = $('dialog.st-cmd'); if (d && d.stOpen) d.stOpen(); } },
-    { keys: '/', desc: 'Focus search', group: 'General', run: function () { var s = $('[data-st-search],input[type=search]'); if (s) s.focus(); } },
-    { keys: 'shift+d', desc: 'Toggle dark theme', group: 'General', toast: 'Theme toggled', run: function () { var b = $('[data-st-theme-toggle]'); if (b) b.click(); } },
-    { keys: 'esc', desc: 'Close dialog or menu', group: 'General', prevent: false, run: function () { } }
-  ];
-  defaults.forEach(hotkeys.register);
-
+  function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
   /* ---------- player ---------- */
   var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
   function player(host) {
@@ -138,31 +88,5 @@
     sync(); vsync(); paint();
   }
 
-  /* ---------- OTP, strength, reveal, lightbox ---------- */
-  function otp(el) {
-    if (el.__o) return; el.__o = 1; var n = +el.dataset.len || 6; if (!$('input', el)) el.innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<input inputmode="numeric" autocomplete="' + (i ? 'off' : 'one-time-code') + '" maxlength="1" aria-label="Digit ' + (i + 1) + ' of ' + n + '">'; }).join('');
-    var ins = $$('input', el); function val() { return ins.map(function (i) { return i.value; }).join(''); }
-    ins.forEach(function (i, k) {
-      i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, '').slice(-1); if (i.value && ins[k + 1]) ins[k + 1].focus(); var v = val(); if (v.length === ins.length) emit(el, 'st:otp', { value: v }); });
-      i.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !i.value && ins[k - 1]) { ins[k - 1].focus(); ins[k - 1].value = ''; } else if (e.key === 'ArrowLeft' && ins[k - 1]) ins[k - 1].focus(); else if (e.key === 'ArrowRight' && ins[k + 1]) ins[k + 1].focus(); });
-      i.addEventListener('paste', function (e) { var t = (e.clipboardData || W.clipboardData).getData('text').replace(/\D/g, ''); if (!t) return; e.preventDefault(); t.split('').slice(0, ins.length).forEach(function (c, j) { ins[j].value = c; }); (ins[Math.min(t.length, ins.length - 1)]).focus(); if (t.length >= ins.length) emit(el, 'st:otp', { value: t.slice(0, ins.length) }); });
-    });
-  }
-  function score(p) { var s = 0; if (p.length >= 8) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p) || p.length >= 14) s++; return p ? Math.max(1, s) : 0; }
-  D.addEventListener('input', function (e) { var t = e.target; if (t.matches && t.matches('[data-st-strength]')) { var m = $(t.dataset.stStrength); if (m) { var s = score(t.value); m.dataset.s = s; var l = $('[data-st-strength-label]', m.parentNode); if (l) l.textContent = ['', 'Weak', 'Fair', 'Good', 'Strong'][s]; } } });
-  D.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-st-password], [data-st-reveal^="#"]'); if (r) { var i = $(r.dataset.stPassword || r.dataset.stReveal); if (i) { var show = i.type === 'password'; i.type = show ? 'text' : 'password'; r.setAttribute('aria-pressed', show); r.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); } return; }
-    var g = e.target.closest('.st-gallery button'); if (g) { lightbox(g.closest('.st-gallery'), $$('button', g.closest('.st-gallery')).indexOf(g)); }
-  });
-  function lightbox(gal, idx) {
-    var items = $$('button', gal), dlg = $('#st-lb'); if (!dlg) { dlg = D.createElement('dialog'); dlg.id = 'st-lb'; dlg.className = 'st-lightbox'; dlg.setAttribute('aria-label', 'Image viewer'); D.body.appendChild(dlg); }
-    function draw() { var b = items[idx]; dlg.innerHTML = '<div class="st-lb-top"><span>' + (idx + 1) + ' / ' + items.length + '</span><button class="st-btn st-btn--icon st-btn--ghost" data-st-style="color:#fff" data-lb-close aria-label="Close">' + ic('x') + '</button></div><div class="st-lb-stage">' + $('.st-art', b).outerHTML + '</div><div class="st-lb-cap"><span>' + esc(b.getAttribute('aria-label') || '') + '</span></div><button class="st-btn st-btn--icon st-lb-nav" data-st-style="color:#fff" data-dir="-1" aria-label="Previous">' + ic('chevron-left') + '</button><button class="st-btn st-btn--icon st-lb-nav" data-st-style="color:#fff" data-dir="1" aria-label="Next">' + ic('chevron-right') + '</button>'; }
-    dlg.onclick = function (e) { var n = e.target.closest('[data-dir]'); if (n) { idx = (idx + +n.dataset.dir + items.length) % items.length; draw(); $('[data-dir="' + n.dataset.dir + '"]', dlg).focus(); } else if (e.target.closest('[data-lb-close]') || e.target === dlg) dlg.close(); };
-    dlg.onkeydown = function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { idx = (idx + (key(e) === 'ArrowRight' ? 1 : -1) + items.length) % items.length; draw(); } };
-    draw(); dlg.showModal();
-  }
-  function init(root) { root = root || D; $$('[data-st-player]', root).forEach(player); $$('.st-otp', root).forEach(otp); declarative(root); }
-  S.hotkeys = hotkeys; S.player = player; S.initExt3 = init;
-  var b3 = S.init; S.init = function (r) { b3(r); init(r); };
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { init(); }); else init();
+  S.player = player; hook(function (r) { $$('[data-st-player]', r).forEach(player); });
 })();

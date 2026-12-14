@@ -50,7 +50,7 @@ jobs:
       - name: The pack does not depend on the demo
         run: "! git grep -nIi 'orbit' -- src dist templates tokens.css tokens.json docs/components tools"
       - name: Corners use radius tokens, so themes reach every corner
-        run: "! grep -nE 'radius:[^;}]*[^-+ ] ?[1-9][0-9]*px' src/*.css src/*/*.css"
+        run: "! grep -nE 'radius:[^;}]*[^-+ ] ?[1-9][0-9]*px' src/core/*.css src/modules/*/*.css"
       - name: Text spacing (WCAG 1.4.12)
         run: python tests/layout-check.py orbit/site --widths 390,1280 --text-spacing
       - name: Accessibility, runtime errors and keyboard focus

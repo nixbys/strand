@@ -1,0 +1,17 @@
+/* motion */
+@keyframes st-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes st-bump { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes st-slide { from { opacity: 0; transform: translateX(calc(12px * var(--st-x, 1))); } to { opacity: 1; transform: none; } }
+@keyframes st-indet { 0% { transform: translateX(calc(-100% * var(--st-x, 1))); } 100% { transform: translateX(calc(260% * var(--st-x, 1))); } }
+[data-st-reveal]:not([data-st-reveal^="#"]) { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-page) var(--ease-standard), transform var(--dur-page) var(--ease-standard); transition-delay: var(--d, 0ms); }
+[data-st-reveal]:not([data-st-reveal^="#"]).is-in { opacity: 1; transform: none; }
+.st-enter { animation: st-rise var(--dur-slow) var(--ease-standard) both; }
+.st-pane-in { animation: st-slide var(--dur-slow) var(--ease-standard) both; }
+.st-stage .st-btn { transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-base); }
+.st-stage .st-btn:active { transform: scale(.975); }
+.st-btn--arrow .st-ico:last-child { transition: transform var(--dur-base) var(--ease-standard); } .st-btn--arrow:hover .st-ico:last-child { transform: translateX(calc(3px * var(--st-x, 1))) scaleX(var(--st-x, 1)); }
+.st-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: border-color var(--dur-fast); }
+.st-link:hover { border-color: var(--ink); }
+.st-link { position: relative; } .st-link::after { content: ""; position: absolute; inset: -2px 0; } /* 24 px pointer target without moving the underline */ .st-link--out .st-ico { transition: transform var(--dur-base) var(--ease-standard); } .st-link--out:hover .st-ico { transform: translate(2px, -2px); }
+.st-indet { position: relative; height: 4px; border-radius: var(--radius-xs); background: var(--surface-sunken); overflow: hidden; } .st-indet::after { content: ""; position: absolute; inset-block: 0; inset-inline: 0 auto; width: 38%; background: var(--accent); border-radius: var(--radius-xs); animation: st-indet 1.2s var(--ease-standard) infinite; }
+

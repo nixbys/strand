@@ -599,7 +599,7 @@
   W.Strand = { init: init, toast: toast, open: open, close: close, setTheme: setTheme, theme: theme, line: guarded('Chart', line), bar: guarded('Chart', bar), radar: guarded('Chart', radar), unavailable: unavailable, guard: guard, progress: progress, icon: svg, icons: Object.keys(ICONS), addIcons: function (m) { Object.assign(ICONS, m); }, validate: validate };
 })();
 
-/* ===== Strand v2 behaviours ===== */
+/* ===== Strand core: layout, navigation and site behaviours ===== */
 (function () {
   'use strict';
   var D = document, W = window;
