@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Video patterns, first part (#19): the player names the current chapter in its controls, and `<ol class="st-chapters" data-st-chapters="#player">` lists the chapters and jumps to one on click (`st:chapter` event). Video cards show how much was watched (`st-vprog`) and can play a muted preview while a mouse rests on them (`data-preview`; never on touch, with reduced motion or Save-Data). `st-chiprow` is a row of filter chips that scrolls sideways. The demo Videos and Watch pages use them.
 - Fixed (#21): the navbar (`st-nav`) wraps onto a second row on narrow screens instead of running off the edge, the mega menu stacks into one column below 640px, and the footer (`st-footer`) uses two columns on phones. The MegaMenu preview puts the panel inside the navbar, as a site would.
 
 ## 1.0.0 - 2026-12-14

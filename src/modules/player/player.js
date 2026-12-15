@@ -22,14 +22,22 @@
     var hasCap = tracks.length > 0;
     function seg() { var d = m.duration || 1, cs = chapters.length ? chapters : [[0, '']], h = ''; cs.forEach(function (c, i) { var end = cs[i + 1] ? cs[i + 1][0] : d; h += '<div class="st-pl-seg" data-st-style="--w:' + Math.max(0.001, end - c[0]) + '" data-a="' + c[0] + '" data-b="' + end + '"><i class="b"></i><i class="p"></i></div>'; }); return h; }
     var html = (audio ? '' : '<button class="st-pl-big" aria-label="Play"><span>' + ic('play') + '</span></button><div class="st-pl-flash" aria-hidden="true"></div><div class="st-pl-spin"><i></i></div><div class="st-pl-cap" aria-live="off" hidden></div>') +
-      '<div class="st-pl-bar"><div class="st-pl-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="st-pl-track">' + seg() + '</div><div class="st-pl-knob"></div><div class="st-pl-tip"></div></div><div class="st-pl-row"><button class="st-pl-btn" data-a="play" aria-label="Play (k)">' + ic('play') + '</button><div class="st-pl-vol"><button class="st-pl-btn" data-a="mute" aria-label="Mute (m)">' + ic('volume') + '</button><input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div><span class="st-pl-time">0:00 / 0:00</span><span class="st-spacer"></span>' +
+      '<div class="st-pl-bar"><div class="st-pl-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="st-pl-track">' + seg() + '</div><div class="st-pl-knob"></div><div class="st-pl-tip"></div></div><div class="st-pl-row"><button class="st-pl-btn" data-a="play" aria-label="Play (k)">' + ic('play') + '</button><div class="st-pl-vol"><button class="st-pl-btn" data-a="mute" aria-label="Mute (m)">' + ic('volume') + '</button><input type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div><span class="st-pl-time">0:00 / 0:00</span>' + (chapters.length ? '<span class="st-pl-chap"></span>' : '') + '<span class="st-spacer"></span>' +
       (audio ? '<button class="st-pl-btn" data-a="settings" aria-label="Playback speed">' + ic('settings') + '</button>' : (hasCap ? '<button class="st-pl-btn" data-a="cc" aria-label="Captions (c)" aria-pressed="false">' + ic('captions') + '</button>' : '') + '<button class="st-pl-btn" data-a="settings" aria-label="Settings" aria-haspopup="menu">' + ic('settings') + '</button>' + (document.pictureInPictureEnabled ? '<button class="st-pl-btn st-pl-pip" data-a="pip" aria-label="Mini player (i)">' + ic('pip') + '</button>' : '') + '<button class="st-pl-btn" data-a="theater" aria-label="Theater mode (t)" aria-pressed="false">' + ic('theater') + '</button><button class="st-pl-btn" data-a="fs" aria-label="Full screen (f)">' + ic('fullscreen') + '</button>') + '</div></div>';
     host.insertAdjacentHTML('beforeend', html);
+    // chapter list: <ol class="st-chapters" data-st-chapters="#player-id"> anywhere on the page; a click seeks there and plays
+    var lists = $$('[data-st-chapters]').filter(function (l) { try { return D.querySelector(l.getAttribute('data-st-chapters')) === host; } catch (e) { return false; } });
+    lists.forEach(function (l) {
+      l.innerHTML = chapters.map(function (c) { return '<li><button type="button" data-t="' + (+c[0] || 0) + '"><span>' + fmt(+c[0] || 0) + '</span>' + esc(c[1]) + '</button></li>'; }).join('');
+      l.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (!b) return; m.currentTime = +b.dataset.t; paint(); if (m.paused) toggle(); });
+    });
     var bar = $('.st-pl-bar', host), seek = $('.st-pl-seek', host), tip = $('.st-pl-tip', host), time = $('.st-pl-time', host), vol = $('.st-pl-vol input', host), cap = $('.st-pl-cap', host), pb = $('[data-a=play]', host);
     function flash(t) { var f = $('.st-pl-flash', host); if (!f) return; f.textContent = t; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
     function paint() {
       var d = m.duration || 0, t = m.currentTime; time.textContent = fmt(t) + ' / ' + fmt(d);
       $$('.st-pl-seg', host).forEach(function (s) { var a = +s.dataset.a, b = +s.dataset.b, p = Math.max(0, Math.min(1, (t - a) / (b - a))), bu = 0; try { for (var i = 0; i < m.buffered.length; i++) if (m.buffered.start(i) <= t + .5) bu = Math.max(bu, m.buffered.end(i)); } catch (e) { } $('.p', s).style.width = p * 100 + '%'; $('.b', s).style.width = Math.max(0, Math.min(1, (bu - a) / (b - a))) * 100 + '%'; });
+      var ci = -1; chapters.forEach(function (c, i) { if (t >= c[0]) ci = i; });
+      if (ci !== host.__ci) { host.__ci = ci; var cl = $('.st-pl-chap', host); if (cl) cl.textContent = ci < 0 ? '' : chapters[ci][1]; lists.forEach(function (l) { $$('button', l).forEach(function (b, i) { if (i === ci) b.setAttribute('aria-current', 'true'); else b.toggleAttribute('aria-current', false); }); }); if (ci >= 0) emit(host, 'st:chapter', { index: ci, name: chapters[ci][1] }); }
       var pct = d ? t / d * 100 : 0; $('.st-pl-knob', host).style.left = pct + '%'; seek.setAttribute('aria-valuenow', Math.round(pct)); seek.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d));
       if (cap && tracks[0] && capOn) { var c = tracks[0].activeCues, txt = c && c.length ? Array.prototype.map.call(c, function (x) { return x.text; }).join('\n') : ''; cap.textContent = txt; cap.hidden = !txt; }
     }
@@ -92,5 +100,18 @@
     sync(); vsync(); paint();
   }
 
+  /* video card hover preview: <a class="st-vcard" data-preview="clip.mp4">. A muted loop plays in the thumbnail while a mouse
+     rests on the card. Never on touch, with reduced motion or with Save-Data; nothing loads until then. */
+  function quiet() { var c = navigator.connection; return (S.reduceMotion && S.reduceMotion()) || !!(c && c.saveData); }
+  function unpreview(c) { clearTimeout(c.__pv); c.__pv = 0; var v = $('.st-vpreview', c); if (v) { v.pause(); v.remove(); } }
+  D.addEventListener('pointerover', function (e) {
+    var c = e.target.closest && e.target.closest('.st-vcard[data-preview]'); if (!c || e.pointerType !== 'mouse' || c.__pv || $('.st-vpreview', c) || quiet()) return;
+    c.__pv = setTimeout(function () {
+      var th = $('.st-thumb', c); if (!th) return; var v = D.createElement('video');
+      v.className = 'st-vpreview'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.src = c.getAttribute('data-preview');
+      th.appendChild(v); var p = v.play(); if (p && p.catch) p.catch(function () { });
+    }, 500);
+  });
+  D.addEventListener('pointerout', function (e) { var c = e.target.closest && e.target.closest('.st-vcard[data-preview]'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) unpreview(c); });
   S.player = player; hook(function (r) { $$('[data-st-player]', r).forEach(player); });
 })();

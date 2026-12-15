@@ -855,6 +855,21 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-vgrid { display: grid; gap: 20px 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .st-vgrid .st-vcard { grid-template-columns: 1fr; } .st-vgrid .st-vcard > div:last-child { display: grid; gap: 2px; }
 @media (max-width: 460px) { .st-vcard:not(.st-vgrid .st-vcard) { grid-template-columns: 140px minmax(0, 1fr); } }
 .st-pl-menu .st-pl-title button { flex: none; width: 28px; height: 28px; padding: 0; justify-content: center; } /* the back button: not a full-width menu row */
+/* chapters: the current one in the controls, and a list that seeks (ol.st-chapters[data-st-chapters="#player"]) */
+.st-pl-chap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.85); font: 500 13px/20px var(--font-sans); } .st-pl-chap:not(:empty)::before { content: "\00B7"; margin-inline: 4px 8px; }
+@media (max-width: 520px) { .st-pl-chap { display: none; } }
+.st-chapters { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.st-chapters button { display: flex; align-items: baseline; gap: 12px; inline-size: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: var(--radius-md); background: none; color: var(--ink); font: 400 14px/20px var(--font-sans); text-align: start; cursor: pointer; }
+.st-chapters button span { min-inline-size: 4ch; color: var(--accent-ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+.st-chapters button:hover, .st-chapters button[aria-current="true"] { background: var(--surface-sunken); } .st-chapters button[aria-current="true"] { font-weight: 600; }
+.st-chapters button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* video card: part-watched bar (<span class="st-vprog" style="--p:40%"><span class="st-sr">Watched 40%</span></span> in .st-thumb) and hover preview */
+.st-vcard .st-vprog { position: absolute; inset-inline: 0; bottom: 0; z-index: 1; height: 4px; background: rgba(255,255,255,.4); } .st-vcard .st-vprog::before { content: ""; display: block; inline-size: var(--p, 0%); block-size: 100%; background: var(--accent); }
+.st-vcard .st-vpreview { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; background: #000; }
+.st-vcard .st-dur { z-index: 1; } .st-vcard:has(.st-vprog) .st-dur { bottom: 8px; }
+/* a row of filter chips that scrolls sideways when there are many (above a video feed, for example) */
+.st-chiprow { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-block: 2px; } .st-chiprow::-webkit-scrollbar { display: none; }
+.st-chiprow > * { flex: none; scroll-snap-align: start; }
 /* hotkeys */
 .st-keys .st-kbd, .st-hk-sheet .st-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface); font: 500 12px var(--font-mono); color: var(--ink); box-sizing: border-box; }
 .st-keys { display: inline-flex; gap: 4px; align-items: center; } .st-keys span { color: var(--ink-muted); font-size: 12px; }

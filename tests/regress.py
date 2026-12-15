@@ -2,7 +2,9 @@
 import os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8766', '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8766', '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+# the demo site, from a server that answers range requests, so videos can seek
+srv2 = subprocess.Popen([sys.executable, os.path.join(ROOT, 'orbit/src/rangeserver.py'), '8768'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U = 'http://localhost:8766/'; res = []; errs = []
 def ck(n, c): res.append((n, bool(c))); (None if c else print('FAIL', n))
 HEAD = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>t</title><link rel="stylesheet" href="/dist/strand.all.min.css"></head><body>'
@@ -122,6 +124,25 @@ try:
         if name == 'MegaMenu': g.click('[data-st-mega]'); g.wait_for_timeout(100)
         w = g.evaluate("(()=>{let m=[0,''];for(const e of document.querySelectorAll('.st-nav, .st-nav *, .st-footer, .st-footer *'))if(e.getClientRects().length&&e.getBoundingClientRect().right>m[0])m=[e.getBoundingClientRect().right,e.tagName+'.'+e.className];return m})()")
         ck(f'{name} preview: nothing runs past a 320px screen ({w[0]:.0f}px {w[1]})', w[0] <= 321)
+    # video patterns (#19): chapters list, video card progress and hover preview, chip row
+    def demo(path, w=1280, **kw):
+        c = b.new_context(viewport={'width': w, 'height': 900}, **kw); c.add_init_script("localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))")
+        g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto('http://localhost:8768/' + path); g.wait_for_timeout(300); return g
+    g = demo('watch.html'); g.wait_for_function("document.querySelector('#vid video').readyState >= 1")
+    ck('chapters: the list has one button per chapter', g.locator('.st-chapters button').count() == 3)
+    g.locator('.st-chapters button').nth(1).click(); g.wait_for_timeout(300)
+    ck('chapters: a click seeks there and marks it current', abs(g.evaluate("document.querySelector('#vid video').currentTime") - 8) < 1.5 and g.locator('.st-chapters button').nth(1).get_attribute('aria-current') == 'true')
+    ck('chapters: the controls name the current chapter', g.inner_text('.st-pl-chap') == 'Shortcuts')
+    g.evaluate("document.querySelector('#vid video').pause()")
+    g = demo('videos.html'); card = g.locator('.st-vcard').first
+    ck('video card: part-watched bar with text for screen readers', g.locator('.st-vcard .st-vprog').count() == 2 and 'Watched 40%' in card.inner_text())
+    tb = g.locator('.st-vcard .st-thumb').first.bounding_box(); g.mouse.move(tb['x'] + 40, tb['y'] + 40); g.wait_for_timeout(800)
+    ck('video card: a resting mouse plays a muted preview', g.evaluate("(()=>{const v=document.querySelector('.st-vcard .st-vpreview');return !!v&&v.muted&&v.getAttribute('aria-hidden')==='true'})()"))
+    g.mouse.move(5, 5); g.wait_for_timeout(100); ck('video card: leaving removes the preview', g.locator('.st-vpreview').count() == 0)
+    g = demo('videos.html', reduced_motion='reduce'); tb = g.locator('.st-vcard .st-thumb').first.bounding_box(); g.mouse.move(tb['x'] + 40, tb['y'] + 40); g.wait_for_timeout(800)
+    ck('video card: no preview with reduced motion', g.locator('.st-vpreview').count() == 0)
+    g = demo('videos.html', w=390)
+    ck('chip row: scrolls sideways, the page does not', g.evaluate("(()=>{const r=document.querySelector('.st-chiprow');return r.scrollWidth>r.clientWidth&&document.documentElement.scrollWidth<=390})()"))
     # controls
     g = pg('<input id="m" data-st-mask="(999) 999-9999" aria-label="Phone"><time id="cd" data-st-countdown datetime="2999-01-01T00:00:00Z"></time>')
     g.fill('#m', '555 123 4567 '); g.dispatch_event('#m', 'blur')
@@ -135,5 +156,5 @@ try:
     ms = g.evaluate("(()=>{const a=Array.from({length:8000},(_,i)=>'line '+i),b=a.slice();b[4000]='changed';const t=performance.now();const r=Strand.diff.lines(a,b);return [performance.now()-t,r.length]})()")
     ck(f'diff: 8000 lines with one change is quick ({ms[0]:.0f} ms)', ms[0] < 200 and ms[1] == 8001)
     b.close()
-finally: srv.terminate()
+finally: srv.terminate(); srv2.terminate()
 ok = sum(1 for _, c in res if c); print(f'{ok}/{len(res)} passed'); print('page errors:', errs[:8]); raise SystemExit(ok != len(res) or bool(errs))
