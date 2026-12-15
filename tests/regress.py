@@ -9,10 +9,11 @@ HEAD = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>t</tit
 try:
   with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
-    def pg(body, consent=True, scheme='light'):
+    def pg(body, consent=True, scheme='light', first=False):
         c = b.new_context(viewport={'width': 1000, 'height': 700}, color_scheme=scheme)
         if consent: c.add_init_script("localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))")
-        html = HEAD + body + '<script src="/dist/strand.all.min.js"></script></body></html>'
+        js = '<script src="/dist/strand.all.min.js"></script>'
+        html = (HEAD.replace('<body>', '<body class="st-stage">') + js + body if first else HEAD + body + js) + '</body></html>'   # first: a component preview, whose scripts use Strand
         c.route(U + 't.html', lambda r: r.fulfill(status=200, content_type='text/html', body=html))
         g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(U + 't.html'); g.wait_for_timeout(150); return g
 
@@ -114,6 +115,13 @@ try:
     ck('player menu: Enter opens it and focuses the first item', menu.count() == 1 and g.evaluate("!!document.activeElement.closest('.st-pl-menu')"))
     g.keyboard.press('Escape'); g.wait_for_timeout(100); ck('player menu: Escape closes it and focus returns to the gear', menu.count() == 0 and g.evaluate("document.activeElement.matches('[data-a=settings]')"))
     c.close()
+    # nav, mega menu and footer fit a 320px phone (#21)
+    for name in ('Navigation', 'MegaMenu', 'Hero'):
+        body = open(os.path.join(ROOT, 'docs/components', name, 'preview.html')).read().split('<body', 1)[1].split('>', 1)[1].rsplit('</body>', 1)[0]
+        g = pg(body, first=True); g.set_viewport_size({'width': 320, 'height': 800}); g.wait_for_timeout(100)
+        if name == 'MegaMenu': g.click('[data-st-mega]'); g.wait_for_timeout(100)
+        w = g.evaluate("(()=>{let m=[0,''];for(const e of document.querySelectorAll('.st-nav, .st-nav *, .st-footer, .st-footer *'))if(e.getClientRects().length&&e.getBoundingClientRect().right>m[0])m=[e.getBoundingClientRect().right,e.tagName+'.'+e.className];return m})()")
+        ck(f'{name} preview: nothing runs past a 320px screen ({w[0]:.0f}px {w[1]})', w[0] <= 321)
     # controls
     g = pg('<input id="m" data-st-mask="(999) 999-9999" aria-label="Phone"><time id="cd" data-st-countdown datetime="2999-01-01T00:00:00Z"></time>')
     g.fill('#m', '555 123 4567 '); g.dispatch_event('#m', 'blur')

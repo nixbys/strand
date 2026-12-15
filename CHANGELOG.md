@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed (#21): the navbar (`st-nav`) wraps onto a second row on narrow screens instead of running off the edge, the mega menu stacks into one column below 640px, and the footer (`st-footer`) uses two columns on phones. The MegaMenu preview puts the panel inside the navbar, as a site would.
 
 ## 1.0.0 - 2026-12-14
 The first stable release. From here on, the classes, attributes, events, tokens, Sass variables and JavaScript functions listed in `docs/COMPATIBILITY.md` change only in a major version. Moving from 0.2: see `UPGRADING.md`.

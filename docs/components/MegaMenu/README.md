@@ -1,6 +1,6 @@
 # MegaMenu
 
-A full-width panel of product tiles under a nav trigger.
+A full-width panel of product tiles under a nav trigger. Below 640px the tiles and the feature card stack in one column.
 
 **The consumer provides** a `button[data-st-mega][aria-controls][aria-expanded]` and a `.st-mega` panel with that id, `hidden` by default. Click or Enter toggles it; Escape or an outside click closes it and returns focus to the trigger.
 
