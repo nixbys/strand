@@ -62,7 +62,7 @@ body { margin: 0; }
 .st-unavailable p { margin: 0; }
 
 /* ---------- Button ---------- */
-.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control-h, 36px); padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 500 13px/16px var(--font-sans); cursor: pointer; box-shadow: var(--shadow-xs); text-decoration: none; white-space: nowrap; transition: background var(--st-fast), border-color var(--st-fast), opacity var(--st-fast), transform var(--st-fast); }
+.st-btn { display: inline-flex; align-items: center; vertical-align: middle; justify-content: center; gap: 8px; height: var(--control-h, 36px); padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 500 13px/16px var(--font-sans); cursor: pointer; box-shadow: var(--shadow-xs); text-decoration: none; white-space: nowrap; transition: background var(--st-fast), border-color var(--st-fast), opacity var(--st-fast), transform var(--st-fast); }
 .st-btn:hover { background: var(--surface-sunken); }
 .st-btn:active { transform: translateY(1px); }
 .st-btn--solid { background: var(--inverse); color: var(--ink-inverse); border-color: transparent; }
@@ -328,6 +328,7 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 .st-table tbody tr:hover { background: var(--canvas-subtle); }
 .st-table tbody tr.is-selected { background: var(--accent-soft); }
 .st-table .num { font-family: var(--font-mono); font-size: 13px; text-align: end; }
+.st-table th.num { font: 500 12px/16px var(--font-sans); }
 .st-tablefoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--ink-muted); font: 400 13px/20px var(--font-sans); }
 .st-bulk { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; padding-block: 4px; padding-inline: 12px 4px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--ink); font: 500 13px/16px var(--font-sans); }
 

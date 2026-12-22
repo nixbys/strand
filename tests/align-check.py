@@ -2,7 +2,8 @@
 """Alignment audit. For every flex/grid row, children must share a top, centre, bottom or baseline edge.
 Flags: near-miss (edges differ by 1-10px on every axis), top-mismatch (top-aligned but heights differ 2-16px,
 so the smaller item looks too high) and first-line (an avatar or icon at the top of a taller text block whose
-centre misses the centre of the first line of text by 3-12px). Mark a deliberate case with data-st-align="top|reason". Usage: align-check.py <folder> [--widths 390,768,1280]"""
+centre misses the centre of the first line of text by 3-12px) and column (a table header aligned differently from
+the cells below it). Mark a deliberate case with data-st-align="top|reason". Usage: align-check.py <folder> [--widths 390,768,1280]"""
 import sys, glob, os, json, argparse, collections
 from playwright.sync_api import sync_playwright
 JS = r"""
@@ -43,6 +44,18 @@ JS = r"""
       if (!kind && off !== null && off > 3 && off <= 12 && !/center/.test(cs.alignItems)) kind = 'first-line';
       if (kind) res.push({kind, parent: sig(el), kids: ln.map(x => sig(x.k)).join(' | '), top: +st.toFixed(1), mid: +sm.toFixed(1), bot: +sb.toFixed(1), dh: +sh.toFixed(1)});
     }
+  });
+  // a header must line up the same way as the cells below it
+  const al = c => { const cs = getComputedStyle(c), v = cs.textAlign, rtl = cs.direction === 'rtl';
+    return v === 'left' ? (rtl ? 'end' : 'start') : v === 'right' ? (rtl ? 'start' : 'end') : v === 'center' ? 'center' : v.includes('end') ? 'end' : 'start'; };
+  document.querySelectorAll('table').forEach(t => {
+    const head = t.tHead && t.tHead.rows[0];
+    if (!head || !ok(t) || t.closest('[data-st-align]')) return;
+    [...head.cells].forEach((th, i) => {
+      if (!ok(th) || th.colSpan > 1) return;
+      const bad = [...t.tBodies].flatMap(b => [...b.rows]).map(r => r.cells[i]).filter(c => c && ok(c) && c.textContent.trim() && al(c) !== al(th));
+      if (bad.length) res.push({kind: 'column', parent: sig(t), kids: th.textContent.trim().slice(0, 24) + ' ' + al(th) + ' | ' + sig(bad[0]) + ' ' + al(bad[0]), top: 0, mid: 0, bot: 0, dh: 0});
+    });
   });
   return res;
 }

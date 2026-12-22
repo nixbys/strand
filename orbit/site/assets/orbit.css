@@ -26,6 +26,7 @@ a.st-side-item{text-decoration:none}.st-topbar .st-brand{font-size:18px}.contact
 
 /* brand showcase: each card carries its own theme */
 .orbit-persona { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
+.st-foot a.orbit-link-btn { color: inherit; text-decoration: underline; }
 .orbit-link-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; min-height: 24px; }
 .orbit-built { white-space: nowrap; } .orbit-built img { display: inline-block; vertical-align: -3px; margin-inline-end: 4px; }
 @media (min-width: 641px) { .orbit-fab { display: none; } }
