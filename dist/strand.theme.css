@@ -37,7 +37,7 @@
 .st-tp-hint { margin: 0; font-size: 12px; color: var(--ink-subtle); }
 .st-tp-con { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
 .st-tp-con th, .st-tp-con td { padding: 6px 8px; text-align: start; border-bottom: 1px solid var(--line); font-weight: 400; }
-.st-tp-con thead th { color: var(--ink-subtle); font-size: 12px; }
+.st-tp-con thead th { color: var(--ink-subtle); font-size: 12px; } .st-tp-con .num { text-align: end; } .st-tp-con td.num { font-family: var(--font-mono); font-size: 12px; }
 .st-tp-con tfoot td { color: var(--ink-muted); font-size: 12px; border: 0; }
 .st-tp-badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; }
 .st-tp-ok { background: var(--success-soft); color: var(--success); }

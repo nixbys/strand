@@ -7,7 +7,7 @@
   .st-switch input::after { forced-color-adjust: none !important; background: ButtonText !important; }
   .st-switch input:checked { forced-color-adjust: none !important; background: Highlight !important; border-color: Highlight !important; }
   .st-switch input:checked::after { background: HighlightText !important; }
-  .st-progress > span, .st-tabs [role="tab"][aria-selected="true"]::after, [aria-current="page"]::after { forced-color-adjust: none !important; background: Highlight !important; }
+  .st-progress > *, .st-tabs [role="tab"][aria-selected="true"]::after, [aria-current="page"]::after { forced-color-adjust: none !important; background: Highlight !important; }
   .st-badge, .st-dot, .st-bell-dot { border: 1px solid CanvasText !important; }
   .st-menu, .st-modal, .st-cmd, .st-toast, [popover] { border: 1px solid CanvasText !important; }
 }

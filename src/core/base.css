@@ -306,7 +306,7 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 .st-cursor span { margin-block: 12px 0; margin-inline: -2px 0; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--h, var(--hue-2)); color: var(--canvas); font: 600 11px/16px var(--font-sans); }
 
 .st-progress { height: 8px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-sunken); }
-.st-progress > span { display: block; height: 100%; width: var(--v, 0%); border-radius: var(--radius-pill); background: var(--accent); transition: width .5s var(--st-ease); }
+.st-progress > * { display: block; height: 100%; width: var(--v, 0%); border-radius: var(--radius-pill); background: var(--accent); transition: width .5s var(--st-ease); }
 .st-skel { display: block; height: 12px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--line) 50%, var(--surface-sunken) 100%); background-size: 200% 100%; animation: st-shimmer 1.4s linear infinite; }
 @keyframes st-shimmer { to { background-position: -200% 0; } }
 
@@ -329,6 +329,8 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 .st-table tbody tr.is-selected { background: var(--accent-soft); }
 .st-table .num { font-family: var(--font-mono); font-size: 13px; text-align: end; }
 .st-table th.num { font: 500 12px/16px var(--font-sans); }
+.st-table td code { white-space: nowrap; }
+.st-empty-cell { color: var(--ink-subtle); }
 .st-tablefoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--ink-muted); font: 400 13px/20px var(--font-sans); }
 .st-bulk { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; padding-block: 4px; padding-inline: 12px 4px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--ink); font: 500 13px/16px var(--font-sans); }
 
