@@ -1,4 +1,4 @@
-/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions and history (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -143,12 +143,14 @@
   function keep(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function same(a, b) { return a && b && a.title === b.title && a.href === b.href; }
   function resume(host) {
-    if (host.__rs || host.dataset.resume === 'off') return; host.__rs = 1;
-    var m = $('video', host), s = load('st-mini', null); if (!m) return;
-    m.addEventListener('loadedmetadata', function () { if (s && s.src === m.currentSrc && s.t > 0 && s.t < m.duration - 1) m.currentTime = s.t; });
+    if (host.__rs) return; host.__rs = 1;
+    var m = $('video', host), s = load('st-mini', null), off = host.dataset.resume === 'off'; if (!m) return;
+    if (!off) m.addEventListener('loadedmetadata', function () { if (s && s.src === m.currentSrc && s.t > 0 && s.t < m.duration - 1) m.currentTime = s.t; });
     W.addEventListener('pagehide', function () {
-      if (m.currentTime > 1 && !m.ended) keep('st-mini', { src: m.currentSrc, poster: m.poster, title: host.dataset.label || D.title, href: W.location.href.split('#')[0], t: Math.floor(m.currentTime) });
-      else if (m.ended) keep('st-mini', null);
+      if (m.currentTime <= 1) return;
+      function it() { return { src: m.currentSrc, poster: m.poster, title: host.dataset.label || D.title, href: W.location.href.split('#')[0], t: m.ended ? 0 : Math.floor(m.currentTime) }; }
+      record(it()); // only while watch history is on
+      if (off) return; if (m.ended) keep('st-mini', null); else keep('st-mini', it());
     });
   }
   var mp = null;
@@ -281,12 +283,80 @@
     settle();
   }
 
+  /* ---------- subscribe and the new-video bell ----------
+     <button class="st-btn st-btn--primary" data-st-subscribe="Channel name">Subscribe</button> (data-on="true" when already subscribed).
+     It reads Subscribe or Subscribed; once subscribed, a bell beside it turns alerts for new videos on and off (data-notify="on").
+     Fires st:subscribe { channel, on } and st:notify { channel, on }; the site keeps the state. */
+  function subscribe(b) {
+    if (b.__sb) return; b.__sb = 1;
+    var ch = b.dataset.stSubscribe, bell = D.createElement('button');
+    bell.type = 'button'; bell.className = 'st-btn st-btn--icon' + (b.classList.contains('st-btn--sm') ? ' st-btn--sm' : '');
+    bell.setAttribute('aria-label', 'Alerts for new videos from ' + ch); bell.setAttribute('aria-pressed', b.dataset.notify === 'on'); bell.innerHTML = ic('bell');
+    b.after(bell);
+    function sync() { var on = b.dataset.on === 'true'; b.textContent = on ? 'Subscribed' : 'Subscribe'; b.classList.toggle('st-btn--primary', !on); bell.hidden = !on; }
+    b.addEventListener('click', function () {
+      var on = b.dataset.on !== 'true'; b.dataset.on = on; if (!on) bell.setAttribute('aria-pressed', 'false'); sync();
+      emit(b, 'st:subscribe', { channel: ch, on: on }); S.toast({ tone: on ? 'success' : 'info', title: on ? 'Subscribed' : 'Unsubscribed', text: ch });
+    });
+    bell.addEventListener('click', function () {
+      var on = bell.getAttribute('aria-pressed') !== 'true'; bell.setAttribute('aria-pressed', on); emit(b, 'st:notify', { channel: ch, on: on });
+      S.toast({ title: on ? 'Alerts on' : 'Alerts off', text: (on ? 'You will hear about new videos from ' : 'No more alerts for new videos from ') + ch + '.' });
+    });
+    sync();
+  }
+
+  /* ---------- watch history: off until the reader turns it on ----------
+     <section data-st-history aria-label="Watch history"></section> shows the list, a switch to keep history and Clear all.
+     While it is on, the watch page player records the video and where the reader stopped. It lives in localStorage, in this
+     browser only (at most 100 videos); turning it off stops recording, and Clear all (with Undo) or Remove deletes entries. */
+  function hist(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('st-history') || '[]'); if (v && v.length) localStorage.setItem('st-history', JSON.stringify(v.slice(0, 100))); else localStorage.removeItem('st-history'); } catch (e) { } return []; }
+  function histOn(v) { try { if (v === undefined) return localStorage.getItem('st-history-on') === '1'; if (v) localStorage.setItem('st-history-on', '1'); else localStorage.removeItem('st-history-on'); } catch (e) { } return false; }
+  function record(it) { if (!histOn()) return; var h = hist().filter(function (x) { return !same(x, it); }); it.at = Date.now(); h.unshift(it); hist(h); }
+  function clock(t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function ago(ms) {
+    var s = (Date.now() - ms) / 1000, f = W.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(D.documentElement.lang || 'en', { numeric: 'auto' }) : null;
+    var u = s < 60 ? ['second', s] : s < 3600 ? ['minute', s / 60] : s < 86400 ? ['hour', s / 3600] : ['day', s / 86400];
+    return f ? f.format(-Math.round(u[1]), u[0]) : Math.round(u[1]) + ' ' + u[0] + 's ago';
+  }
+  var histN = 0;
+  function history(host) {
+    if (host.__hi) return; host.__hi = 1;
+    var id = 'st-hist-' + (++histN);
+    host.innerHTML = '<div class="st-history-bar"><div class="st-history-on"><label class="st-switch"><input type="checkbox" role="switch" id="' + id + '"><span></span></label><label for="' + id + '">Keep watch history</label></div>' +
+      '<button type="button" class="st-btn st-btn--sm" data-a="clear">' + ic('trash') + 'Clear all</button></div><ol class="st-history-list"></ol><div class="st-empty"><h3></h3><p></p></div>';
+    var sw = $('input', host), list = $('ol', host), empty = $('.st-empty', host), clear = $('[data-a="clear"]', host);
+    function render() {
+      var h = hist(), on = histOn(); sw.checked = on; list.textContent = ''; clear.disabled = !h.length;
+      h.forEach(function (it, i) {
+        var li = D.createElement('li'), a = D.createElement('a'), th = D.createElement('div'), tx = D.createElement('div'), b = D.createElement('b'), sm = D.createElement('small'), rm = D.createElement('button');
+        a.href = it.href || '#'; if (!/^https?:$/.test(a.protocol)) a.removeAttribute('href');
+        th.className = 'st-thumb'; if (it.poster) { var img = D.createElement('img'); img.src = it.poster; img.alt = ''; img.loading = 'lazy'; th.appendChild(img); }
+        b.textContent = it.title; sm.textContent = (it.t ? 'Stopped at ' + clock(it.t) + ' - ' : '') + ago(it.at);
+        tx.append(b, sm); a.append(th, tx);
+        rm.type = 'button'; rm.className = 'st-btn st-btn--ghost st-btn--icon st-btn--sm'; rm.setAttribute('aria-label', 'Remove ' + it.title + ' from history'); rm.innerHTML = ic('x');
+        rm.addEventListener('click', function () { var x = hist(); x.splice(i, 1); hist(x); render(); var n = $('button', list) || sw; n.focus(); });
+        li.append(a, rm); list.appendChild(li);
+      });
+      empty.hidden = h.length > 0; list.hidden = !h.length;
+      $('h3', empty).textContent = on ? 'Nothing watched yet' : 'Watch history is off';
+      $('p', empty).textContent = on ? 'Videos you watch show up here, with where you stopped.' : 'Turn it on to find videos you watched again. It stays in this browser and you can clear it at any time.';
+    }
+    sw.addEventListener('change', function () { histOn(sw.checked); render(); S.toast({ title: sw.checked ? 'Watch history on' : 'Watch history off', text: sw.checked ? 'Videos you watch from now on are kept in this browser.' : 'New videos are no longer kept. Clear all deletes the ones already here.' }); });
+    clear.addEventListener('click', function () {
+      var old = hist(); hist([]); render(); sw.focus();
+      S.toast({ title: 'History cleared', text: old.length + (old.length === 1 ? ' video' : ' videos') + ' removed.', action: 'Undo', onAction: function () { hist(old); render(); } });
+    });
+    render();
+  }
+
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
     $$('dialog.st-save', r).forEach(save);
     $$('[data-st-player]', r).forEach(resume);
     $$('[data-st-shorts]', r).forEach(shorts);
+    $$('[data-st-subscribe]', r).forEach(subscribe);
+    $$('[data-st-history]', r).forEach(history);
     if (r === D) mini();
   });
 })();
