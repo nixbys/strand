@@ -1,4 +1,4 @@
-/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history and comments (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history, comments and live chat (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -410,6 +410,38 @@
       total(); emit(host, 'st:comment', { text: t, reply: !!f.__top });
     });
   }
+  // Live chat: follows the newest message while the reader is at the end; once they scroll up, a button counts new messages and jumps back.
+  // An observed marker after the last message says whether the reader is at the end, so there is no scroll listener.
+  function livechat(host) {
+    if (host.__lc) return; host.__lc = 1;
+    var log = $('.st-livechat-log', host), form = $('form', host), max = +host.dataset.max || 200, unread = 0, atEnd = true;
+    var end = D.createElement('div'), jump = D.createElement('button');
+    end.className = 'st-livechat-end'; log.appendChild(end);
+    jump.type = 'button'; jump.className = 'st-btn st-btn--sm st-livechat-jump'; jump.hidden = true; log.after(jump);
+    function down() { log.scrollTop = log.scrollHeight; }
+    function seen() { unread = 0; jump.hidden = true; }
+    if (W.IntersectionObserver) new IntersectionObserver(function (e) {
+      atEnd = e[e.length - 1].isIntersecting;
+      if (atEnd) { if (D.activeElement === jump) log.focus(); seen(); }
+    }, { root: log }).observe(end);
+    jump.addEventListener('click', function () { down(); log.focus(); seen(); });
+    function add(m) {
+      var d = D.createElement('div'), b = D.createElement('b');
+      d.className = 'st-lc-msg' + (m.mine ? ' st-lc-msg--me' : ''); b.textContent = m.name; d.append(b, ' ', m.text);
+      log.insertBefore(d, end);
+      var all = $$('.st-lc-msg', log); if (all.length > max) all[0].remove();
+      if (atEnd || m.mine) down();
+      else { unread++; jump.textContent = unread + (unread === 1 ? ' new message' : ' new messages'); jump.hidden = false; }
+      return d;
+    }
+    host.stChat = { add: add };
+    down();
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault(); var i = $('input', form), t = i.value.trim(); if (!t) return;
+      add({ name: host.dataset.me || 'You', text: t, mine: true }); i.value = '';
+      emit(host, 'st:chat', { text: t });
+    });
+  }
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
@@ -419,6 +451,7 @@
     $$('[data-st-subscribe]', r).forEach(subscribe);
     $$('[data-st-history]', r).forEach(history);
     $$('[data-st-comments]', r).forEach(comments);
+    $$('[data-st-livechat]', r).forEach(livechat);
     if (r === D) mini();
   });
 })();
