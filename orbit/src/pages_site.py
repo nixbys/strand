@@ -58,8 +58,10 @@ def vcard(i,v,href='watch.html',prog=0,preview=False):
     pv=' data-preview="demo.mp4"' if preview else ''
     pg=f'<span class="st-vprog" style="--p:{prog}%"><span class="st-sr">Watched {prog}%</span></span>' if prog else ''
     return f'<a class="st-vcard" href="{href}"{pv}><div class="st-thumb">{A(i+40,320,180)}<span class="st-dur">{v[4]}</span>{pg}</div><div><h4>{v[0]}</h4><small>{v[1]}</small><small>{v[2]} - {v[3]}</small></div></a>'
+# a card with an Add to queue button on its thumbnail (video module)
+def vq(i,v,card): return f'<div class="st-vq">{card}<button class="st-btn st-btn--icon st-btn--sm" data-st-queue-add data-src="demo.mp4" data-poster="poster.webp" data-title="{v[0]}" data-href="watch.html" aria-label="Add to queue: {v[0]}">{I("plus")}</button></div>'
 def videos():
-    return main('Videos',hero('Videos','Learn, watch and share','Tutorials, talks and community recaps.')+f'{CONTAINER}{chips("cf",["All","Tutorials","Talks","Community","Live","Shorts","Recently uploaded","Watched","Design","Accessibility","Privacy","Releases"]).replace('class="st-cluster"','class="st-chiprow" style="margin-bottom:20px"',1)}<div class="st-vgrid">{"".join(vcard(i,v,prog=[40,85][i] if i<2 else 0,preview=True) for i,v in enumerate(VID))}</div></div>','videos.html')+foot_scripts()
+    return main('Videos',hero('Videos','Learn, watch and share','Tutorials, talks and community recaps.')+f'{CONTAINER}{chips("cf",["All","Tutorials","Talks","Community","Live","Shorts","Recently uploaded","Watched","Design","Accessibility","Privacy","Releases"]).replace('class="st-cluster"','class="st-chiprow" style="margin-bottom:20px"',1)}<div class="st-vgrid">{"".join(vq(i,v,vcard(i,v,prog=[40,85][i] if i<2 else 0,preview=True)) for i,v in enumerate(VID))}</div></div>','videos.html')+foot_scripts()
 # The "Orbit basics" playlist: indexes into VID, in playlist order
 PL=[0,2,4,1,5,3]
 def plitem(i,cur=False):
