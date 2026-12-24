@@ -1062,6 +1062,24 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-history-list b { display: block; font: 500 15px/20px var(--font-sans); }
 .st-history-list small { color: var(--ink-muted); font-size: 13px; line-height: 18px; }
 @media (max-width: 599.98px) { .st-history-list a { grid-template-columns: 112px minmax(0, 1fr); } }
+/* Comments: sort, pinned, creator heart, threads */
+.st-vcomments { display: grid; gap: 16px; }
+.st-vc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .st-vc-head h2 { margin: 0; }
+.st-vc-head label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-muted); } .st-vc-head select { inline-size: auto; }
+.st-vc-form { display: flex; gap: 8px; align-items: center; } .st-vc-form > .st-input { flex: 1; min-width: 0; }
+.st-vc-form--reply { margin-block-start: 8px; }
+.st-vc-list, .st-vc-replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.st-vc-replies { margin-block-start: 12px; gap: 16px; }
+.st-vc { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.st-vc-pin { margin: 0 0 2px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); } .st-vc-pin svg { inline-size: 14px; block-size: 14px; }
+.st-vc-by { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); } .st-vc-by b { color: var(--ink); font-weight: 600; }
+.st-vc-text { margin: 4px 0 0; overflow-wrap: anywhere; }
+.st-vc-acts { display: flex; align-items: center; gap: 4px; margin-block-start: 2px; margin-inline-start: -8px; font-size: 13px; color: var(--ink-muted); }
+.st-vc-acts [data-n] { min-inline-size: 2ch; margin-inline-end: 8px; }
+.st-vc-like[aria-pressed="true"] { color: var(--accent); } .st-vc-like[aria-pressed="true"] svg { fill: currentColor; }
+.st-vc-heart { position: relative; display: inline-grid; margin-inline: 4px 12px; } .st-vc-heart .st-avatar { inline-size: 22px; block-size: 22px; font-size: 9px; }
+.st-vc-heart svg { position: absolute; inset-block-end: -3px; inset-inline-end: -5px; inline-size: 13px; block-size: 13px; fill: var(--accent); stroke: var(--canvas); stroke-width: 2px; }
+.st-vc-more { margin-inline-start: -8px; color: var(--accent); } .st-vc-more svg { transition: transform var(--dur-fast); } .st-vc-more[aria-expanded="true"] svg { transform: rotate(180deg); }
 /* hotkeys */
 .st-keys .st-kbd, .st-hk-sheet .st-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface); font: 500 12px var(--font-mono); color: var(--ink); box-sizing: border-box; }
 .st-keys { display: inline-flex; gap: 4px; align-items: center; } .st-keys span { color: var(--ink-muted); font-size: 12px; }
