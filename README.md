@@ -25,7 +25,7 @@ All documentation, by topic: [`docs/`](docs/README.md).
 <script src="dist/strand.kanban.min.js"></script>
 ```
 
-Wrap your page in `class="st-stage"`. Every module requires core. `strand.all` holds core and every module except `video` (playlists, queue, shorts, channels, subscriptions, watch history, comments and live chat for video sites), which you add after `player` when you need it.
+Wrap your page in `class="st-stage"`. Every module requires core. `strand.all` holds core and every module except `video` (playlists, queue, shorts, channels, subscriptions, watch history, comments, live chat and upload for video sites), which you add after `player` when you need it.
 
 Custom bundle: `node tools/strand-build.mjs --list` shows sizes; `node tools/strand-build.mjs core kanban theme` builds one file.
 
