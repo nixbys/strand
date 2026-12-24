@@ -78,7 +78,7 @@ def playlist():
 def watch():
     rec=''.join(vcard(i,v) for i,v in enumerate(VID[1:5]))
     def vc(id_,n,ini,h,t,ago,x,likes,pin=False,heart=False,creator=False,rep=()):
-        acts=(f'<div class="st-vc-acts"><button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like"><i data-icon="thumbs-up"></i></button><span data-n>{likes}</span>'
+        acts=(f'<div class="st-vc-acts"><button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like"><i data-icon="thumb-up"></i></button><span data-n>{likes}</span>'
               +(f'<span class="st-vc-heart" role="img" aria-label="Hearted by Orbit Team">{av("OT",3,"sm")}<i data-icon="heart"></i></span>' if heart else '')
               +'<button type="button" class="st-btn st-btn--ghost st-btn--sm" data-a="reply">Reply</button></div>')
         more=(f'<button type="button" class="st-btn st-btn--ghost st-btn--sm st-vc-more" aria-expanded="false" aria-controls="{id_}-r"><i data-icon="chevron-down"></i><span>{len(rep)} {"reply" if len(rep)==1 else "replies"}</span></button><ol class="st-vc-replies" id="{id_}-r" hidden>'+''.join(vc(*r) for r in rep)+'</ol>') if rep else ''

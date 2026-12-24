@@ -54,11 +54,6 @@ def _icon_map():
     block=base[base.index('var ICONS = {'):base.index('\n  };',base.index('var ICONS = {'))]
     icons=dict(re.findall(r"^\s*'?([\w-]+)'?:\s*'([^']*)',?\s*$",block,flags=re.M))
     flip=set(re.findall(r"'([\w-]+)': 1",re.search(r'var FLIP = \{([^}]*)\}',base).group(1)))
-    # icons a module adds with Strand.addIcons, such as thumbs-up in video
-    for f in sorted(os.listdir(DIST)):
-        if f.startswith('strand.') and f.endswith('.js') and '.min.' not in f and f not in ('strand.core.js','strand.all.js'):
-            for b in re.findall(r'addIcons\(\{(.*?)\n\s*\}\);',open(os.path.join(DIST,f)).read(),flags=re.S):
-                for k,v in re.findall(r"^\s*'?([\w-]+)'?:\s*'([^']*)',?\s*$",b,flags=re.M): icons.setdefault(k,v)
     return icons,flip
 ICONS,FLIP=_icon_map()
 def _svg(m):

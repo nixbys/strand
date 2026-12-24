@@ -1242,8 +1242,7 @@
     'skip-next': '<path d="M6 6v12l9-6zM18 6v12"/>',
     repeat: '<path d="m17 2 3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
     shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
-    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
-    'thumbs-up': '<path d="M7 10v10H4V10zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/>'
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'
   });
   function ic(n) { return S.icon(n); }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
@@ -1590,7 +1589,7 @@
     function item(text) {
       var li = D.createElement('li'); li.className = 'st-vc'; li.dataset.likes = 0; li.dataset.time = new Date().toISOString();
       li.innerHTML = '<span class="st-avatar st-avatar--sm" aria-hidden="true">' + esc(me) + '</span><div><p class="st-vc-by"><b>You</b> <time>Just now</time></p><p class="st-vc-text"></p><div class="st-vc-acts">'
-        + '<button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like">' + ic('thumbs-up') + '</button><span data-n>0</span>'
+        + '<button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like">' + ic('thumb-up') + '</button><span data-n>0</span>'
         + '<button type="button" class="st-btn st-btn--ghost st-btn--sm" data-a="reply">Reply</button></div></div>';
       $('.st-vc-text', li).textContent = text; return li;
     }
