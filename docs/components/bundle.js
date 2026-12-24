@@ -1230,7 +1230,7 @@
   D.addEventListener('pointerout', function (e) { var c = e.target.closest && e.target.closest('.st-vcard[data-preview]'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) unpreview(c); });
   S.player = player; hook(function (r) { $$('[data-st-player]', r).forEach(player); });
 })();
-/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1431,11 +1431,94 @@
     S.toast({ tone: 'success', title: 'Added to queue', text: it.title });
   });
 
+  /* ---------- short vertical videos ----------
+     <section class="st-shorts" data-st-shorts aria-roledescription="carousel" aria-label="Shorts">
+       <div class="st-shorts-track" tabindex="0" role="group" aria-label="Shorts">
+         <article class="st-short" aria-label="1 of 6" data-title="Title"> <video width="720" height="1280" ...><track kind="captions" ...></video>
+           <div class="st-short-info">...</div> <div class="st-short-actions">...</div> </article> ... </div> </section>
+     Native scrolling and snapping move between shorts (swipe, wheel, arrow keys on the focused track). Only the short on
+     screen plays, muted, and only while the feed is in view; with reduced motion nothing starts by itself. Previous and
+     next, sound and captions are buttons; on the focused track K or Space plays and pauses, M toggles sound, C captions. */
+  var RM = W.matchMedia('(prefers-reduced-motion: reduce)');
+  function shorts(host) {
+    if (host.__sh) return; host.__sh = 1;
+    var track = $('.st-shorts-track', host), items = $$('.st-short', track), n = items.length;
+    var cur = -1, want = -1, sound = false, cc = true, inView = false, held = false, settleT;
+    var live = D.createElement('p'); live.className = 'st-sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); host.appendChild(live);
+    var nav = D.createElement('div'); nav.className = 'st-shorts-nav';
+    nav.innerHTML = btn('prev', 'Previous short', 'chevron-up') + btn('next', 'Next short', 'chevron-down') + btn('sound', 'Sound', 'volume-x', false) + btn('cc', 'Captions', 'captions', true);
+    host.insertBefore(nav, track);
+    var pb = $('[data-a="prev"]', nav), nb = $('[data-a="next"]', nav), sb = $('[data-a="sound"]', nav), cb = $('[data-a="cc"]', nav);
+    function vid(i) { return items[i] && $('video', items[i]); }
+    items.forEach(function (it, i) {
+      it.setAttribute('role', 'group'); it.setAttribute('aria-roledescription', 'slide'); if (!it.hasAttribute('aria-label')) it.setAttribute('aria-label', (i + 1) + ' of ' + n);
+      var v = vid(i); v.muted = true; v.loop = true; v.playsInline = true; v.removeAttribute('autoplay'); v.removeAttribute('controls');
+      it.insertAdjacentHTML('afterbegin', '<button type="button" class="st-short-tap" aria-label="Play">' + ic('play') + '</button>');
+      // Captions are drawn here, above the title, instead of by the browser at the very bottom where the title sits
+      var cap = D.createElement('div'), tr = v.textTracks[0]; cap.className = 'st-short-cap'; cap.hidden = true; it.appendChild(cap);
+      if (tr) { tr.mode = 'hidden'; tr.addEventListener('cuechange', function () { caption(cap, tr); }); }
+      v.addEventListener('play', function () { tap(i); }); v.addEventListener('pause', function () { tap(i); });
+      tap(i);
+    });
+    function caption(cap, tr) {
+      var t = []; for (var k = 0; tr.activeCues && k < tr.activeCues.length; k++) t.push(tr.activeCues[k].text.replace(/<[^>]*>/g, ''));
+      cap.textContent = cc ? t.join('\n') : ''; cap.hidden = !cap.textContent;
+    }
+    function tap(i) { var b = $('.st-short-tap', items[i]), p = vid(i).paused; b.setAttribute('aria-label', p ? 'Play' : 'Pause'); b.dataset.paused = p; }
+    function near() {
+      var mid = track.getBoundingClientRect().top + track.clientHeight / 2, best = 0, d = Infinity;
+      items.forEach(function (it, i) { var r = it.getBoundingClientRect(), x = Math.abs(r.top + r.height / 2 - mid); if (x < d) { d = x; best = i; } });
+      return best;
+    }
+    function play() {
+      items.forEach(function (it, j) { if (j !== cur) vid(j).pause(); });
+      var v = vid(cur); if (!v) return;
+      v.muted = !sound;
+      if (!inView || held || RM.matches) { if (!inView) v.pause(); return; }
+      v.play().catch(function () { if (!v.muted) { setSound(false); v.play().catch(function () { }); } });
+    }
+    function settle() {
+      want = -1; var i = near();
+      if (i !== cur) {
+        var first = cur < 0; cur = i; held = false;
+        if (!first) live.textContent = 'Short ' + (i + 1) + ' of ' + n + (items[i].dataset.title ? ': ' + items[i].dataset.title : '');
+      }
+      var f = D.activeElement;
+      pb.disabled = cur === 0; nb.disabled = cur === n - 1;
+      if (f === pb && pb.disabled) nb.focus(); else if (f === nb && nb.disabled) pb.focus();
+      play();
+    }
+    function go(step) {
+      var t = Math.max(0, Math.min(n - 1, (want >= 0 ? want : near()) + step)); want = t;
+      track.scrollTo({ top: items[t].offsetTop - (track.clientHeight - items[t].offsetHeight) / 2 });
+    }
+    function setSound(on) { sound = on; sb.setAttribute('aria-pressed', on); sb.innerHTML = ic(on ? 'volume' : 'volume-x'); var v = vid(cur); if (v) v.muted = !on; }
+    function toggle() { var v = vid(cur); if (!v) return; if (v.paused) { held = false; v.muted = !sound; v.play().catch(function () { }); } else { held = true; v.pause(); } }
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
+      if (a === 'prev' || a === 'next') go(a === 'next' ? 1 : -1);
+      if (a === 'sound') { setSound(!sound); var v = vid(cur); if (sound && v && v.paused && !held) v.play().catch(function () { }); }
+      if (a === 'cc') { cc = !cc; b.setAttribute('aria-pressed', cc); items.forEach(function (it, j) { var tr = vid(j).textTracks[0]; if (tr) caption($('.st-short-cap', it), tr); }); }
+    });
+    track.addEventListener('click', function (e) { var b = e.target.closest('.st-short-tap'); if (!b) return; var i = items.indexOf(b.parentNode); if (i !== cur) { go(i - cur); return; } toggle(); });
+    track.addEventListener('keydown', function (e) {
+      if (e.target !== track || e.ctrlKey || e.metaKey || e.altKey) return; var k = e.key.toLowerCase();
+      if (k === 'k' || k === ' ') { e.preventDefault(); toggle(); } else if (k === 'm') { $('[data-a="sound"]', nav).click(); } else if (k === 'c') { cb.click(); }
+    });
+    if ('onscrollend' in W) track.addEventListener('scrollend', settle);
+    else track.addEventListener('scroll', function () { clearTimeout(settleT); settleT = setTimeout(settle, 120); });
+    if (W.IntersectionObserver) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; play(); }, { threshold: 0.5 }).observe(track);
+    else inView = true;
+    RM.addEventListener && RM.addEventListener('change', play);
+    settle();
+  }
+
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
     $$('dialog.st-save', r).forEach(save);
     $$('[data-st-player]', r).forEach(resume);
+    $$('[data-st-shorts]', r).forEach(shorts);
     if (r === D) mini();
   });
 })();
