@@ -7,8 +7,10 @@ Fails (exit 1) when, on the demo pages that use them:
   contrast with "more contrast", secondary text is not full strength
   glass    with "reduced transparency", a header bar is still see-through
   print    navigation bars print, or text prints light on a dark page (dark theme)
+  dark     in the dark theme, a block covering over 10% of the screen is much lighter than the page
+           (pictures excepted), or the tour backdrop lightens the page in either theme
 Needs: pip install playwright && playwright install chromium"""
-import argparse, asyncio, os, subprocess, sys, time
+import argparse, asyncio, glob, os, subprocess, sys, time
 from playwright.async_api import async_playwright
 
 ap = argparse.ArgumentParser(); ap.add_argument('folder'); ap.add_argument('--port', type=int, default=8798)
@@ -59,6 +61,41 @@ async def main():
                 g = await pg.evaluate(f"() => {{ const e = document.querySelector('{sel}'); if (!e) return null; const s = getComputedStyle(e); return [s.backgroundColor, s.backdropFilter]; }}")
                 need(bool(g) and g[1] == 'none' and not g[0].startswith('rgba') and 'color(' not in g[0], 'glass', f'{page} {sel} solid {g}')
             await ctx.close()
+
+            # dark theme: large surfaces stay dark; backdrops darken in both themes
+            LIGHT = r"""() => { const lum = c => { const m = c.match(/[\d.]+/g); if (!m || (m.length > 3 && +m[3] < .5)) return -1;
+                const f = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(+m[0]) + .7152 * f(+m[1]) + .0722 * f(+m[2]); };
+              const page = lum([document.body, document.documentElement].map(x => getComputedStyle(x).backgroundColor).find(c => !/, 0\)$/.test(c) && c !== 'transparent') || 'rgb(255, 255, 255)'), out = [];
+              for (const e of document.querySelectorAll('body *')) {
+                if (e.closest('img, picture, video, canvas, svg, .st-art, [popover], dialog, [hidden]')) continue;
+                const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || s.backgroundImage !== 'none') continue;
+                const r = e.getBoundingClientRect(); if (r.width * r.height < innerWidth * innerHeight * .1) continue;
+                const l = lum(s.backgroundColor); if (l > .4 && l - page > .3) out.push(e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0] + ' ' + s.backgroundColor);
+              }
+              return out.slice(0, 3); }"""
+            ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, color_scheme='dark')
+            await ctx.add_init_script("try{localStorage.setItem('st-scheme','dark');localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))}catch(e){}")
+            pg = await ctx.new_page(); light = []
+            for f in sorted(glob.glob(os.path.join(a.folder, '*.html'))):
+                await pg.goto(base + os.path.basename(f)); await pg.wait_for_timeout(150)
+                light += [os.path.basename(f) + ': ' + x for x in await pg.evaluate(LIGHT)]
+            need(not light, 'dark', 'no large light blocks in the dark theme ' + str(light[:5]))
+            await ctx.close()
+            for scheme in ('light', 'dark'):
+                ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, color_scheme=scheme)
+                await ctx.add_init_script(f"try{{localStorage.setItem('st-scheme','{scheme}')}}catch(e){{}}")
+                pg = await ctx.new_page(); await pg.goto(base + 'admin.html'); await pg.wait_for_timeout(300)
+                t = await pg.evaluate("""() => { const b = document.querySelector('[data-st-tour-start]'); if (b) b.click();
+                    return new Promise(r => setTimeout(() => { const e = document.querySelector('.st-tour-target'); if (!e) return r(null);
+                      const sh = getComputedStyle(e).boxShadow.match(/rgba?\\([^)]*\\)/g) || []; r([sh[sh.length - 1], [document.body, document.documentElement].map(x => getComputedStyle(x).backgroundColor).find(c => !/, 0\\)$/.test(c) && c !== 'transparent') || 'rgb(255, 255, 255)']); }, 400)); }""")
+                if t:
+                    n = lambda c: [float(x) for x in c[c.index('(') + 1:-1].split(',')]
+                    sc, bg = n(t[0]), n(t[1]); al = sc[3] if len(sc) > 3 else 1
+                    mix = [sc[i] * al + bg[i] * (1 - al) for i in range(3)]
+                    need(sum(mix) <= sum(bg[:3]) + 3, 'dark', f'{scheme} tour backdrop darkens the page {t}')
+                else:
+                    need(False, 'dark', f'{scheme} tour did not start on admin.html')
+                await ctx.close()
 
             # print, in the dark theme
             ctx = await b.new_context(viewport={'width': 1280, 'height': 900}, color_scheme='dark')

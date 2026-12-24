@@ -92,6 +92,9 @@
     more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
     sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
     logout: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+    'align-left': '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>',
+    'align-center': '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+    'align-right': '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
     list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
     chart: '<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>'
   };
@@ -449,8 +452,9 @@
   }
   // Draw at the real width so 12px labels stay 12px on phones; redraw when the width changes
   function fit(el, draw) { var last = Math.round(el.clientWidth); if (W.ResizeObserver) new ResizeObserver(function () { var w = Math.round(el.clientWidth); if (w && w !== last) { last = w; draw(); } }).observe(el); }
-  function wide(el) { return Math.max(280, Math.round(el.clientWidth) || 640); }
-  function niceMax(v) { var p = Math.pow(10, Math.floor(Math.log10(v || 1))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+  function wide(el) { return Math.max(200, Math.round(el.clientWidth) || 640); }
+  // the top of the axis is four round steps (0, 10, 20, 30, 40), not the max split in four
+  function niceMax(v) { var s = (v || 1) / 4, p = Math.pow(10, Math.floor(Math.log10(s))), n = s / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p * 4; }
   function line(el, o) {
     el.classList.add('st-chart'); el.innerHTML = '';
     var W_, H_ = o.height || 260, m = { l: 40, r: 16, t: 12, b: 28 }, iw, ih = H_ - m.t - m.b;
@@ -562,7 +566,7 @@
         desc(f, showErr(err, msg, (f.id || 'f') + '-err', at).id, 1);
       } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });
-    $$('fieldset[data-st-required]', form).forEach(function (g) {   // a group needs one choice
+    $$('fieldset[data-st-required], fieldset:has(input[type=radio][required])', form).forEach(function (g) {   // a group needs one choice
       var f = $('input', g), err = $('.st-error', g), msg = g.getAttribute('data-error') || 'Select an option.';
       if (f && !$('input:checked', g)) {
         ok = false; first = first || f; errs.push({ f: f, msg: msg }); g.setAttribute('data-invalid', '');

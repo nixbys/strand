@@ -38,6 +38,8 @@ JS = r"""()=>{
    if(!shown(e))return;const f=parseFloat(getComputedStyle(e).fontSize);if(f<16)out.push(['zoom',d(e),f+'px'])});
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){if(!n.textContent.trim())continue;const e=n.parentElement;if(!e||e.closest('svg')||!shown(e))continue;const f=parseFloat(getComputedStyle(e).fontSize);if(f>0&&f<11)out.push(['tiny',d(e),f+'px'])}
+ // SVG text: the computed size ignores viewBox scaling, so measure the drawn glyphs (drawn height / layout height)
+ document.querySelectorAll('svg text').forEach(t=>{if(!t.textContent.trim()||!shown(t))return;const r=t.getBoundingClientRect(),m=t.getBBox?t.getBBox():null,sc=m&&m.height?r.height/m.height:1,f=parseFloat(getComputedStyle(t).fontSize)*sc;if(f>0&&f<11)out.push(['tiny',d(t)+' (svg)',f.toFixed(1)+'px'])});
  let top=0;document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if((s.position==='fixed'||s.position==='sticky')&&shown(e)&&!e.closest('dialog,[popover]')){const r=e.getBoundingClientRect();if(r.top<=1&&r.bottom>0&&r.height<innerHeight*.9)top=Math.max(top,r.bottom)}});
  const bars=[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);if(s.position!=='fixed'||!shown(e)||e.closest('dialog,[popover],.st-consent,.st-toast,[role=status],[role=alert]'))return false;const r=e.getBoundingClientRect();return r.bottom>=innerHeight-1&&r.top>innerHeight/2&&r.width>innerWidth*.6});
  let bottom=0;bars.forEach(b=>bottom=Math.max(bottom,innerHeight-b.getBoundingClientRect().top));

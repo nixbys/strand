@@ -88,9 +88,10 @@
 .st-btn--start { gap: 10px; font-weight: 700; }
 .st-btn--start .st-ico { inline-size: 20px; block-size: 20px; }
 /* interruption card: stops people to tell them one important thing before they go on */
-.st-interrupt { display: grid; gap: 16px; padding: clamp(24px, 5vw, 48px); border-radius: var(--radius-lg); background: var(--accent); color: var(--on-accent); }
+.st-interrupt { display: grid; gap: 16px; padding: clamp(24px, 5vw, 48px); border-radius: var(--radius-lg); background: var(--inverse); color: var(--ink-inverse); } /* a pause, not an error: weight without the alarm colour */
 .st-interrupt :is(h1, h2, p) { margin: 0; color: inherit; } .st-interrupt a:not(.st-btn) { color: inherit; }
 .st-interrupt .st-btn { border-color: transparent; }
+[data-theme="dark"] .st-interrupt { background: var(--canvas-subtle); color: var(--ink); border: 1px solid var(--line-strong); } /* a large light block would glare in the dark theme */ [data-theme="dark"] .st-interrupt .st-btn { border-color: var(--line-control); }
 /* confirmation panel: the end of a service, with the reference */
 .st-confirmation { display: grid; gap: 12px; justify-items: center; padding: clamp(24px, 5vw, 40px); text-align: center; border-radius: var(--radius-lg); border: 2px solid var(--success); background: var(--success-soft); color: var(--ink); }
 .st-confirmation :is(h1, p) { margin: 0; }
