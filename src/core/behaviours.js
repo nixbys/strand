@@ -68,7 +68,7 @@
         var d = D.createElement('div'); d.className = 'st-comment st-enter';
         d.innerHTML = '<span class="st-avatar st-avatar--sm" data-st-style="background:var(--hue-3);color:var(--canvas)">' + esc(f.dataset.me || 'Y') + '</span><div><div class="st-comment-bubble"><b>You</b><p>' + esc(txt) + '</p></div><div class="st-comment-meta"><span>Just now</span><button type="button">Like</button><button type="button">Reply</button></div></div>';
         th.appendChild(d); i.value = '';
-        var cc = $('[data-st-ccount]', post); if (cc) cc.textContent = (parseInt(cc.textContent, 10) || 0) + 1;
+        var cc = $('[data-st-ccount]', post); if (cc) { var n = (parseInt(cc.textContent, 10) || 0) + 1, w = cc.nextSibling; cc.textContent = n; if (w && w.data) w.data = w.data.replace(/s?$/, n > 1 ? 's' : ''); }   // the word after the count: 1 comment, 2 comments
         emit(post, 'st:comment', { text: txt });
       }
       if (f.matches('.st-chatform')) {
