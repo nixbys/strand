@@ -2,7 +2,7 @@ Confirm your email address
 
 Hello Ada, confirm that this is your email address to finish setting up your account:
 
-https://nixbys.github.io/strand/
+https://nixbys.github.io/strand/verify.html
 
 The link works for 1 hour. If you did not sign up, ignore this email.
 

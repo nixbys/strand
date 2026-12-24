@@ -539,19 +539,21 @@
   }
   function validate(form, quiet) {
     var first = null, ok = true, errs = [];
-    $$('input, textarea', form).forEach(function (f) {
-      if (f.type === 'checkbox' || f.type === 'radio' || f.type === 'hidden' || f.readOnly) return;
+    $$('input, textarea, select', form).forEach(function (f) {   // a lone required checkbox or a select counts too
+      var c = f.type === 'checkbox';
+      if (f.type === 'radio' || c && !f.required || f.type === 'hidden' || f.readOnly) return;
       var lab = f.id && $('label[for="' + f.id + '"]', form), name = lab ? lab.textContent.trim().replace(/\*$/, '') : (f.name || 'this field'), msg = '', v = f.value.trim();
-      if (f.required && !v) msg = 'Enter ' + name.toLowerCase() + '.';
+      if (f.required && (c ? !f.checked : !v)) msg = c ? f.getAttribute('data-error') || 'Select this to continue.' : (f.tagName == 'SELECT' ? 'Choose ' : 'Enter ') + name.toLowerCase() + '.';
       else if (v && f.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) msg = 'Enter a valid email address.';
       else if (v && f.minLength > 0 && v.length < f.minLength) msg = 'Use at least ' + f.minLength + ' characters.';
       else if (v && (f.validity.rangeUnderflow || f.validity.rangeOverflow)) msg = f.getAttribute('data-error') || 'Enter ' + (f.validity.rangeUnderflow ? 'a later ' : 'an earlier ') + name.toLowerCase() + '.';
       else if (f.validity.customError) msg = f.validationMessage;
       else if (v && f.pattern && !new RegExp('^(?:' + f.pattern + ')$').test(v)) msg = f.getAttribute('data-error') || 'Check the format of ' + name.toLowerCase() + '.';
-      var box = f.closest('.st-field'), err = box && $('.st-error', box);
+      var box = f.closest('.st-field'), lab = !box && (f.closest('label') || f), err = box ? $('.st-error', box) : lab.nextElementSibling;
+      if (err && !err.matches('.st-error')) err = null;
       if (msg) {
         ok = false; first = first || f; f.setAttribute('aria-invalid', 'true'); errs.push({ f: f, msg: msg });
-        var at = f; while (at.parentNode !== box) at = at.parentNode;
+        var at = lab || f; while (box && at.parentNode !== box) at = at.parentNode;
         desc(f, showErr(err, msg, (f.id || 'f') + '-err', at).id, 1);
       } else { f.removeAttribute('aria-invalid'); if (err) { desc(f, err.id, 0); err.remove(); } }
     });

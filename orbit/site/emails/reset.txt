@@ -2,7 +2,7 @@ Reset your password
 
 Hello Ada, someone asked to reset the password for your account. If it was you, choose a new password:
 
-https://nixbys.github.io/strand/
+https://nixbys.github.io/strand/forgot.html
 
 The link works for 1 hour and only once. If you did not ask for this, ignore this email: your password has not changed.
 
