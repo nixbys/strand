@@ -1,6 +1,6 @@
 # Playground
 
-A working mini-app that wires every component together, so you can feel how they interact. It is a demo, not a template to copy whole.
+A working mini-app that wires every component together, so you can feel how they interact. It is a demo, not a template to copy whole. It adds no names of its own: each class and call it uses is listed on that component's page (Data, Overlays, Pickers, DataViz and the rest).
 
 Try these paths:
 
