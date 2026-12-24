@@ -167,6 +167,8 @@ dialog::backdrop { background: var(--scrim); }
 .st-cmd-head { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--line); color: var(--ink-subtle); }
 .st-cmd-input { flex: 1; align-self: stretch; block-size: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); }
 .st-cmd-input::placeholder { color: var(--ink-subtle); }
+/* The open palette is the focus; mark the head line, not a box inside it */
+.st-cmd-input:focus-visible { box-shadow: none; } .st-cmd-head:has(.st-cmd-input:focus-visible) { border-bottom-color: var(--focus); }
 .st-cmd-list { overflow: auto; padding: 8px; }
 .st-cmd-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: 500 13px/20px var(--font-sans); text-align: start; cursor: pointer; }
 .st-cmd-item .st-ico { color: var(--ink-muted); }
@@ -260,6 +262,8 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 [data-tip][data-tip-off]::after { opacity: 0; } /* Escape hides it until the pointer or focus leaves */
 
 .st-toasts { position: fixed; z-index: 100; inset-inline-end: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px)); }
+/* Phones: keep toasts clear of the bottom bar and the floating + button */
+@media (max-width: 640px) { body:has(.st-bottomnav) .st-toasts { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } body:has(.st-fab) .st-toasts { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); } }
 .st-toast { position: relative; display: flex; gap: 12px; padding: 12px 14px; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: st-in .22s var(--st-ease); }
 .st-toast.is-leaving { opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
 .st-toast > .st-ico { margin-top: 2px; }

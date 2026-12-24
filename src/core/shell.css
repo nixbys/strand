@@ -6,6 +6,13 @@
 .st-topbar .st-input-wrap { flex: 1; max-width: 420px; }
 .st-page { padding: clamp(16px, 3vw, 32px) var(--gutter) 56px; width: 100%; max-width: 1280px; margin-inline: auto; }
 .st-page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+/* Phones: actions get their own row, so they sit in the same place whatever the title length.
+   A cluster of actions becomes a grid: the column count follows the row width, not the text width,
+   so the swap from the fallback font to the web font cannot push a button onto a new row */
+@media (max-width: 479.98px) {
+  .st-page-head > :last-child:not(:first-child) { flex-basis: 100%; --gap: 8px; }
+  .st-page-head > .st-cluster:last-child:not(:first-child) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+}
 .st-drawer-btn { display: none; }
 .st-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
 @media (max-width: 743px) {

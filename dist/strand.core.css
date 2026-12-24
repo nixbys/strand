@@ -167,6 +167,8 @@ dialog::backdrop { background: var(--scrim); }
 .st-cmd-head { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--line); color: var(--ink-subtle); }
 .st-cmd-input { flex: 1; align-self: stretch; block-size: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 15px/20px var(--font-sans); }
 .st-cmd-input::placeholder { color: var(--ink-subtle); }
+/* The open palette is the focus; mark the head line, not a box inside it */
+.st-cmd-input:focus-visible { box-shadow: none; } .st-cmd-head:has(.st-cmd-input:focus-visible) { border-bottom-color: var(--focus); }
 .st-cmd-list { overflow: auto; padding: 8px; }
 .st-cmd-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: 500 13px/20px var(--font-sans); text-align: start; cursor: pointer; }
 .st-cmd-item .st-ico { color: var(--ink-muted); }
@@ -260,6 +262,8 @@ dialog.st-flyout .st-modal-foot { border-radius: 0; }
 [data-tip][data-tip-off]::after { opacity: 0; } /* Escape hides it until the pointer or focus leaves */
 
 .st-toasts { position: fixed; z-index: 100; inset-inline-end: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px)); }
+/* Phones: keep toasts clear of the bottom bar and the floating + button */
+@media (max-width: 640px) { body:has(.st-bottomnav) .st-toasts { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } body:has(.st-fab) .st-toasts { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); } }
 .st-toast { position: relative; display: flex; gap: 12px; padding: 12px 14px; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: st-in .22s var(--st-ease); }
 .st-toast.is-leaving { opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
 .st-toast > .st-ico { margin-top: 2px; }
@@ -480,6 +484,13 @@ html { scroll-behavior: smooth; }
 .st-topbar .st-input-wrap { flex: 1; max-width: 420px; }
 .st-page { padding: clamp(16px, 3vw, 32px) var(--gutter) 56px; width: 100%; max-width: 1280px; margin-inline: auto; }
 .st-page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+/* Phones: actions get their own row, so they sit in the same place whatever the title length.
+   A cluster of actions becomes a grid: the column count follows the row width, not the text width,
+   so the swap from the fallback font to the web font cannot push a button onto a new row */
+@media (max-width: 479.98px) {
+  .st-page-head > :last-child:not(:first-child) { flex-basis: 100%; --gap: 8px; }
+  .st-page-head > .st-cluster:last-child:not(:first-child) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+}
 .st-drawer-btn { display: none; }
 .st-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
 @media (max-width: 743px) {
@@ -542,7 +553,19 @@ html { scroll-behavior: smooth; }
 
 .st-filter { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--line-control); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-muted); font: 500 14px var(--font-sans); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast); }
 .st-filter:hover { color: var(--ink); border-color: var(--ink-muted); } .st-filter[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); } .st-filter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.st-tabs > [role="tablist"] { overflow-x: auto; scrollbar-width: none; max-width: 100%; } .st-tabs > [role="tablist"] > [role="tab"] { flex: none; white-space: nowrap; }
+.st-tabs > [role="tablist"] { overflow-x: auto; scrollbar-width: thin; max-width: 100%; }
+/* Edge fades on side-scrolling rows: each end fades only while there is more to scroll that way */
+@property --st-fade-a { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --st-fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes st-fade-a { to { --st-fade-a: var(--st-fade); } }
+@keyframes st-fade-b { from { --st-fade-b: var(--st-fade); } }
+@supports (animation-timeline: scroll()) {
+  .st-tabs > [role="tablist"], .st-fade-x { --st-fade: 32px; scroll-padding-inline: var(--st-fade);
+    mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to right, #000, transparent) 0 0 / var(--st-fade-a) 100% no-repeat no-clip, linear-gradient(to right, transparent, #000) 100% 0 / var(--st-fade-b) 100% no-repeat no-clip;
+    animation: st-fade-a linear both, st-fade-b linear both; animation-timeline: scroll(self inline); animation-range: 0 var(--st-fade), calc(100% - var(--st-fade)) 100%; }
+  .st-tabs > [role="tablist"] { scrollbar-width: none; } /* the fade is the cue; without scroll timelines a thin scrollbar stays */
+  :is(.st-tabs > [role="tablist"], .st-fade-x):dir(rtl) { mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to left, #000, transparent) 100% 0 / var(--st-fade-a) 100% no-repeat no-clip, linear-gradient(to left, transparent, #000) 0 0 / var(--st-fade-b) 100% no-repeat no-clip; }
+} .st-tabs > [role="tablist"] > [role="tab"] { flex: none; white-space: nowrap; }
 .st-crumbs li + li::before { content: "/"; margin-inline-end: 6px; color: var(--ink-subtle); }
 .st-crumbs a { color: var(--ink-muted); }
 .st-avatar-btn { display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; } .st-avatar-btn:hover { box-shadow: 0 0 0 2px var(--line); } .st-avatar-btn:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }

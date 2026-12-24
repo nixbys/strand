@@ -20,7 +20,19 @@
 
 .st-filter { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--line-control); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-muted); font: 500 14px var(--font-sans); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast); }
 .st-filter:hover { color: var(--ink); border-color: var(--ink-muted); } .st-filter[aria-pressed="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); } .st-filter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.st-tabs > [role="tablist"] { overflow-x: auto; scrollbar-width: none; max-width: 100%; } .st-tabs > [role="tablist"] > [role="tab"] { flex: none; white-space: nowrap; }
+.st-tabs > [role="tablist"] { overflow-x: auto; scrollbar-width: thin; max-width: 100%; }
+/* Edge fades on side-scrolling rows: each end fades only while there is more to scroll that way */
+@property --st-fade-a { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --st-fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes st-fade-a { to { --st-fade-a: var(--st-fade); } }
+@keyframes st-fade-b { from { --st-fade-b: var(--st-fade); } }
+@supports (animation-timeline: scroll()) {
+  .st-tabs > [role="tablist"], .st-fade-x { --st-fade: 32px; scroll-padding-inline: var(--st-fade);
+    mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to right, #000, transparent) 0 0 / var(--st-fade-a) 100% no-repeat no-clip, linear-gradient(to right, transparent, #000) 100% 0 / var(--st-fade-b) 100% no-repeat no-clip;
+    animation: st-fade-a linear both, st-fade-b linear both; animation-timeline: scroll(self inline); animation-range: 0 var(--st-fade), calc(100% - var(--st-fade)) 100%; }
+  .st-tabs > [role="tablist"] { scrollbar-width: none; } /* the fade is the cue; without scroll timelines a thin scrollbar stays */
+  :is(.st-tabs > [role="tablist"], .st-fade-x):dir(rtl) { mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to left, #000, transparent) 100% 0 / var(--st-fade-a) 100% no-repeat no-clip, linear-gradient(to left, transparent, #000) 0 0 / var(--st-fade-b) 100% no-repeat no-clip; }
+} .st-tabs > [role="tablist"] > [role="tab"] { flex: none; white-space: nowrap; }
 .st-crumbs li + li::before { content: "/"; margin-inline-end: 6px; color: var(--ink-subtle); }
 .st-crumbs a { color: var(--ink-muted); }
 .st-avatar-btn { display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; } .st-avatar-btn:hover { box-shadow: 0 0 0 2px var(--line); } .st-avatar-btn:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }

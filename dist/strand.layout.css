@@ -8,6 +8,8 @@
 .st-with-sidebar > :last-child { flex-basis: 0; flex-grow: 999; min-inline-size: var(--content-min, 60%); }
 .st-with-sidebar--end > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: var(--content-min, 60%); }
 .st-with-sidebar--end > :last-child { flex-basis: var(--side, 240px); flex-grow: 1; min-inline-size: 0; }
+/* --side-last: when the row is too narrow for both, the content comes first and the sidebar follows it */
+.st-with-sidebar--side-last { container-type: inline-size; } @container (max-width: 599.98px) { .st-with-sidebar--side-last > :first-child { order: 1; flex-basis: 100%; } }
 /* frame: crops media to --ratio */
 .st-frame { display: flex; align-items: center; justify-content: center; aspect-ratio: var(--ratio, 16 / 9); overflow: hidden; }
 .st-frame > img, .st-frame > video, .st-frame > svg, .st-frame > picture, .st-frame > iframe { inline-size: 100%; block-size: 100%; object-fit: cover; }

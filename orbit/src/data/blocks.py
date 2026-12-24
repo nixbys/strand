@@ -12,7 +12,7 @@ def kcard(c):
     i,t,p,d,a,h=c
     return f'<div class="st-kcard" data-id="{i}"><b>{t}</b><div class="st-kcard-meta"><span class="st-pri" data-p="{p}">{PRI[p]}</span><span>{I("clock")} {d}</span>{av(a,h)}</div></div>'
 def kanban(cols,cid='kb'):
-    h=f'<div class="st-kanban" id="{cid}" aria-label="Task board">'
+    h=f'<div class="st-kanban st-fade-x" id="{cid}" aria-label="Task board">'
     for c in cols:
         h+=f'<section class="st-kcol" data-col="{c["col"]}"><div class="st-kcol-head"><i class="st-kcol-dot" style="--c:{c["c"]}"></i>{c["name"]}<span class="st-kcol-count">{len(c["cards"])}</span></div><div class="st-kcol-body">'+''.join(kcard(x) for x in c['cards'])+f'</div><button class="st-kadd">{I("plus")}Add card</button></section>'
     return h+'</div>'

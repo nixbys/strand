@@ -71,7 +71,7 @@ def legal():
     secs=[('Overview','Orbit is a fictional demo. This page shows how long-form legal content is laid out: headings, table of contents, readable measure.'),('Data we collect','In a real product, list the categories of data, why they are collected, and how long they are kept.'),('Your choices','Describe how people can access, export, correct and delete their data, and how to contact you.'),('Cookies','This demo stores only your theme preference and your consent choice in your browser.'),('Changes','Explain how you will notify people about material changes.')]
     body=''.join(f'<h2>{t}</h2><p>{x}</p>' for t,x in secs)
     side=policies('legal.html')
-    return main('Privacy and terms',hero('Legal','Privacy and terms','Last updated December 1, 2026.')+f'{CONTAINER}<div class="st-with-sidebar" style="--side:200px">{side}<div class="st-with-sidebar st-with-sidebar--end" style="--side:200px"><article class="st-prose" id="policy">{body}</article><nav class="st-toc st-toc--numbered" data-st-toc="#policy" aria-label="On this page"><span class="st-toc-title">On this page</span></nav></div></div></div>','legal.html')+foot_scripts()
+    return main('Privacy and terms',hero('Legal','Privacy and terms','Last updated December 1, 2026.')+f'{CONTAINER}<div class="st-with-sidebar st-with-sidebar--side-last" style="--side:200px">{side}<div class="st-with-sidebar st-with-sidebar--end" style="--side:200px"><article class="st-prose" id="policy">{body}</article><nav class="st-toc st-toc--numbered" data-st-toc="#policy" aria-label="On this page"><span class="st-toc-title">On this page</span></nav></div></div></div>','legal.html')+foot_scripts()
 
 # ---------- Search ----------
 def search():
@@ -106,7 +106,7 @@ POL=[('legal.html','Privacy and terms'),('cookies.html','Cookies'),('accessibili
 def policies(active):
     return '<nav class="st-sidenav" aria-labelledby="pol"><span class="st-sidenav-title" id="pol">Policies</span><ul>'+''.join(f'<li><a href="{h}"'+(' aria-current="page"' if h==active else '')+f'>{t}</a></li>' for h,t in POL)+'</ul></nav>'
 def policy_page(path,title,kicker,lead,body,scripts=''):
-    return main(title,hero(kicker,title,lead)+f'{CONTAINER}<div class="st-with-sidebar" style="--side:200px">{policies(path)}<div class="st-with-sidebar st-with-sidebar--end" style="--side:200px"><article class="st-prose" id="policy">{body}</article><nav class="st-toc st-toc--numbered" data-st-toc="#policy" aria-label="On this page"><span class="st-toc-title">On this page</span></nav></div></div></div>',path)+foot_scripts(scripts)
+    return main(title,hero(kicker,title,lead)+f'{CONTAINER}<div class="st-with-sidebar st-with-sidebar--side-last" style="--side:200px">{policies(path)}<div class="st-with-sidebar st-with-sidebar--end" style="--side:200px"><article class="st-prose" id="policy">{body}</article><nav class="st-toc st-toc--numbered" data-st-toc="#policy" aria-label="On this page"><span class="st-toc-title">On this page</span></nav></div></div></div>',path)+foot_scripts(scripts)
 
 # ---------- Cookies ----------
 def cookies():
@@ -185,7 +185,7 @@ def vnav(cur):
     return '<nav class="st-sidenav" aria-labelledby="vn"><span class="st-sidenav-title" id="vn">Layout variants</span><ul>'+''.join(f'<li><a href="{h}"'+(' aria-current="page"' if h==cur else '')+f'>{t}</a></li>' for h,t in VARIANTS)+'</ul></nav>'
 def vpage(path,title,lead,sections):
     body=''.join(f'<section class="st-stack" style="--gap:16px" aria-labelledby="{sid}"><h2 class="st-h2" id="{sid}">{h}</h2><div class="st-auto" style="--min:320px;--gap:20px">'+''.join(f'<figure class="st-card st-stack" style="--gap:16px" data-variant="{n}"><figcaption class="st-kicker">{n}</figcaption>{m}</figure>' for n,m in vs)+'</div></section>' for sid,h,vs in sections)
-    return main(title,hero('Layout variants',title,lead)+f'{CONTAINER}<div class="st-with-sidebar" style="--side:200px">{vnav(path)}<div class="st-stack" style="--gap:48px">{body}</div></div></div>',path)+foot_scripts()
+    return main(title,hero('Layout variants',title,lead)+f'{CONTAINER}<div class="st-with-sidebar st-with-sidebar--side-last" style="--side:200px">{vnav(path)}<div class="st-stack" style="--gap:48px">{body}</div></div></div>',path)+foot_scripts()
 def fld(i,l,t='text',ac='',req=True):
     return f'<div class="st-field"><label class="st-label" for="{i}">{l}</label><input id="{i}" class="st-input" type="{t}"'+(f' autocomplete="{ac}"' if ac else '')+(' required' if req else '')+'></div>'
 def btn(t,k='primary'): return f'<button class="st-btn'+(f' st-btn--{k}' if k else '')+f'">{t}</button>'
