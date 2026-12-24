@@ -1,4 +1,4 @@
-/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions and history (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history and comments (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -10,7 +10,8 @@
     'skip-next': '<path d="M6 6v12l9-6zM18 6v12"/>',
     repeat: '<path d="m17 2 3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
     shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
-    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
+    'thumbs-up': '<path d="M7 10v10H4V10zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/>'
   });
   function ic(n) { return S.icon(n); }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
@@ -349,6 +350,67 @@
     render();
   }
 
+  // Comments: the page writes them; this sorts (pinned stay first), opens threads, likes, and adds comments and replies
+  function comments(host) {
+    if (host.__cm) return; host.__cm = 1;
+    var list = $('.st-vc-list', host), count = $('[data-st-count]', host), me = host.dataset.me || 'Y';
+    function total() { var n = $$('.st-vc', host).length; if (count) count.textContent = n + (n === 1 ? ' comment' : ' comments'); }
+    function item(text) {
+      var li = D.createElement('li'); li.className = 'st-vc'; li.dataset.likes = 0; li.dataset.time = new Date().toISOString();
+      li.innerHTML = '<span class="st-avatar st-avatar--sm" aria-hidden="true">' + esc(me) + '</span><div><p class="st-vc-by"><b>You</b> <time>Just now</time></p><p class="st-vc-text"></p><div class="st-vc-acts">'
+        + '<button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like">' + ic('thumbs-up') + '</button><span data-n>0</span>'
+        + '<button type="button" class="st-btn st-btn--ghost st-btn--sm" data-a="reply">Reply</button></div></div>';
+      $('.st-vc-text', li).textContent = text; return li;
+    }
+    function thread(li, open) {
+      var b = $(':scope > div > .st-vc-more', li), r = $(':scope > div > .st-vc-replies', li);
+      if (!r) return; r.hidden = !open; b.setAttribute('aria-expanded', open);
+    }
+    var sel = $('[data-st-sort]', host);
+    if (sel) sel.addEventListener('change', function () {
+      var k = sel.value, all = $$(':scope > .st-vc', list);
+      all.sort(function (a, b) {
+        var p = b.hasAttribute('data-pinned') - a.hasAttribute('data-pinned'); if (p) return p;
+        return k === 'new' ? Date.parse(b.dataset.time) - Date.parse(a.dataset.time) : b.dataset.likes - a.dataset.likes;
+      }).forEach(function (li) { list.appendChild(li); });
+      emit(host, 'st:sort', { by: k });
+    });
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !host.contains(b)) return;
+      var li = b.closest('.st-vc');
+      if (b.classList.contains('st-vc-like')) {
+        var on = b.getAttribute('aria-pressed') !== 'true', n = b.nextElementSibling, v = (+li.dataset.likes || 0) + (on ? 1 : -1);
+        b.setAttribute('aria-pressed', on); li.dataset.likes = v; if (n) n.textContent = v > 999 ? (v / 1000).toFixed(1) + 'K' : v;
+        emit(li, 'st:like', { on: on });
+      } else if (b.classList.contains('st-vc-more')) thread(li, b.getAttribute('aria-expanded') !== 'true');
+      else if (b.dataset.a === 'reply') {
+        var top = li.parentNode.closest('.st-vc') || li, acts = b.parentNode, f = $(':scope > .st-vc-form', acts.parentNode);
+        if (f) { $('input', f).focus(); return; }
+        f = D.createElement('form'); f.className = 'st-vc-form st-vc-form--reply';
+        f.innerHTML = '<input class="st-input" autocomplete="off"><button type="button" class="st-btn st-btn--sm" data-a="cancel">Cancel</button><button class="st-btn st-btn--primary st-btn--sm">Reply</button>';
+        $('input', f).setAttribute('aria-label', 'Reply to ' + $('.st-vc-by b', li).textContent);
+        f.__top = top; f.__back = b; acts.after(f); $('input', f).focus();
+      } else if (b.dataset.a === 'cancel') { var fm = b.form; fm.__back.focus(); fm.remove(); }
+    });
+    host.addEventListener('keydown', function (e) { var f = e.target.form; if (e.key === 'Escape' && f && f.__back) { f.__back.focus(); f.remove(); } });
+    host.addEventListener('submit', function (e) {
+      var f = e.target, i = $('input', f), t = i.value.trim(); e.preventDefault(); if (!t) return;
+      var li = item(t);
+      if (f.__top) {
+        var top = f.__top, box = $(':scope > div', top), r = $(':scope > .st-vc-replies', box);
+        if (!r) {
+          r = D.createElement('ol'); r.className = 'st-vc-replies'; r.id = (top.id || 'st-vc' + Date.now()) + '-r';
+          var m = D.createElement('button'); m.type = 'button'; m.className = 'st-btn st-btn--ghost st-btn--sm st-vc-more'; m.setAttribute('aria-controls', r.id); m.innerHTML = ic('chevron-down') + '<span></span>';
+          box.append(m, r);
+        }
+        r.appendChild(li); var c = r.children.length; $(':scope > .st-vc-more span', box).textContent = c + (c === 1 ? ' reply' : ' replies');
+        thread(top, true); f.__back.focus(); f.remove();
+      } else {
+        var pins = $$(':scope > [data-pinned]', list); list.insertBefore(li, pins.length ? pins[pins.length - 1].nextSibling : list.firstChild); i.value = '';
+      }
+      total(); emit(host, 'st:comment', { text: t, reply: !!f.__top });
+    });
+  }
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
@@ -357,6 +419,7 @@
     $$('[data-st-shorts]', r).forEach(shorts);
     $$('[data-st-subscribe]', r).forEach(subscribe);
     $$('[data-st-history]', r).forEach(history);
+    $$('[data-st-comments]', r).forEach(comments);
     if (r === D) mini();
   });
 })();
