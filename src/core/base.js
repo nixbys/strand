@@ -447,18 +447,22 @@
     });
     el.appendChild(lg);
   }
+  // Draw at the real width so 12px labels stay 12px on phones; redraw when the width changes
+  function fit(el, draw) { var last = Math.round(el.clientWidth); if (W.ResizeObserver) new ResizeObserver(function () { var w = Math.round(el.clientWidth); if (w && w !== last) { last = w; draw(); } }).observe(el); }
+  function wide(el) { return Math.max(280, Math.round(el.clientWidth) || 640); }
   function niceMax(v) { var p = Math.pow(10, Math.floor(Math.log10(v || 1))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
   function line(el, o) {
     el.classList.add('st-chart'); el.innerHTML = '';
-    var W_ = 640, H_ = o.height || 260, m = { l: 40, r: 16, t: 12, b: 28 }, iw = W_ - m.l - m.r, ih = H_ - m.t - m.b;
+    var W_, H_ = o.height || 260, m = { l: 40, r: 16, t: 12, b: 28 }, iw, ih = H_ - m.t - m.b;
     var host = D.createElement('div'); el.appendChild(host); var tp = tip(el);
     function draw() {
+      W_ = wide(el); iw = W_ - m.l - m.r;
       var act = o.series.filter(function (s) { return !s.off; });
       var max = o.max || niceMax(Math.max.apply(null, act.length ? act.map(function (s) { return Math.max.apply(null, s.values); }) : [1]) * 1.05);
       var n = o.labels.length, x = function (i) { return m.l + (n === 1 ? iw / 2 : iw * i / (n - 1)); }, y = function (v) { return m.t + ih - ih * v / max; };
       var h = '<svg viewBox="0 0 ' + W_ + ' ' + H_ + '" role="img" aria-label="' + esc(o.title || 'Line chart') + '">';
       for (var g = 0; g <= 4; g++) { var gv = max * g / 4; h += '<line class="grid" x1="' + m.l + '" x2="' + (W_ - m.r) + '" y1="' + y(gv) + '" y2="' + y(gv) + '"/><text x="' + (m.l - 8) + '" y="' + (y(gv) + 4) + '" text-anchor="end">' + Math.round(gv) + (o.unit || '') + '</text>'; }
-      o.labels.forEach(function (l, i) { if (n <= 8 || i % Math.ceil(n / 8) === 0) h += '<text x="' + x(i) + '" y="' + (H_ - 8) + '" text-anchor="middle">' + esc(l) + '</text>'; });
+      var room = Math.max(2, Math.floor(iw / 56)); o.labels.forEach(function (l, i) { if (n <= room || i % Math.ceil(n / room) === 0) h += '<text x="' + x(i) + '" y="' + (H_ - 8) + '" text-anchor="middle">' + esc(l) + '</text>'; });
       o.series.forEach(function (s, i) {
         if (s.off) return; var c = hueOf(s, i);
         var pts = s.values.map(function (v, k) { return x(k) + ',' + y(v); });
@@ -477,13 +481,14 @@
       }
       hit.addEventListener('mousemove', move); hit.addEventListener('mouseleave', function () { cr.style.display = 'none'; dots.innerHTML = ''; tp.hidden = true; });
     }
-    legend(el, o, draw); draw();
+    legend(el, o, draw); draw(); fit(el, draw);
   }
   function bar(el, o) {
     el.classList.add('st-chart'); el.innerHTML = '';
-    var W_ = 640, H_ = o.height || 260, m = { l: 40, r: 16, t: 12, b: 28 }, iw = W_ - m.l - m.r, ih = H_ - m.t - m.b;
+    var W_, H_ = o.height || 260, m = { l: 40, r: 16, t: 12, b: 28 }, iw, ih = H_ - m.t - m.b;
     var host = D.createElement('div'); el.appendChild(host); var tp = tip(el);
     function draw() {
+      W_ = wide(el); iw = W_ - m.l - m.r;
       var act = o.series.filter(function (s) { return !s.off; });
       var max = o.max || niceMax(Math.max.apply(null, act.length ? act.map(function (s) { return Math.max.apply(null, s.values); }) : [1]) * 1.05);
       var n = o.labels.length, gw = iw / n, bw = Math.min(28, (gw * .7) / Math.max(1, act.length)), y = function (v) { return m.t + ih - ih * v / max; };
@@ -491,7 +496,7 @@
       for (var g = 0; g <= 4; g++) { var gv = max * g / 4; h += '<line class="grid" x1="' + m.l + '" x2="' + (W_ - m.r) + '" y1="' + y(gv) + '" y2="' + y(gv) + '"/><text x="' + (m.l - 8) + '" y="' + (y(gv) + 4) + '" text-anchor="end">' + Math.round(gv) + (o.unit || '') + '</text>'; }
       o.labels.forEach(function (l, i) {
         var cx = m.l + gw * i + gw / 2, x0 = cx - bw * act.length / 2;
-        h += '<text x="' + cx + '" y="' + (H_ - 8) + '" text-anchor="middle">' + esc(l) + '</text>';
+        if (i % Math.ceil(56 / gw) === 0) h += '<text x="' + cx + '" y="' + (H_ - 8) + '" text-anchor="middle">' + esc(l) + '</text>';
         act.forEach(function (s, k) { var si = o.series.indexOf(s), v = s.values[i], bh = ih * v / max; h += '<path class="bar" data-i="' + i + '" data-s="' + si + '" data-st-style="fill:' + hueOf(s, si) + '" d="M' + (x0 + k * bw) + ' ' + (y(0)) + 'v' + (-bh + 4) + 'a4 4 0 0 1 4 -4h' + (bw - 10) + 'a4 4 0 0 1 4 4v' + (bh - 4) + 'z"/>'; });
       });
       host.innerHTML = h + '</svg>';
@@ -500,7 +505,7 @@
         b.addEventListener('mouseleave', function () { tp.hidden = true; });
       });
     }
-    legend(el, o, draw); draw();
+    legend(el, o, draw); draw(); fit(el, draw);
   }
   function radar(el, o) {
     el.classList.add('st-chart'); el.innerHTML = '';

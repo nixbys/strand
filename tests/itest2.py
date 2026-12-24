@@ -192,7 +192,8 @@ try:
     ck('in-page nav: built from the headings',tl.count()>=4 and g.evaluate("[...document.querySelectorAll('#policy h2')].every(h=>h.id)"))
     ck('in-page nav: links point at the headings',g.evaluate("(()=>{const a=document.querySelector('.st-toc[data-st-toc] a');return !!document.querySelector(a.getAttribute('href'))})()"))
     ck('side nav: current page marked',g.locator('.st-sidenav a[aria-current=page]').count()==1)
-    g=pg('legal.html',390); ck('sidebar layout: stacks on a phone',g.evaluate("document.querySelector('.st-sidenav').getBoundingClientRect().bottom<=document.querySelector('#policy').getBoundingClientRect().top+1"))
+    g=pg('legal.html',390); ck('sidebar layout: stacks on a phone, content first',g.evaluate("document.querySelector('#policy').getBoundingClientRect().bottom<=document.querySelector('.st-sidenav').getBoundingClientRect().top+1"))
+    g=pg('legal.html',1280); ck('sidebar layout: side by side on desktop, nav on the start side',g.evaluate("document.querySelector('.st-sidenav').getBoundingClientRect().right<=document.querySelector('#policy').getBoundingClientRect().left"))
     g=pg('index.html'); g.click('[popovertarget=lang]'); ck('language selector: opens with the current language marked',g.evaluate("document.getElementById('lang').matches(':popover-open')") and g.locator('#lang [aria-current]').get_attribute('lang')=='en')
     g=pg('index.html?lang=es'); ck('language selector: demo says it has one language',g.locator('.st-site-alert').count()==1 and 'Only in English' in g.inner_text('.st-site-alert'))
     # service additions
