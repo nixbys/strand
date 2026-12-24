@@ -1,4 +1,4 @@
-/* ===== Strand video module: playlists, reordering, save to playlist (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -132,9 +132,78 @@
     });
   }
 
+  /* ---------- queue and mini player ----------
+     A page that loads this module and has no main player shows a mini player when the reader left a video part-way
+     (it opens paused at the same second: nothing plays with sound until the reader asks) or has queued videos.
+     Queue a video with <button data-st-queue-add data-src="clip.mp4" data-title="Title" data-href="watch.html" data-poster="p.webp">.
+     The watch page remembers where the reader stopped and resumes there; data-resume="off" on the player turns this off.
+     Both live in sessionStorage, so they end with the browser tab. Sound cannot carry on across a full page load:
+     for unbroken playback the site has to swap pages without reloading. */
+  function load(k, d) { try { return JSON.parse(sessionStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function keep(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function same(a, b) { return a && b && a.title === b.title && a.href === b.href; }
+  function resume(host) {
+    if (host.__rs || host.dataset.resume === 'off') return; host.__rs = 1;
+    var m = $('video', host), s = load('st-mini', null); if (!m) return;
+    m.addEventListener('loadedmetadata', function () { if (s && s.src === m.currentSrc && s.t > 0 && s.t < m.duration - 1) m.currentTime = s.t; });
+    W.addEventListener('pagehide', function () {
+      if (m.currentTime > 1 && !m.ended) keep('st-mini', { src: m.currentSrc, poster: m.poster, title: host.dataset.label || D.title, href: W.location.href.split('#')[0], t: Math.floor(m.currentTime) });
+      else if (m.ended) keep('st-mini', null);
+    });
+  }
+  var mp = null;
+  function mini() {
+    if ($('[data-st-player]') || mp) return mp;
+    var s = load('st-mini', null), q = load('st-queue', []);
+    if (!s && q.length) { s = q.shift(); keep('st-queue', q); keep('st-mini', s); }
+    if (!s) return null;
+    mp = D.createElement('div'); mp.className = 'st-mini'; mp.setAttribute('role', 'region'); mp.setAttribute('aria-label', 'Mini player');
+    mp.innerHTML = '<video playsinline preload="metadata"></video><div class="st-mini-body"><a></a><small></small></div><div class="st-mini-tools">' +
+      btn('play', 'Play', 'play') + btn('next', 'Next in queue', 'skip-next') + btn('close', 'Close mini player', 'x') + '</div>';
+    var el = mp, v = $('video', el), a = $('a', el), next = $('small', el), pb = $('[data-a="play"]', el), nb = $('[data-a="next"]', el);
+    function show(it) {
+      s = it; v.src = it.src; v.poster = it.poster || ''; a.textContent = it.title; a.href = it.href || '#'; if (!/^https?:$/.test(a.protocol)) a.removeAttribute('href'); keep('st-mini', it);
+      v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); if (it.t > 0) v.currentTime = it.t; });
+      sync();
+    }
+    function sync() {
+      if (!el.isConnected) return; // removing the video on close fires one last pause
+      q = load('st-queue', []);
+      next.textContent = q.length ? 'Next: ' + q[0].title + (q.length > 1 ? ' and ' + (q.length - 1) + ' more' : '') : 'Nothing queued';
+      nb.disabled = !q.length;
+      var on = !v.paused && !v.ended; pb.setAttribute('aria-label', on ? 'Pause' : 'Play'); pb.innerHTML = ic(on ? 'pause' : 'play');
+    }
+    function go() { q = load('st-queue', []); if (!q.length) return false; var it = q.shift(); keep('st-queue', q); it.t = 0; show(it); v.play().catch(function () { }); return true; }
+    function close() { keep('st-mini', null); keep('st-queue', null); el.remove(); mp = null; }
+    mp.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var k = b.dataset.a;
+      if (k === 'play') { if (v.paused || v.ended) v.play().catch(function () { }); else v.pause(); }
+      if (k === 'next') go();
+      if (k === 'close') close();
+    });
+    mp.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
+    v.addEventListener('ended', function () { if (!go()) sync(); });
+    W.addEventListener('pagehide', function () { if (el.isConnected && s) { s.t = v.ended ? 0 : Math.floor(v.currentTime); keep('st-mini', s); } });
+    mp.sync = sync;
+    D.body.appendChild(mp); show(s);
+    return mp;
+  }
+  D.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-st-queue-add]'); if (!b) return; e.preventDefault();
+    var d = b.dataset, it = { src: d.src, title: d.title || '', href: d.href || '', poster: d.poster || '' }, q = load('st-queue', []);
+    if (same(it, load('st-mini', null)) || q.some(function (x) { return same(x, it); })) { S.toast({ title: 'Already queued', text: it.title + ' is in your queue.' }); return; }
+    q.push(it); keep('st-queue', q);
+    if (mp) mp.sync(); else mini();
+    emit(b, 'st:queue', { item: it, length: q.length });
+    S.toast({ tone: 'success', title: 'Added to queue', text: it.title });
+  });
+
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
     $$('dialog.st-save', r).forEach(save);
+    $$('[data-st-player]', r).forEach(resume);
+    if (r === D) mini();
   });
 })();
