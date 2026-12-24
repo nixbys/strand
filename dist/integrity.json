@@ -53,5 +53,7 @@
   "strand.theme.min.js": "sha384-1sh4AuKlNXnpf1CKtf/XzbiDN/CiP0cy1IFAeyIOqKOf+c0nMIW5hsRFJHqzuGGh",
   "strand.tour.min.css": "sha384-FSt0AiUEeHibQRvYvBzbPXFfnaQrNaX0ZKnpqIpjaV8v3+5LNqdm/yUMY+f7FRFN",
   "strand.tour.min.js": "sha384-Rus9mGQ59bA7pD33ycz6wruRd01BZVsAuyn9mjJ3Zj5R15bBfkdJ35c25PiHouVs",
+  "strand.video.min.css": "sha384-+7uVCeN68aYqBrL3lOJTwTrYQa1hqrlh7Krc7UU/73o0V3MSeS0WK/qffCYNqJi+",
+  "strand.video.min.js": "sha384-zKBJ4YuVUZsspxBNWNdNrJcclYshBtmOQWKSB4hJUexyRLf2uoK9YA0Bu6/NzCjt",
   "strand.workspace.min.css": "sha384-G+jeOKl0UdZ/xMd6DATqYWK9bL/CfrjDMq5ojZJce6O5/bR3AzNw8Maj5cVcvWde"
 }
