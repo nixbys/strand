@@ -11,14 +11,17 @@ def write(name, text):
     open(os.path.join(DIST, name), 'w').write(text)
 core = {k: ''.join(read(os.path.join(SRC, 'core', f)) for f in M['core_files'][k]) for k in ('css', 'js')}
 for k in ('css', 'js'): write(f'strand.core.{k}', core[k])
-every = dict(core)
+every = dict(core); bundle = dict(core)
+# Optional modules (M['optional']) get their own files and the design-tool bundle, but stay out of strand.all
 for n in M['modules']:
     for k in ('css', 'js'):
         p = os.path.join(SRC, 'modules', n, f'{n}.{k}')
-        if os.path.exists(p): t = read(p); write(f'strand.{n}.{k}', t); every[k] += t
+        if os.path.exists(p):
+            t = read(p); write(f'strand.{n}.{k}', t); bundle[k] += t
+            if n not in M.get('optional', []): every[k] += t
 for k in ('css', 'js'): write(f'strand.all.{k}', every[k])
 for f in ('modules.json', 'strand-build.mjs'): write(f, read(os.path.join(ROOT, 'tools', f)))
 # design-tool bundle: everything in one file; fonts sit two folders up from docs/components/
-open(os.path.join(COMPONENTS, 'bundle.css'), 'w').write(every['css'].replace('url("../fonts/', 'url("../../fonts/'))
-open(os.path.join(COMPONENTS, 'bundle.js'), 'w').write(every['js'])
+open(os.path.join(COMPONENTS, 'bundle.css'), 'w').write(bundle['css'].replace('url("../fonts/', 'url("../../fonts/'))
+open(os.path.join(COMPONENTS, 'bundle.js'), 'w').write(bundle['js'])
 print('assembled', len(os.listdir(DIST)), 'files')

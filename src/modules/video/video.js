@@ -1,0 +1,140 @@
+/* ===== Strand video module: playlists, reordering, save to playlist (opt-in, not in strand.all) ===== */
+(function () {
+  'use strict';
+  var D = document, W = window, S = W.Strand;
+  var U = S.u;
+  var $ = U.$, $$ = U.$$, emit = U.emit, esc = U.esc;
+  // Media controls keep their direction in right-to-left text, so these icons are not mirrored
+  S.addIcons({
+    'skip-back': '<path d="M18 6v12l-9-6zM6 6v12"/>',
+    'skip-next': '<path d="M6 6v12l9-6zM18 6v12"/>',
+    repeat: '<path d="m17 2 3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+    shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'
+  });
+  function ic(n) { return S.icon(n); }
+  function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
+  function btn(a, label, icon, pressed) { return '<button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-a="' + a + '" aria-label="' + label + '"' + (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + ic(icon) + '</button>'; }
+
+  /* ---------- playlist panel ----------
+     <section class="st-playlist" data-st-playlist data-player="#vid" id="pl-basics"> <header> <h2>, <small data-st-pl-pos> </header>
+     <ol> <li><a href aria-current="page">...</a></li> ... </ol> </section>
+     Previous and next follow the links; loop and shuffle last for the browser tab (sessionStorage, per playlist id).
+     The event st:playlist fires first: call preventDefault() to load the video yourself instead of following the link,
+     then el.stPlaylist.select(index) to mark it as the current one. */
+  function remember(id, v) { try { if (v) sessionStorage.setItem('st-pl:' + id, JSON.stringify(v)); return JSON.parse(sessionStorage.getItem('st-pl:' + id) || '{}'); } catch (e) { return v || {}; } }
+  function playlist(host) {
+    if (host.__pls) return; host.__pls = 1;
+    var list = $('ol,ul', host), items = $$(':scope > li', list), n = items.length, cur = 0, id = host.id || 'playlist', st = remember(id);
+    items.forEach(function (li, i) { if ($('[aria-current]', li)) cur = i; });
+    var head = $('header', host) || host, tools = D.createElement('div');
+    tools.className = 'st-playlist-tools'; tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Playlist controls');
+    tools.innerHTML = btn('prev', 'Previous video', 'skip-back') + btn('next', 'Next video', 'skip-next') + btn('loop', 'Loop playlist', 'repeat', !!st.loop) + btn('shuffle', 'Shuffle', 'shuffle', !!st.shuffle);
+    head.appendChild(tools);
+    var pos = $('[data-st-pl-pos]', host);
+    function target(step) {
+      if (step > 0 && st.shuffle && n > 1) { var r; do { r = Math.floor(Math.random() * n); } while (r === cur); return r; }
+      var t = cur + step; if (t >= n) return st.loop ? 0 : -1; if (t < 0) return st.loop ? n - 1 : -1; return t;
+    }
+    function sync() {
+      if (pos) pos.textContent = (cur + 1) + ' of ' + n;
+      $('[data-a="prev"]', tools).disabled = target(-1) < 0; $('[data-a="next"]', tools).disabled = !st.loop && !st.shuffle && cur >= n - 1;
+    }
+    function go(i, why) {
+      var a = $('a', items[i]); if (!a) return;
+      var ev = new CustomEvent('st:playlist', { bubbles: true, cancelable: true, detail: { index: i, item: items[i], href: a.href, reason: why } });
+      if (host.dispatchEvent(ev)) W.location.assign(a.href);
+    }
+    tools.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
+      if (a === 'loop' || a === 'shuffle') { st[a] = !st[a]; b.setAttribute('aria-pressed', st[a]); remember(id, st); sync(); return; }
+      var t = target(a === 'next' ? 1 : -1); if (t >= 0) go(t, a);
+    });
+    var p = host.dataset.player && $(host.dataset.player);
+    if (p) p.addEventListener('st:ended', function () { if (host.dataset.autoplay === 'off') return; var t = target(1); if (t >= 0) go(t, 'ended'); });
+    // Bring the current video into view inside the list, without scrolling the page
+    function show() { if (list.scrollHeight > list.clientHeight) list.scrollTop = items[cur].offsetTop - 8; }
+    function select(i) {
+      if (!items[i]) return; $$('[aria-current]', list).forEach(function (x) { x.removeAttribute('aria-current'); });
+      var a = $('a', items[i]); if (a) a.setAttribute('aria-current', 'page'); cur = i; sync(); show();
+    }
+    host.stPlaylist = { select: select, index: function () { return cur; } };
+    show(); sync();
+  }
+
+  /* ---------- reorderable list ----------
+     <ol data-st-sortable aria-label="Videos in this playlist"> <li data-name="Video title">...</li> </ol>
+     Each row gets a grip: drag it, or focus it and press the up and down arrows (Home and End for the ends).
+     Move up and move down buttons give a way that needs no dragging. Fires st:reorder { item, from, to }. */
+  var helpN = 0;
+  function sortable(list) {
+    if (list.__so) return; list.__so = 1;
+    var live = D.createElement('div'), help = D.createElement('div'), hid = 'st-sort-help-' + (++helpN);
+    live.className = help.className = 'st-sr'; live.setAttribute('aria-live', 'polite'); help.id = hid;
+    help.textContent = 'Press the up or down arrow to move. Home and End move to the start or the end.';
+    list.after(live, help);
+    function rows() { return $$(':scope > li', list); }
+    function name(li) { return li.dataset.name || li.textContent.trim().replace(/\s+/g, ' ').slice(0, 60); }
+    rows().forEach(function (li) {
+      if ($('.st-sort-grip', li)) return; var nm = esc(name(li));
+      li.insertAdjacentHTML('afterbegin', '<button type="button" class="st-sort-grip" aria-label="Move ' + nm + '" aria-describedby="' + hid + '">' + ic('grip') + '</button>');
+      li.insertAdjacentHTML('beforeend', '<span class="st-sort-step"><button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-mv="-1" tabindex="-1" aria-label="Move ' + nm + ' up">' + ic('chevron-up') + '</button><button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm" data-mv="1" tabindex="-1" aria-label="Move ' + nm + ' down">' + ic('chevron-down') + '</button></span>');
+    });
+    function done(li, from) {
+      var r = rows(), to = r.indexOf(li); if (to === from) return;
+      live.textContent = name(li) + ', position ' + (to + 1) + ' of ' + r.length;
+      emit(list, 'st:reorder', { item: li, from: from, to: to });
+    }
+    function move(li, to, focus) {
+      var r = rows(), from = r.indexOf(li); to = Math.max(0, Math.min(r.length - 1, to)); if (to === from) return;
+      list.insertBefore(li, to > from ? r[to].nextSibling : r[to]); if (focus) focus.focus(); done(li, from);
+    }
+    list.addEventListener('keydown', function (e) {
+      var g = e.target.closest('.st-sort-grip'); if (!g) return; var li = g.closest('li'), i = rows().indexOf(li);
+      var to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: rows().length - 1 }[e.key];
+      if (to === undefined) return; e.preventDefault(); move(li, to, g);
+    });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mv]'); if (!b) return; var li = b.closest('li');
+      move(li, rows().indexOf(li) + +b.dataset.mv, b);
+    });
+    list.addEventListener('pointerdown', function (e) {
+      var g = e.target.closest('.st-sort-grip'); if (!g || e.button) return;
+      var li = g.closest('li'), from = rows().indexOf(li); e.preventDefault(); g.focus(); li.dataset.dragging = '';
+      // Listen on the document: moving the row in the DOM would drop pointer capture on its grip
+      function over(ev) {
+        var r = rows(), before = null;
+        for (var i = 0; i < r.length; i++) { if (r[i] === li) continue; var b = r[i].getBoundingClientRect(); if (ev.clientY < b.top + b.height / 2) { before = r[i]; break; } }
+        if (before ? li.nextElementSibling !== before : li !== list.lastElementChild) list.insertBefore(li, before);
+      }
+      function up() { D.removeEventListener('pointermove', over); D.removeEventListener('pointerup', up); D.removeEventListener('pointercancel', up); delete li.dataset.dragging; done(li, from); }
+      D.addEventListener('pointermove', over); D.addEventListener('pointerup', up); D.addEventListener('pointercancel', up);
+    });
+  }
+
+  /* ---------- save to playlist ----------
+     A <dialog class="st-modal st-save"> opened with data-st-open; its checkboxes are the playlists ("Watch later" first).
+     Ticking one fires st:save { name, saved } and shows a toast. The form .st-save-new adds a playlist, already ticked. */
+  function save(dlg) {
+    if (dlg.__sv) return; dlg.__sv = 1;
+    var box = $('.st-save-list', dlg);
+    function told(cb) {
+      var nm = cb.closest('label').textContent.trim();
+      emit(dlg, 'st:save', { name: nm, saved: cb.checked });
+      S.toast({ tone: 'success', title: cb.checked ? 'Saved' : 'Removed', text: (cb.checked ? 'Added to ' : 'Removed from ') + nm + '.' });
+    }
+    dlg.addEventListener('change', function (e) { if (e.target.matches('.st-save-list input[type="checkbox"]')) told(e.target); });
+    var f = $('.st-save-new', dlg);
+    if (f) f.addEventListener('submit', function (e) {
+      e.preventDefault(); var i = $('input', f), v = i.value.trim(); if (!v) { i.focus(); return; }
+      var l = D.createElement('label'); l.className = 'st-choice'; l.innerHTML = '<input type="checkbox" checked><span></span>'; l.lastChild.textContent = v;
+      box.appendChild(l); i.value = ''; told(l.firstChild);
+    });
+  }
+
+  hook(function (r) {
+    $$('[data-st-playlist]', r).forEach(playlist);
+    $$('[data-st-sortable]', r).forEach(sortable);
+    $$('dialog.st-save', r).forEach(save);
+  });
+})();

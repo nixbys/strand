@@ -2,7 +2,7 @@
 
 # Strand
 
-One design pack for any brand, framework or product. Tokens, a small core and 30 opt-in modules give a site the parts it might need, from forms, tables and navigation to charts, calendars, messaging, mail and a shop. Themes change colour, corners, density and heading type together, so the same markup can read as a bank, a newspaper or a public service.
+One design pack for any brand, framework or product. Tokens, a small core and 31 opt-in modules give a site the parts it might need, from forms, tables and navigation to charts, calendars, messaging, mail and a shop. Themes change colour, corners, density and heading type together, so the same markup can read as a bank, a newspaper or a public service.
 
 Plain HTML, CSS and JavaScript: no build step, no dependencies, no third-party requests, fonts served from your own site. WCAG 2.2 AA and right-to-left ready, checked on every change, and readable with JavaScript off.
 
@@ -25,7 +25,7 @@ All documentation, by topic: [`docs/`](docs/README.md).
 <script src="dist/strand.kanban.min.js"></script>
 ```
 
-Wrap your page in `class="st-stage"`. Every module requires core.
+Wrap your page in `class="st-stage"`. Every module requires core. `strand.all` holds core and every module except `video` (playlists and other parts for video sites), which you add after `player` when you need it.
 
 Custom bundle: `node tools/strand-build.mjs --list` shows sizes; `node tools/strand-build.mjs core kanban theme` builds one file.
 
