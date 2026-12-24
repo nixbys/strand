@@ -1230,7 +1230,7 @@
   D.addEventListener('pointerout', function (e) { var c = e.target.closest && e.target.closest('.st-vcard[data-preview]'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) unpreview(c); });
   S.player = player; hook(function (r) { $$('[data-st-player]', r).forEach(player); });
 })();
-/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history and comments (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history, comments and live chat (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1242,8 +1242,7 @@
     'skip-next': '<path d="M6 6v12l9-6zM18 6v12"/>',
     repeat: '<path d="m17 2 3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
     shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
-    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
-    'thumbs-up': '<path d="M7 10v10H4V10zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/>'
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>'
   });
   function ic(n) { return S.icon(n); }
   function hook(f) { var b = S.init; S.init = function (r) { b(r); f(r || D); }; if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function () { f(D); }); else f(D); }
@@ -1590,7 +1589,7 @@
     function item(text) {
       var li = D.createElement('li'); li.className = 'st-vc'; li.dataset.likes = 0; li.dataset.time = new Date().toISOString();
       li.innerHTML = '<span class="st-avatar st-avatar--sm" aria-hidden="true">' + esc(me) + '</span><div><p class="st-vc-by"><b>You</b> <time>Just now</time></p><p class="st-vc-text"></p><div class="st-vc-acts">'
-        + '<button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like">' + ic('thumbs-up') + '</button><span data-n>0</span>'
+        + '<button type="button" class="st-btn st-btn--ghost st-btn--icon st-btn--sm st-vc-like" aria-pressed="false" aria-label="Like">' + ic('thumb-up') + '</button><span data-n>0</span>'
         + '<button type="button" class="st-btn st-btn--ghost st-btn--sm" data-a="reply">Reply</button></div></div>';
       $('.st-vc-text', li).textContent = text; return li;
     }
@@ -1643,6 +1642,38 @@
       total(); emit(host, 'st:comment', { text: t, reply: !!f.__top });
     });
   }
+  // Live chat: follows the newest message while the reader is at the end; once they scroll up, a button counts new messages and jumps back.
+  // An observed marker after the last message says whether the reader is at the end, so there is no scroll listener.
+  function livechat(host) {
+    if (host.__lc) return; host.__lc = 1;
+    var log = $('.st-livechat-log', host), form = $('form', host), max = +host.dataset.max || 200, unread = 0, atEnd = true;
+    var end = D.createElement('div'), jump = D.createElement('button');
+    end.className = 'st-livechat-end'; log.appendChild(end);
+    jump.type = 'button'; jump.className = 'st-btn st-btn--sm st-livechat-jump'; jump.hidden = true; log.after(jump);
+    function down() { log.scrollTop = log.scrollHeight; }
+    function seen() { unread = 0; jump.hidden = true; }
+    if (W.IntersectionObserver) new IntersectionObserver(function (e) {
+      atEnd = e[e.length - 1].isIntersecting;
+      if (atEnd) { if (D.activeElement === jump) log.focus(); seen(); }
+    }, { root: log }).observe(end);
+    jump.addEventListener('click', function () { down(); log.focus(); seen(); });
+    function add(m) {
+      var d = D.createElement('div'), b = D.createElement('b');
+      d.className = 'st-lc-msg' + (m.mine ? ' st-lc-msg--me' : ''); b.textContent = m.name; d.append(b, ' ', m.text);
+      log.insertBefore(d, end);
+      var all = $$('.st-lc-msg', log); if (all.length > max) all[0].remove();
+      if (atEnd || m.mine) down();
+      else { unread++; jump.textContent = unread + (unread === 1 ? ' new message' : ' new messages'); jump.hidden = false; }
+      return d;
+    }
+    host.stChat = { add: add };
+    down();
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault(); var i = $('input', form), t = i.value.trim(); if (!t) return;
+      add({ name: host.dataset.me || 'You', text: t, mine: true }); i.value = '';
+      emit(host, 'st:chat', { text: t });
+    });
+  }
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
@@ -1652,6 +1683,7 @@
     $$('[data-st-subscribe]', r).forEach(subscribe);
     $$('[data-st-history]', r).forEach(history);
     $$('[data-st-comments]', r).forEach(comments);
+    $$('[data-st-livechat]', r).forEach(livechat);
     if (r === D) mini();
   });
 })();

@@ -1080,6 +1080,20 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-vc-heart { position: relative; display: inline-grid; margin-inline: 4px 12px; } .st-vc-heart .st-avatar { inline-size: 22px; block-size: 22px; font-size: 9px; }
 .st-vc-heart svg { position: absolute; inset-block-end: -3px; inset-inline-end: -5px; inline-size: 13px; block-size: 13px; fill: var(--accent); stroke: var(--canvas); stroke-width: 2px; }
 .st-vc-more { margin-inline-start: -8px; color: var(--accent); } .st-vc-more svg { transition: transform var(--dur-fast); } .st-vc-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* Live: badge, viewer count, chat beside the player */
+.st-live { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--danger); color: var(--on-accent); font: 700 11px/16px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
+.st-live::before { content: ""; inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; animation: st-live 1.6s ease-in-out infinite; }
+@keyframes st-live { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .st-live::before { animation: none; } }
+.st-live-viewers { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; } .st-live-viewers svg { inline-size: 16px; block-size: 16px; }
+.st-livechat { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; block-size: min(640px, 75vh); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.st-livechat > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-block-end: 1px solid var(--line); } .st-livechat > header h2 { margin: 0; font-size: 15px; }
+.st-livechat-log { overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px; display: grid; align-content: start; gap: 8px; font-size: 14px; line-height: 20px; }
+.st-lc-msg { overflow-wrap: anywhere; } .st-lc-msg b { font-weight: 600; color: var(--ink-muted); margin-inline-end: 2px; } .st-lc-msg--me b { color: var(--ink); }
+.st-livechat-end { block-size: 1px; margin-block-start: -8px; }
+.st-livechat-jump { position: absolute; inset-inline: 0; inset-block-end: 68px; margin-inline: auto; inline-size: max-content; box-shadow: var(--shadow-md); }
+.st-livechat form { display: flex; gap: 8px; padding: 10px 14px; border-block-start: 1px solid var(--line); } .st-livechat form .st-input { flex: 1; min-width: 0; }
+@media (max-width: 1100px) { .st-livechat { block-size: 420px; } }
 /* hotkeys */
 .st-keys .st-kbd, .st-hk-sheet .st-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface); font: 500 12px var(--font-mono); color: var(--ink); box-sizing: border-box; }
 .st-keys { display: inline-flex; gap: 4px; align-items: center; } .st-keys span { color: var(--ink-muted); font-size: 12px; }
