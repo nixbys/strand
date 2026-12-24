@@ -38,7 +38,8 @@ async def main():
                     pg = await ctx.new_page(); errs = []
                     pg.on('console', lambda m: errs.append('console: ' + m.text[:120]) if m.type == 'error' else None)
                     pg.on('pageerror', lambda e: errs.append('exception: ' + str(e)[:120]))
-                    pg.on('requestfailed', lambda r: errs.append('request failed: ' + r.url.replace(base, '')[:120]))
+                    # a video or its captions still downloading when the check moves to the next page are cancelled, which is not a failure
+                    pg.on('requestfailed', lambda r: None if r.resource_type in ('media', 'texttrack') and any(w in (r.failure or '').lower() for w in ('abort', 'cancel')) else errs.append('request failed: ' + r.url.replace(base, '')[:120]))
                     pg.on('response', lambda r: errs.append(f'HTTP {r.status}: ' + r.url.replace(base, '')[:120]) if r.status >= 400 else None)
                     for name in pages:
                         errs.clear()

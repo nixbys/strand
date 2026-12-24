@@ -18,7 +18,7 @@
     "charts": "Donut, gauge, funnel, heatmap, bars",
     "adminkit": "Votes, file selection, rich-text editor, checklist, permission matrix, invoice, widget toggles",
     "player": "Video and audio player, watch layout, video cards",
-    "video": "Playlist panel and page, reorderable lists, save to playlist, queue and mini player (opt-in: needs player, not in strand.all)",
+    "video": "Playlist panel and page, reorderable lists, save to playlist, queue and mini player, short vertical videos (opt-in: needs player, not in strand.all)",
     "hotkeys": "Shortcut registry, cheat sheet, declarative data-st-hotkey",
     "auth": "OTP input, password strength and reveal, split auth layout",
     "gallery": "Image gallery with lightbox, pricing cards",
