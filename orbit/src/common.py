@@ -24,6 +24,8 @@ def hotkey_js():
     return '<script>window.ORBIT_GO='+json.dumps([[f,t,k] for f,t,g,i,k in PAGES if k])+';</script>'
 def foot_scripts(extra=''): return f'{extra}{palette()}{hotkey_js()}<script>if(window.Strand)Strand.init();</script></body></html>'
 PUB=[('index.html','Home'),('blog.html','Journal'),('shop.html','Shop'),('videos.html','Videos'),('pricing.html','Pricing'),('docs.html','Help'),('contact.html','Contact'),('sitemap.html','All pages')]
+# A page hero that stands alone is centred (DESIGN.md, hero alignment)
+def hero(kicker,title,lead,extra=''): return f'<section class="st-section--sunken" style="border-top:0;padding-block:clamp(40px,7vw,88px)"><div class="st-container st-container--narrow st-stack" style="--gap:16px;text-align:center;align-items:center"><span class="st-kicker">{kicker}</span><h1 class="st-display" style="font-size:var(--fs-h1)">{title}</h1><p class="st-lead" style="margin:0;max-width:56ch">{lead}</p>{extra}</div></section>'
 def sitehead(active):
     nav=''.join(f'<a href="{h}"{" aria-current=page" if h==active else ""}>{t}</a>' for h,t in PUB)
     return f'''<header class="st-sitehead"><div class="st-container"><a class="st-brand" href="index.html" style="font-size:18px">{LOGO}Orbit</a><nav class="st-sitenav" aria-label="Primary">{nav}<a class="st-only-mobile" href="login.html">Log in</a></nav>

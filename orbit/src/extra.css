@@ -13,3 +13,5 @@
 /* Email previews: a panel header, then the whole email edge to edge (extra.js fits the height) */
 .orbit-email { margin: 0; overflow: hidden; align-self: start; }
 .orbit-email iframe { display: block; inline-size: 100%; block-size: 640px; border: 0; }
+/* closing call to action: inverse in light mode; a large light block would glare in dark mode */
+.cta-band{background:var(--inverse);color:var(--ink-inverse);border-color:transparent}[data-theme="dark"] .cta-band{background:var(--canvas-subtle);color:var(--ink);border-color:var(--line-strong)}

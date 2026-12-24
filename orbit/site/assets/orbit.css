@@ -34,4 +34,6 @@ a.st-side-item{text-decoration:none}.st-topbar .st-brand{font-size:18px}.contact
 /* Email previews: a panel header, then the whole email edge to edge (extra.js fits the height) */
 .orbit-email { margin: 0; overflow: hidden; align-self: start; }
 .orbit-email iframe { display: block; inline-size: 100%; block-size: 640px; border: 0; }
+/* closing call to action: inverse in light mode; a large light block would glare in dark mode */
+.cta-band{background:var(--inverse);color:var(--ink-inverse);border-color:transparent}[data-theme="dark"] .cta-band{background:var(--canvas-subtle);color:var(--ink);border-color:var(--line-strong)}
 .st-only-wide{display:inline}@media(max-width:1000px){.st-only-wide{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}@media(max-width:960px){#pg{grid-template-columns:minmax(0,1fr)!important}}

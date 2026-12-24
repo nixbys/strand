@@ -165,6 +165,12 @@ try:
     ck('validate: the checkbox error sits after its label', g.evaluate("document.querySelector('label.st-choice').nextElementSibling.matches('.st-error')"))
     g.select_option('#s1', 'Billing'); g.check('#agree'); g.click('#vf button'); g.wait_for_timeout(100)
     ck('validate: once filled, the form goes through and the errors go', g.evaluate('window.sent') == 1 and g.locator('#vf .st-error').count() == 0)
+    g = pg('<form data-st-validate novalidate id="rf"><div class="st-error-summary" hidden></div><fieldset><legend>Plan</legend><label><input type="radio" name="p" value="a" required> A</label><label><input type="radio" name="p" value="b"> B</label></fieldset><button>Send</button></form>')
+    g.evaluate("document.getElementById('rf').addEventListener('st:valid',()=>window.sent=1)")
+    g.click('#rf button'); g.wait_for_timeout(100)
+    ck('validate: a required radio group stops the form and is in the summary', not g.evaluate('window.sent') and g.locator('#rf .st-error-summary a').count() == 1)
+    g.check('#rf input[value=b]'); g.click('#rf button'); g.wait_for_timeout(100)
+    ck('validate: one choice in the group lets the form through', g.evaluate('window.sent') == 1)
     # review #26: ratings fill to the value; empty cart has no count, total or checkout; one comment is singular
     g = demo('shop.html')
     ck('rating: stars fill to the rating', g.evaluate("getComputedStyle(document.querySelector('.st-stars')).getPropertyValue('--v').trim()") == '90%')

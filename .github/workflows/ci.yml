@@ -28,7 +28,7 @@ jobs:
       - name: Size budget
         run: node tools/check-size.mjs
       - name: Component reference tables match the docs and dist/
-        run: node tools/reference.mjs
+        run: node tools/reference.mjs --pages orbit/site
       - name: Class names (no module takes over a core class)
         run: node tools/check-classes.mjs
       - name: Sass and SCSS (tokens as variables, every file loads, no warnings)

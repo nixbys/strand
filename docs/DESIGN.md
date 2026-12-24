@@ -80,6 +80,15 @@ Every control defines default, hover, focus-visible, active (1px press), disable
 
 Every component follows the rules in `LAYOUT.md` (no spill, no overlap, badges beside icons, grouped state, reserved space). `tests/layout-check.py` enforces them across pages and widths. Components added for this: `IconBadge`, `ListGroup`; the donut centre label is covered in `DataViz` with narrow-container cases.
 
+## Page patterns
+
+- **Heroes.** A hero that stands alone on the page is centred, including one with a single search field. Left-align it only when it shares the row with other content (a contact card, an article outline, a cart) or starts a form flow.
+- **Form actions** start-align under the last field, primary first (`st-form-actions`). Only an auth card stretches them to full width.
+- **Header actions.** The create action in a page header (New, Upload, Invite) is the primary button. A search box that narrows a list on the page is labelled Filter; Search is for finding across the site.
+- **Icon tiles** use the tinted accent (`--accent-soft` with `--accent-ink`). Solid hues only when the colour itself labels a category that recurs elsewhere.
+- **Cards that are one link** make the whole card the link and show it on hover and focus; the title is not permanently underlined.
+- **Interruption cards** (`st-interrupt`) use the inverse surface: a pause, not an error, so not the accent or danger colour.
+
 ## Design lineage
 
 Strand is an original system. It borrows ideas, not assets or code, from five places. None of these brands' logos, wordmarks or proprietary components appear here.

@@ -5,6 +5,7 @@ Each page scrolls down and back up in steps at 1280 px and at 390 px (phone, CPU
 Fails (exit 1) on:
   overlap  page content drawn on top of the top bar (or the phone bottom bar) at any scroll position,
            or an open menu that floats over a bar or away from its button while the page scrolls
+  collide  on a phone, two fixed layers (bottom bar, + button, toasts, chat dock...) cover each other
   lag      a main-thread task longer than --max-task ms while scrolling
 Reports (does not fail): the slowest frame per page.
 Needs: pip install playwright && playwright install chromium"""
@@ -31,12 +32,33 @@ PROBE = r"""() => {
   }
   return out; }"""
 
+# phone only: fixed layers that cover each other (a toast over the + button, the + button over the bottom bar)
+COLLIDE = r"""() => {
+  if (window.Strand && Strand.toast) Strand.toast({ title: 'Check' });
+  const skip = '[data-st-consent], .st-scrim, dialog, [popover], .st-skip, [aria-hidden=true]';
+  const els = [...document.querySelectorAll('body *')].filter(e => {
+    const s = getComputedStyle(e), r = e.getBoundingClientRect();
+    return s.position === 'fixed' && s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 && r.width > 4 && r.height > 4
+      && r.width * r.height < innerWidth * innerHeight * 0.5 && !e.closest(skip); });
+  const top = els.filter(e => !els.some(o => o !== e && o.contains(e)));
+  const d = e => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '');
+  const out = [];
+  for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) {
+    const a = top[i].getBoundingClientRect(), b = top[j].getBoundingClientRect();
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 4 && h > 4) out.push(d(top[i]) + ' and ' + d(top[j]) + ' overlap');
+  }
+  return out; }"""
+
 async def run(pg, base, name, step):
     await pg.goto(base + name); await pg.wait_for_timeout(300)
+    collide = set()
+    if pg.viewport_size['width'] < 500:
+        collide = set(await pg.evaluate(COLLIDE)); await pg.wait_for_timeout(50)
     await pg.evaluate('window.__long = []')
     h = await pg.evaluate('document.documentElement.scrollHeight - innerHeight')
     seen, slow = set(), 0.0
-    if h < 200: return seen, 0.0, []
+    if h < 200: return collide, 0.0, []
     stops = list(range(0, min(h, 4000) + 1, step)); stops += stops[-2::-1]
     for y in stops:
         t = await pg.evaluate("y => new Promise(r => { const t0 = performance.now(); scrollTo(0, y); requestAnimationFrame(() => requestAnimationFrame(() => r(performance.now() - t0))); })", y)
@@ -62,7 +84,7 @@ async def run(pg, base, name, step):
                 return null; }""", i)
             if bad: seen.add(bad + ' after scrolling'); break
         await pg.keyboard.press('Escape')
-    return seen, slow, await pg.evaluate('window.__long')
+    return seen | collide, slow, await pg.evaluate('window.__long')
 
 async def main():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '-d', a.folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -77,7 +99,7 @@ async def main():
                     cdp = await ctx.new_cdp_session(pg); await cdp.send('Emulation.setCPUThrottlingRate', {'rate': throttle})
                 for name in pages:
                     seen, slow, longs = await run(pg, base, name, step)
-                    for o in seen: found[('overlap', w, o)].add(name)
+                    for o in seen: found[('collide' if o.endswith(' overlap') else 'overlap', w, o)].add(name)
                     worst = max(longs, default=0)
                     if worst > a.max_task: found[('lag', w, f'task of {int(worst)} ms while scrolling')].add(name)
                     slowest.append((slow, w, name))

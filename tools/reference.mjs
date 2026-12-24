@@ -4,7 +4,9 @@
 //                                      Notes written by hand in an existing table are kept
 //   node tools/reference.mjs           checks: fails if a table names something that is not in dist/,
 //                                      or is out of date (run --write); a page that documents no names has no table,
-//                                      warns about st- classes in dist/ that no table lists
+//                                      warns about st- classes in dist/ that no table lists,
+//                                      and fails on known wrong markup in the doc previews
+//   node tools/reference.mjs --pages DIR   also checks every .html page in DIR (CI passes the demo site)
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 const write = process.argv.includes('--write');
 const START = '<!-- reference:start -->', END = '<!-- reference:end -->';
@@ -41,6 +43,19 @@ for (const d of dirs) {
   if (!write) { console.log(`${p}: Reference table is out of date, run node tools/reference.mjs --write`); bad++; continue; }
   md = md.includes(START) ? (md.slice(0, md.indexOf(START)) + table + md.slice(md.indexOf(END) + END.length)).replace(/\s*$/, '\n') : md.replace(/\s*$/, '') + '\n\n' + table + '\n';
   writeFileSync(p, md);
+}
+// Markup the docs say not to use: each pattern names the documented form
+const WRONG = [
+  [/class="st-callout[^"]*"[^>]*>\s*<div>\s*<b>[^<]*<\/b>\s*<br\s*\/?>/g, 'callout title followed by <br>: use <b>title</b><span>body</span>'],
+  [/class="st-callout[^"]*"[^>]*>\s*<div>\s*<b>[^<]*<\/b>\s*<p[\s>]/g, 'callout body in <p>: use <span>'],
+  [/<t[dh]\b[^>]*style="[^"]*text-align:\s*right/g, 'inline text-align: right in a table cell: use class="num" or text-align: end'],
+];
+const pagesAt = process.argv.indexOf('--pages'), pages = pagesAt > 0 ? process.argv[pagesAt + 1] : '';
+const markup = [...(pages && existsSync(pages) ? readdirSync(pages).filter((f) => f.endsWith('.html')).map((f) => pages + '/' + f) : []),
+  ...dirs.filter((d) => existsSync(`docs/components/${d}/preview.html`)).map((d) => `docs/components/${d}/preview.html`)];
+for (const f of markup) {
+  const html = readFileSync(f, 'utf8');
+  for (const [re, why] of WRONG) { const n = [...html.matchAll(re)].length; if (n) { console.log(`${f}: ${why} (${n})`); bad++; } }
 }
 const all = new Set([...dist.matchAll(/\.(st-[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9-]+)?)(?![\w-])/g)].map((m) => m[1]));
 const unlisted = [...all].filter((c) => !listed.has(c));

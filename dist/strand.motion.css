@@ -63,7 +63,7 @@
   /* D. Surfaces that invite a click lift by 2px (translate, so it never fights a reveal transform) */
   :is(.st-product, .st-art-card, .st-card--feature, .st-kcard) { transition: opacity var(--dur-page, .4s) var(--ease-standard, ease) var(--d, 0ms), transform var(--dur-page, .4s) var(--ease-standard, ease) var(--d, 0ms), translate var(--st-dur) var(--ease-out, ease-out), box-shadow var(--st-dur) var(--ease-out, ease-out), border-color var(--st-dur); }
   @media (hover: hover) {
-    :is(.st-product, .st-art-card, .st-card--feature):hover { translate: 0 -2px; box-shadow: var(--shadow-md); }
+    :is(.st-product, .st-card--feature):hover { translate: 0 -2px; box-shadow: var(--shadow-md); } /* an article card has no box: only its picture lifts */
     .st-kcard:hover { translate: 0 -1px; box-shadow: var(--shadow-sm); }
     .st-art-card .st-art > * { transition: transform .5s var(--ease-out, ease-out); }
     .st-art-card:hover .st-art > * { transform: scale(1.04); }
