@@ -2360,9 +2360,9 @@
       scaleEl.textContent = ''; var sc = scale(a); STEPS.forEach(function (k) { var s = swatch(sc[k], k, set); s.appendChild(h('span', { text: String(k), style: 'color:' + onAccent(sc[k]) })); scaleEl.appendChild(s); });
       harmEl.textContent = ''; var hm = harmonies(a); Object.keys(hm).forEach(function (k) { var row = h('div', { class: 'st-tp-row' }, [h('span', { class: 'st-tp-lab', text: k })]); hm[k].forEach(function (c) { row.appendChild(swatch(c, k, set)); }); harmEl.appendChild(row); });
       conEl.textContent = ''; conEl.appendChild(h('caption', { class: 'st-sr', text: 'Contrast of generated colours' }));
-      conEl.appendChild(h('thead', {}, [h('tr', {}, ['Pair', 'Mode', 'Ratio', 'WCAG'].map(function (t) { return h('th', { scope: 'col', text: t }); }))]));
+      conEl.appendChild(h('thead', {}, [h('tr', {}, ['Pair', 'Mode', 'Ratio', 'WCAG'].map(function (t) { return h('th', t === 'Ratio' ? { scope: 'col', class: 'num', text: t } : { scope: 'col', text: t }); }))]));
       var tb = h('tbody'); [['light', 'Button text on accent', d.light['--on-accent'], d.light['--accent']], ['light', 'Link text on page', d.light['--accent-ink'], d.light.__canvas], ['light', 'Button text on secondary', d.light['--on-accent-2'], d.light['--accent-2']], ['light', 'Body text on page', d.light['--ink'] || NEUTRALS.light['--ink'][0], d.light.__canvas], ['dark', 'Button text on accent', d.dark['--on-accent'], d.dark['--accent']], ['dark', 'Link text on page', d.dark['--accent-ink'], d.dark.__canvas], ['dark', 'Button text on secondary', d.dark['--on-accent-2'], d.dark['--accent-2']], ['dark', 'Body text on page', d.dark['--ink'] || NEUTRALS.dark['--ink'][0], d.dark.__canvas]].forEach(function (p) {
-        var r = contrast(p[2], p[3]); tb.appendChild(h('tr', {}, [h('th', { scope: 'row', text: p[1] }), h('td', { text: p[0] }), h('td', { text: r.toFixed(2) + ':1' }), h('td', {}, [badge(r)])]));
+        var r = contrast(p[2], p[3]); tb.appendChild(h('tr', {}, [h('th', { scope: 'row', text: p[1] }), h('td', { text: p[0] }), h('td', { class: 'num', text: r.toFixed(2) + ':1' }), h('td', {}, [badge(r)])]));
       }); conEl.appendChild(tb);
       if (d.notes.length) conEl.appendChild(h('tfoot', {}, [h('tr', {}, [h('td', { colspan: 4, text: d.notes.join('. ') + '.' })])]));
       io.value = exportTheme('css');

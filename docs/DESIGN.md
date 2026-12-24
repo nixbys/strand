@@ -10,6 +10,9 @@ Strand is a quiet, precise design system for product UI and marketing pages: nea
 - Keep headlines short. One phrase in a hero headline may be set in `display-serif`: "Interfaces, *quietly* made."
 - Eyebrows and card kickers are uppercase mono: "FOUR LAYERS". Never put them on buttons.
 - Numbers are tabular. Use the `code` style for any figure that lines up in a column.
+- Dates: "Today" and "Yesterday", then "Dec 9", adding the year only when it is not the current one ("Dec 9, 2025"). One format per product.
+- An empty value is a muted em dash (`st-empty-cell`, hidden from screen readers) with screen-reader text that says what is missing ("Not included", "Not joined yet"), never a hyphen or a bare "No".
+- A status keeps one tone everywhere: done, paid or active is `success`; waiting, pending or at risk is `warning`; failed, late or suspended is `danger`; new or open is `info`; closed, refunded or archived is a plain badge.
 
 ## Visual foundations
 

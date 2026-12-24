@@ -10,7 +10,7 @@
 .st-sidenav ul ul { border-block-start: 1px solid var(--line); }
 .st-sidenav ul ul a { padding-inline-start: 28px; min-height: 36px; font-size: 13px; }
 .st-sidenav ul ul ul a { padding-inline-start: 44px; }
-.st-sidenav-title { display: block; margin: 0 0 8px; font: 600 12px/16px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+.st-sidenav-title { display: block; margin: 0 0 8px; padding-inline-start: 15px; font: 600 12px/16px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
 /* in-page navigation built from headings: hidden until there is something to list */
 .st-toc[data-st-toc]:not(:has(a)) { display: none; }
 .st-toc ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
