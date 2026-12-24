@@ -1023,6 +1023,45 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
   .st-shorts-nav .st-btn { border-color: transparent; background: rgba(0, 0, 0, .55); color: #fff; }
   .st-shorts-nav [aria-pressed="true"] { background: rgba(0, 0, 0, .55); color: var(--accent); }
 }
+
+/* channel page: banner, then the name and actions in one row that wraps */
+.st-channel-banner { aspect-ratio: 6/1; min-height: 96px; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface-sunken); }
+.st-channel-banner svg, .st-channel-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-channel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-block: 20px 8px; }
+.st-channel-head > .st-avatar { width: 88px; height: 88px; font-size: 30px; }
+.st-channel-head h1 { margin: 0; font: 700 clamp(1.5rem, 1.2rem + 1vw, 2rem)/1.2 var(--font-sans); letter-spacing: -.015em; }
+.st-channel-head small { display: block; margin-top: 4px; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
+.st-channel-head > :last-child:not(:first-child) { display: flex; gap: 8px; margin-inline-start: auto; }
+@media (max-width: 599.98px) { .st-channel-head > .st-avatar { width: 64px; height: 64px; font-size: 22px; } .st-channel-head > :last-child:not(:first-child) { flex-basis: 100%; margin-inline-start: 0; } }
+/* shorts as a grid of tall thumbnails */
+.st-shortgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 6px)), 1fr)); gap: 12px; }
+.st-shortgrid a { display: grid; gap: 6px; color: inherit; text-decoration: none; }
+.st-shortgrid .st-thumb { aspect-ratio: 9/16; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.st-shortgrid .st-thumb svg, .st-shortgrid .st-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-shortgrid b { font: 500 14px/20px var(--font-sans); }
+.st-shortgrid small { color: var(--ink-muted); font-size: 12px; line-height: 16px; }
+
+/* subscriptions: a row of channels that scrolls sideways; a dot marks new videos */
+.st-subs { display: flex; gap: 16px; margin: 0 0 24px; padding: 4px 2px 8px; overflow-x: auto; list-style: none; scrollbar-width: thin; }
+.st-subs a { position: relative; display: grid; justify-items: center; gap: 6px; width: 76px; color: inherit; font-size: 12px; line-height: 16px; text-align: center; text-decoration: none; }
+.st-subs a > b { overflow: hidden; width: 100%; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.st-subs .st-avatar { width: 56px; height: 56px; font-size: 18px; }
+.st-subs [data-new]::after { content: ""; position: absolute; top: 2px; inset-inline-end: 10px; width: 12px; height: 12px; border: 2px solid var(--canvas); border-radius: 50%; background: var(--accent); }
+
+/* watch history */
+[data-st-history] { min-height: 240px; } /* room for the list before the script fills it */
+.st-history-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.st-history-on { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.st-history-list { margin: 0; padding: 0; list-style: none; }
+.st-history-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding-block: 8px; }
+.st-history-list li + li { border-top: 1px solid var(--line); }
+.st-history-list a { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+.st-history-list a:hover b { text-decoration: underline; }
+.st-history-list .st-thumb { aspect-ratio: 16/9; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-sunken); }
+.st-history-list .st-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-history-list b { display: block; font: 500 15px/20px var(--font-sans); }
+.st-history-list small { color: var(--ink-muted); font-size: 13px; line-height: 18px; }
+@media (max-width: 599.98px) { .st-history-list a { grid-template-columns: 112px minmax(0, 1fr); } }
 /* hotkeys */
 .st-keys .st-kbd, .st-hk-sheet .st-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface); font: 500 12px var(--font-mono); color: var(--ink); box-sizing: border-box; }
 .st-keys { display: inline-flex; gap: 4px; align-items: center; } .st-keys span { color: var(--ink-muted); font-size: 12px; }
