@@ -1094,6 +1094,21 @@ a, button, summary, [role="button"], [role="tab"], input, select, textarea, labe
 .st-livechat-jump { position: absolute; inset-inline: 0; inset-block-end: 68px; margin-inline: auto; inline-size: max-content; box-shadow: var(--shadow-md); }
 .st-livechat form { display: flex; gap: 8px; padding: 10px 14px; border-block-start: 1px solid var(--line); } .st-livechat form .st-input { flex: 1; min-width: 0; }
 @media (max-width: 1100px) { .st-livechat { block-size: 420px; } }
+/* Upload: file and progress, thumbnail picker */
+.st-upload-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.st-upload-file b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-upload-file small { color: var(--ink-muted); font-size: 13px; }
+.st-upload-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.st-upload-bar progress { flex: 1; appearance: none; border: 0 solid; overflow: clip; block-size: 8px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.st-upload-bar progress::-webkit-progress-bar { background: transparent; }
+.st-upload-bar progress::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); transition: inline-size .3s; }
+.st-upload-bar progress::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
+.st-thumbpick-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.st-thumbpick-opt { position: relative; display: block; cursor: pointer; }
+.st-thumbpick-opt input { position: absolute; opacity: 0; }
+.st-thumbpick-opt img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-sunken); outline: 2px solid transparent; outline-offset: 2px; }
+.st-thumbpick-opt input:checked + img { outline-color: var(--accent); }
+.st-thumbpick-opt input:focus-visible + img { box-shadow: var(--st-ring); }
+.st-upload-own:focus-visible + label { box-shadow: var(--st-ring); }
 /* hotkeys */
 .st-keys .st-kbd, .st-hk-sheet .st-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface); font: 500 12px var(--font-mono); color: var(--ink); box-sizing: border-box; }
 .st-keys { display: inline-flex; gap: 4px; align-items: center; } .st-keys span { color: var(--ink-muted); font-size: 12px; }

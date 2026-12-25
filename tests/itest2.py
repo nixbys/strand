@@ -86,7 +86,7 @@ try:
     i.press('Enter'); ck('Enter adds a tag after composing',g.locator('.st-tags .st-tag').count()==n0+1)
     # content pages
     g=pg('search.html?q=task'); ck('search filters results','Tasks board' in g.inner_text('#rl'))
-    g=pg('sitemap.html'); g.fill('#sf','video'); ck('sitemap filter',g.locator('#sg li:visible').count()==1)
+    g=pg('sitemap.html'); g.fill('#sf','videos'); ck('sitemap filter',g.locator('#sg li:visible').count()==1)
     g=pg('docs.html'); g.fill('#hs','password'); ck('help search filters',g.locator('#ha li:visible').count()==1)
     g=pg('careers.html'); g.click('#cf button:has-text("Design")'); ck('careers filter',g.locator('#jl .st-list-item:visible').count()==1); g.click('#jl .st-list-item:visible button'); g.fill('#an','Ann'); g.fill('#ae','a@b.co'); g.click('#ap .st-btn--primary'); g.wait_for_timeout(200); ck('apply form submits',g.locator('.st-toast:has-text("Application sent")').count()>=1)
     g=pg('events.html'); g.locator('[data-rsvp]').first.click(); ck('rsvp toggles',g.locator('[data-rsvp][aria-pressed=true]').count()==1)

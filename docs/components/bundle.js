@@ -1230,7 +1230,7 @@
   D.addEventListener('pointerout', function (e) { var c = e.target.closest && e.target.closest('.st-vcard[data-preview]'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) unpreview(c); });
   S.player = player; hook(function (r) { $$('[data-st-player]', r).forEach(player); });
 })();
-/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history, comments and live chat (opt-in, not in strand.all) ===== */
+/* ===== Strand video module: playlists, reordering, save to playlist, queue and mini player, shorts, channel, subscriptions, history, comments, live chat and upload (opt-in, not in strand.all) ===== */
 (function () {
   'use strict';
   var D = document, W = window, S = W.Strand;
@@ -1674,6 +1674,85 @@
       emit(host, 'st:chat', { text: t });
     });
   }
+  // Upload: the page sends the file and reports progress; this shows it, takes three frames on this device for thumbnails,
+  // and sets up visibility and scheduling. Core form validation runs first; publishing waits for st:valid.
+  function upload(f) {
+    if (f.__up) return; f.__up = 1;
+    var drop = $('.st-drop', f), card = $('.st-upload-file', f), bar = $('progress', card), pct = $('[data-st-upload-pct]', f), name = $('[data-st-upload-name]', f), st = $('[data-st-upload-status]', f);
+    var title = f.elements.title, own = $('[data-st-upload-thumb]', f), ownOpt = $('.st-thumbpick-own', f), when = $('[data-st-upload-when]', f), at = when && $('input', when), go = $('[data-st-upload-submit]', f);
+    var zone = W.Intl ? Intl.DateTimeFormat().resolvedOptions().timeZone : '', file = null, urls = [], state = '';
+    function url(b) { var u = URL.createObjectURL(b); urls.push(u); return u; }
+    function frames(u) {
+      var v = D.createElement('video'), c = D.createElement('canvas'), imgs = $$('.st-thumbpick-opt:not(.st-thumbpick-own) img', f), i = 0;
+      v.muted = true; v.preload = 'auto'; c.width = 320; c.height = 180;
+      function next() { if (i < imgs.length && isFinite(v.duration)) v.currentTime = v.duration * (i + 1) / (imgs.length + 1); }
+      v.addEventListener('loadedmetadata', next);
+      v.addEventListener('seeked', function () {
+        var k = Math.max(320 / v.videoWidth, 180 / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k, img = imgs[i++];
+        c.getContext('2d').drawImage(v, (320 - w) / 2, (180 - h) / 2, w, h);
+        c.toBlob(function (b) { if (b && file) img.src = url(b); next(); }, 'image/jpeg', 0.8);
+      });
+      v.src = u;
+    }
+    function say(t) { if (t !== state) st.textContent = state = t; }
+    function reset() {
+      file = null; urls.forEach(URL.revokeObjectURL); urls = []; state = '';
+      $$('.st-thumbpick-opt img', f).forEach(function (im) { im.removeAttribute('src'); });
+      if (ownOpt) ownOpt.hidden = true; var r0 = $('.st-thumbpick-opt input', f); if (r0) r0.checked = true;
+    }
+    function pick(fl) {
+      if (!fl) return;
+      if (!/^video\//.test(fl.type)) { S.toast({ tone: 'danger', title: 'Choose a video file', text: fl.name }); return; }
+      reset(); file = fl; name.textContent = fl.name; bar.value = 0; pct.textContent = '0%'; say('Waiting to upload');
+      card.hidden = false; drop.hidden = true;
+      if (title && !title.value) title.value = fl.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, title.maxLength > 0 ? title.maxLength : 100);
+      if (title) title.dispatchEvent(new Event('input', { bubbles: true }));
+      frames(url(fl)); $('[data-a=cancel]', card).focus();
+      emit(f, 'st:upload', { file: fl });
+    }
+    // capture: read the file before core's drop zone clears the input
+    f.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.type === 'file' && drop.contains(t)) pick(t.files[0]);
+      else if (t === own && t.files[0]) {
+        if (!/^image\//.test(t.files[0].type)) S.toast({ tone: 'danger', title: 'Choose an image', text: t.files[0].name });
+        else { $('img', ownOpt).src = url(t.files[0]); ownOpt.hidden = false; $('input', ownOpt).checked = true; }
+        t.value = '';
+      } else if (t.name === 'visibility') sync();
+    }, true);
+    f.addEventListener('drop', function (e) { if (e.target.closest('.st-drop') && e.dataTransfer) pick(e.dataTransfer.files[0]); });
+    f.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-a=cancel]')) return;
+      emit(f, 'st:upload-cancel', { file: file }); reset(); card.hidden = true; drop.hidden = false; $('input', drop).focus();
+    });
+    $$('[maxlength][data-st-upload-count]', f).forEach(function (el) {
+      var out = $('#' + el.dataset.stUploadCount);
+      function n() { out.textContent = el.value.length + ' / ' + el.maxLength; }
+      el.addEventListener('input', n); n();
+    });
+    function local(d) { d = new Date(d - d.getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); }
+    function sync() {
+      var s = f.elements.visibility && f.elements.visibility.value === 'schedule';
+      if (when) { when.hidden = !s; at.required = s; if (s) at.min = local(new Date()); }
+      if (go) go.textContent = s ? 'Schedule' : 'Publish';
+    }
+    var zt = $('[data-st-upload-zone]', f); if (zt && zone) zt.textContent = 'Times are in your time zone, ' + zone + '.';
+    sync();
+    f.stUpload = {
+      progress: function (p) {
+        p = Math.max(0, Math.min(100, p)); bar.value = p; pct.textContent = Math.round(p) + '%';
+        say(p >= 100 ? 'Uploaded' : 'Uploading');
+        if (p >= 100) emit(f, 'st:uploaded', { file: file });
+      },
+      file: function () { return file; }
+    };
+    f.addEventListener('st:valid', function () {
+      if (!file) { S.toast({ tone: 'danger', title: 'Add a video first' }); $('input', drop).focus(); return; }
+      var s = f.elements.visibility ? f.elements.visibility.value : 'public', t = f.elements.thumb;
+      emit(f, 'st:publish', { file: file, title: title ? title.value : '', visibility: s, thumb: t ? t.value : null,
+        at: s === 'schedule' ? new Date(at.value).toISOString() : null, zone: zone });
+    });
+  }
   hook(function (r) {
     $$('[data-st-playlist]', r).forEach(playlist);
     $$('[data-st-sortable]', r).forEach(sortable);
@@ -1684,6 +1763,7 @@
     $$('[data-st-history]', r).forEach(history);
     $$('[data-st-comments]', r).forEach(comments);
     $$('[data-st-livechat]', r).forEach(livechat);
+    $$('form[data-st-upload]', r).forEach(upload);
     if (r === D) mini();
   });
 })();
