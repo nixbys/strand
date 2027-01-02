@@ -1,8 +1,9 @@
 /* responsive app shell (Adobe-style: slim top bar, collapsible rail, content region) */
-.st-app { display: grid; grid-template-columns: var(--side-w, 248px) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; background: var(--canvas-subtle); color: var(--ink); font: 400 14px/20px var(--font-sans); }
+.st-app { --bar-max: 1280px; display: grid; grid-template-columns: var(--side-w, 248px) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; background: var(--canvas-subtle); color: var(--ink); font: 400 14px/20px var(--font-sans); }
 .st-app > .st-side { position: sticky; top: 0; height: 100vh; height: 100dvh; width: auto; overflow-y: auto; }
 .st-app-main { min-width: 0; display: flex; flex-direction: column; }
-.st-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 var(--gutter); background: color-mix(in srgb, var(--canvas) 86%, transparent); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+/* --bar-max: the width of the page below, so the bar and the content share their edges on wide screens (ALIGNMENT.md rule 13) */
+.st-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 calc(max(0px, (100% - var(--bar-max, 100%)) / 2) + var(--gutter)); background: color-mix(in srgb, var(--canvas) 86%, transparent); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
 .st-topbar .st-input-wrap { flex: 1; max-width: 420px; }
 .st-page { padding: clamp(16px, 3vw, 32px) var(--gutter) 56px; width: 100%; max-width: 1280px; margin-inline: auto; }
 .st-page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }

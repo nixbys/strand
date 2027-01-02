@@ -3,6 +3,7 @@ The responsive application frame, used for dashboards, admin panels and social a
 - `st-app` is a two-column grid (`--side-w`, default 248px): `st-side` plus `st-app-main`. From 744 to 1199px (tablets) the sidebar is a 64px icon rail: labels stay for screen readers and counts show as dots. Below 744px it becomes an off-canvas drawer; a `[data-st-drawer]` button toggles `data-drawer="open"`, and the `st-scrim`, Escape or choosing a link closes it.
 - `st-topbar` is sticky, 56px, blurred `canvas` over a `line` hairline; put the drawer button first, search in the middle, actions last.
 - `st-page` pads with `--gutter` and caps at 1280px; `st-page-head` wraps title and actions.
+- On wide screens the bar's content ends where the page ends (`--bar-max`, 1280px in `st-app`). Above a wider page set it to match, for example `--bar-max: var(--page-wide)`; `100%` gives a full-width bar.
 - Under 640px use `st-bottomnav` (max five items, with `aria-current="page"`) and add `st-has-bottomnav` to the page.
 - Keep the active item in `surface` with a `line` border, never a colored side bar.
 

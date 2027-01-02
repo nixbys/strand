@@ -12,6 +12,12 @@ Found by auditing every page with `tests/align-check.py`, then fixed once in the
 8. **A table header aligns with its column.** Quantities (amounts, counts, scores) take `num` on the cells and on the header, so both end-align. IDs and dates are labels and stay at the start.
 9. **Columns side by side start level.** The first child of `st-prose` has no top margin, so an article starts level with the side navigation and outline beside it. Outline and side-nav titles share one style and one inset.
 10. **Buttons in a line of text centre on the line**, whether or not they start with an icon (`st-btn` is `vertical-align: middle`).
+11. **One lead column per list.** The icon, avatar or sign that opens a row sits in a column of one width, so every label starts on the same edge. Set `--lead` on the list when it mixes sizes (`--lead: 32px` beside 32px avatars): smaller icons centre in the column.
+12. **Panes that touch share one header line.** Titles in side-by-side panes centre on `--pane-head` (48px), whether or not the pane draws a header bar.
+13. **The top bar ends where the page ends.** `--bar-max` on the bar matches the width of the page below it: a working page's 1280px in `st-app`, or `var(--page-wide)` above an `st-container--wide`. The bar's background still runs edge to edge.
+14. **A section label starts where its rows start.** `st-list-label` takes the rows' own inset, `--row-pad` (8px). Change it on the list's container, and the rows and labels move together.
+
+`tests/align-check.py` checks rules 11 to 14 on every demo page, plus panel titles against panel content and an icon alone in a box. Change the variable, not the margin of one element.
 
 ## Deliberate exceptions
 Mark with `data-st-align="reason"` on the container; the checker skips it. Currently: profile header (avatar overlaps the cover; the name block starts below the cover edge).
