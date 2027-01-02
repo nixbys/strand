@@ -25,7 +25,7 @@
       cur.msgs.forEach(function (m, i) {
         if (m.day && m.day !== last) { h += '<div class="st-day">' + esc(m.day) + '</div>'; last = m.day; }
         var rx = Object.keys(m.rx || {}).map(function (k) { return '<button data-rx="' + i + ':' + k + '" aria-pressed="' + !!(m.mine && m.mine[k]) + '" aria-label="' + k + ' ' + m.rx[k] + '">' + ic(k) + m.rx[k] + '</button>'; }).join('');
-        h += '<div class="st-m">' + av(m.who, m.hue) + '<div class="st-m-body"><div class="st-m-top"><b>' + esc(m.who) + '</b><small>' + esc(m.t) + '</small></div><p class="st-m-text">' + esc(m.text) + '</p><div class="st-m-rx">' + rx + '<button data-rx="' + i + ':thumb-up" aria-label="Add reaction" data-st-style="' + (rx ? '' : 'opacity:.6') + '">' + ic('plus') + '</button></div></div></div>';
+        h += '<div class="st-m">' + av(m.who, m.hue) + '<div class="st-m-body"><div class="st-m-top"><b>' + esc(m.who) + '</b><small>' + esc(m.t) + '</small></div><p class="st-m-text">' + esc(m.text) + '</p><div class="st-m-rx">' + rx + '<button data-rx="' + i + ':thumb-up" aria-label="Add reaction">' + ic('plus') + '</button></div></div></div>';
       }); return h;
     }
     function draw() {

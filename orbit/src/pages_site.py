@@ -190,7 +190,7 @@ def forgot():
 
 # ---------- Messenger (social) ----------
 def chat():
-    return head('Messenger')+CSS_WIDE+appbar('chat.html')+'<main id="main" class="st-container st-has-bottomnav" style="padding-block:20px 48px"><h1 class="st-sr">Messenger</h1><div id="mg" class="st-msgr"></div></main>'+bottomnav('chat.html')+foot_scripts(js('Strand.messenger(document.getElementById("mg"),{me:"You",channels:D3.channels.filter(function(c){return c.kind==="dm"||c.id==="general"})});'))
+    return head('Messenger')+CSS_WIDE+appbar('chat.html')+'<main id="main" class="st-container st-container--wide st-has-bottomnav" style="padding-block:20px 48px"><h1 class="st-sr">Messenger</h1><div id="mg" class="st-msgr"></div></main>'+bottomnav('chat.html')+foot_scripts(js('Strand.messenger(document.getElementById("mg"),{me:"You",channels:D3.channels.filter(function(c){return c.kind==="dm"||c.id==="general"})});'))
 
 # ---------- Sitemap ----------
 def sitemap():
