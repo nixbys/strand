@@ -11,8 +11,12 @@ HEAD = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>t</tit
 try:
   with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
+    live = []   # only the last pages stay open: each one is a browser process with many threads
+    def fresh(**kw):
+        while len(live) > 2: live.pop(0).close()
+        live.append(b.new_context(**kw)); return live[-1]
     def pg(body, consent=True, scheme='light', first=False):
-        c = b.new_context(viewport={'width': 1000, 'height': 700}, color_scheme=scheme)
+        c = fresh(viewport={'width': 1000, 'height': 700}, color_scheme=scheme)
         if consent: c.add_init_script("localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))")
         js = '<script src="/dist/strand.all.min.js"></script>'
         html = (HEAD.replace('<body>', '<body class="st-stage">') + js + body if first else HEAD + body + js) + '</body></html>'   # first: a component preview, whose scripts use Strand
@@ -126,7 +130,7 @@ try:
         ck(f'{name} preview: nothing runs past a 320px screen ({w[0]:.0f}px {w[1]})', w[0] <= 321)
     # video patterns (#19): chapters list, video card progress and hover preview, chip row
     def demo(path, w=1280, **kw):
-        c = b.new_context(viewport={'width': w, 'height': 900}, **kw); c.add_init_script("localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))")
+        c = fresh(viewport={'width': w, 'height': 900}, **kw); c.add_init_script("localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'t'}))")
         g = c.new_page(); g.on('pageerror', lambda e: errs.append(str(e))); g.goto('http://localhost:8768/' + path); g.wait_for_timeout(300); return g
     g = demo('watch.html'); g.wait_for_function("document.querySelector('#vid video').readyState >= 1")
     ck('chapters: the list has one button per chapter', g.locator('.st-chapters button').count() == 3)
