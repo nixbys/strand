@@ -13,7 +13,9 @@ async def run(p, name):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     # popover exit
     await pg.goto(B + 'feed.html'); await pg.wait_for_timeout(400)
-    await pg.click('#bell'); await pg.wait_for_timeout(350)
+    await pg.click('#bell')
+    try: await pg.wait_for_function("+getComputedStyle(document.getElementById('np')).opacity>.95", timeout=5000)   # a cold WebKit paints its first page late
+    except Exception: pass   # reported by the check below
     ok('popover opens, fully opaque', await pg.evaluate("(()=>{const e=document.getElementById('np');return e.matches(':popover-open')&&+getComputedStyle(e).opacity>.95})()"))
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(450)
     ok('popover closes and is hidden', await pg.evaluate("(()=>{const e=document.getElementById('np');return !e.matches(':popover-open')&&getComputedStyle(e).display==='none'})()"))

@@ -9,8 +9,10 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     osm=[]
+    live=[]   # only the last pages stay open: each one is a browser process with many threads
     def pg(path,w=1280,consent=True):
-        c=b.new_context(viewport={'width':w,'height':900})
+        while len(live)>2: live.pop(0).close()
+        c=b.new_context(viewport={'width':w,'height':900}); live.append(c)
         if consent: c.add_init_script("try{if(!localStorage.getItem('st-consent'))localStorage.setItem('st-consent',JSON.stringify({cats:{},at:'test'}))}catch(e){}")
         c.route('**/*openstreetmap.org/**',lambda r:(osm.append(r.request.url),r.fulfill(status=200,content_type='text/html',body='<p>map</p>')))
         g=c.new_page(); g.on('pageerror',lambda e:errs.append((path,str(e)))); g.on('response',lambda r:errs.append((path,'404 '+r.url)) if r.status==404 else None); g.on('console',lambda m:errs.append((path,m.text)) if m.type=='error' and 'status of 404' not in m.text and False else None) if False else g.on('console',lambda m:errs.append((path,m.text)) if m.type=='error' and 'ERR_' not in m.text and 'fonts.g' not in m.text else None)
